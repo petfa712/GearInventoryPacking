@@ -58,14 +58,24 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="$(MauiVersion)" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
+	  <AndroidResource Remove="DAL\**" />
+	  <AndroidResource Remove="Features\**" />
+	  <Compile Remove="DAL\**" />
+	  <Compile Remove="Features\**" />
+	  <EmbeddedResource Remove="DAL\**" />
+	  <EmbeddedResource Remove="Features\**" />
+	  <MauiCss Remove="DAL\**" />
+	  <MauiCss Remove="Features\**" />
+	  <MauiXaml Remove="DAL\**" />
+	  <MauiXaml Remove="Features\**" />
+	  <None Remove="DAL\**" />
+	  <None Remove="Features\**" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="DAL\" />
-	  <Folder Include="Features\" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

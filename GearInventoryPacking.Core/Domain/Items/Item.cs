@@ -1,0 +1,30 @@
+﻿using GearInventoryPacking.Core.Domain.Storage;
+
+namespace GearInventoryPacking.Core.Domain.Items
+{
+    public class Item
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = null!;
+        public string? Description { get; set; }
+
+        public double WeightGrams { get; set; }
+
+        public int? DefaultStorageLocationId { get; set; }
+        public StorageLocation? DefaultStorageLocation { get; set; }
+
+        public int? CurrentStorageLocationId { get; set; }
+        public StorageLocation? CurrentStorageLocation { get; set; }
+
+        public int? DefaultContainerId { get; set; }
+        public Container? DefaultContainer { get; set; }
+
+        public int? CurrentContainerId { get; set; }
+        public Container? CurrentContainer { get; set; }
+
+        public bool IsInDefaultLocation { get; set; } = true;
+
+        public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
+    }
+
+}
