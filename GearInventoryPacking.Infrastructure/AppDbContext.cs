@@ -30,33 +30,33 @@ namespace GearInventoryPacking.Infrastructure
 
             modelBuilder.Entity<Item>()
                 .HasOne(it => it.DefaultContainer)
-                .WithMany(i => i.Items)
+                .WithMany(i => i.DefaultItems)
                 .HasForeignKey(it => it.DefaultContainerId)
                 .IsRequired(false);
             modelBuilder.Entity<Item>()
                 .HasOne(it => it.CurrentContainer)
-                .WithMany(i => i.Items)
+                .WithMany(i => i.CurrentItems)
                 .HasForeignKey(it => it.CurrentContainerId)
                 .IsRequired(false);
             modelBuilder.Entity<Item>()
                 .HasOne(it => it.DefaultStorageLocation)
-                .WithMany(i => i.Items)
+                .WithMany(i => i.DefaultItems)
                 .HasForeignKey(it => it.DefaultStorageLocationId)
                 .IsRequired(false);
             modelBuilder.Entity<Item>()
                 .HasOne(it => it.CurrentStorageLocation)
-                .WithMany(i => i.Items)
+                .WithMany(i => i.CurrentItems)
                 .HasForeignKey(it => it.CurrentStorageLocationId)
                 .IsRequired(false);
 
             modelBuilder.Entity<Container>()
                 .HasOne(it => it.DefaultStorageLocation)
-                .WithMany(i => i.Containers)
+                .WithMany(i => i.DefaultContainers)
                 .HasForeignKey(it => it.DefaultStorageLocationId)
                 .IsRequired(false);
             modelBuilder.Entity<Container>()
                 .HasOne(it => it.CurrentStorageLocation)
-                .WithMany(i => i.Containers)
+                .WithMany(i => i.CurrentContainers)
                 .HasForeignKey(it => it.CurrentStorageLocationId)
                 .IsRequired(false);
         }

@@ -16,5 +16,6 @@ public class Container
 
     public string? SecondaryLocationInfo { get; set; }
 
-    public ICollection<Item> Items { get; set; } = new List<Item>();
+    public ICollection<Item> DefaultItems { get; set; } = new List<Item>();
+    public ICollection<Item> CurrentItems { get; set; } = new List<Item>();
 }

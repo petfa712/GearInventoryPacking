@@ -8,7 +8,9 @@ namespace GearInventoryPacking.Core.Domain.Storage
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
 
-        public ICollection<Container> Containers { get; set; } = new List<Container>();
-        public List<Item> Items { get; set; } = new List<Item>();
+        public ICollection<Container> CurrentContainers { get; set; } = new List<Container>();
+        public ICollection<Container> DefaultContainers { get; set; } = new List<Container>();
+        public List<Item> DefaultItems { get; set; } = new List<Item>();
+        public List<Item> CurrentItems { get; set; } = new List<Item>();
     }
 }
