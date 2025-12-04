@@ -1,4 +1,4 @@
-﻿namespace InventoryPacking
+﻿namespace GearInventoryPacking.UI
 {
     public partial class MainPage : ContentPage
     {

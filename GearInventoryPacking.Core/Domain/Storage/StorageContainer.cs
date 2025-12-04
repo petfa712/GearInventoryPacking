@@ -2,7 +2,7 @@
 
 namespace GearInventoryPacking.Core.Domain.Storage;
 
-public class Container
+public class StorageContainer
 {
     public int Id { get; set; }
     public string Label { get; set; } = null!;

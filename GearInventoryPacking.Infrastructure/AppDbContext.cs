@@ -10,7 +10,7 @@ namespace GearInventoryPacking.Infrastructure
         public DbSet<Tag> Tags => Set<Tag>();
         public DbSet<ItemTag> ItemTags => Set<ItemTag>();
         public DbSet<StorageLocation> StorageLocations => Set<StorageLocation>();
-        public DbSet<Container> Boxes => Set<Container>();
+        public DbSet<StorageContainer> Containers => Set<StorageContainer>();
 
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
@@ -49,16 +49,21 @@ namespace GearInventoryPacking.Infrastructure
                 .HasForeignKey(it => it.CurrentStorageLocationId)
                 .IsRequired(false);
 
-            modelBuilder.Entity<Container>()
+            modelBuilder.Entity<StorageContainer>()
                 .HasOne(it => it.DefaultStorageLocation)
                 .WithMany(i => i.DefaultContainers)
                 .HasForeignKey(it => it.DefaultStorageLocationId)
                 .IsRequired(false);
-            modelBuilder.Entity<Container>()
+            modelBuilder.Entity<StorageContainer>()
                 .HasOne(it => it.CurrentStorageLocation)
                 .WithMany(i => i.CurrentContainers)
                 .HasForeignKey(it => it.CurrentStorageLocationId)
                 .IsRequired(false);
+
+            modelBuilder.Entity<StorageLocation>(entity =>
+            {
+                entity.HasIndex(location => location.Name).IsUnique();
+            });
         }
     }
 

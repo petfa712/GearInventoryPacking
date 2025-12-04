@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory"
+             x:Class="GearInventoryPacking.UI.Inventory.LocationsDetailPage" >
+
+    <Shell.TitleView>
+        <Label Text="{Binding PageTitle}"
+               FontSize="Title"
+               VerticalOptions="Center"
+               HorizontalOptions="Center" />
+    </Shell.TitleView>
+
+    <VerticalStackLayout Spacing="15" Padding="20">
+
+        <Label Text="Location name:" FontSize="Medium"/>
+        <Grid ColumnDefinitions="*, Auto" Margin="0, 5">
+        <Entry Grid.Column="0" 
+               Placeholder="e.g, Attic"
+               Text="{Binding LocationName}"
+               MaxLength="50" />
+            <Label Grid.Column="1"
+                   Text="⚠️"
+                   TextColor="OrangeRed"
+                   FontSize="Medium"
+                   VerticalOptions="Center"
+                   Margin="5, 0, 0 ,0"
+                   IsVisible="{Binding IsNameDuplicateWarningVisible}"/>
+        </Grid>
+
+        <Label Text="Description:" FontSize="Medium" Margin="0, 10, 0, 0"/>
+        <Editor Placeholder="Detailed description of the area or items stored"
+                Text="{Binding LocationDescription}"
+                HeightRequest="100" />
+
+        <Button Text="Save Location"
+                Command="{Binding SaveLocationCommand}"
+                Margin="0, 30, 0, 0"
+                FontSize="Large"/>
+        
+    </VerticalStackLayout>
+
+</ContentPage>

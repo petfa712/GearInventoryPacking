@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace InventoryPacking.Platforms.Android
+namespace GearInventoryPacking.UI.Platforms.Android
 {
     [Application]
     public class MainApplication : MauiApplication

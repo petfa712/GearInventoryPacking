@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace InventoryPacking.Platforms.MacCatalyst
+namespace GearInventoryPacking.UI.Platforms.MacCatalyst
 {
     public class Program
     {

@@ -8,6 +8,8 @@ namespace GearInventoryPacking.Core.Domain.Items
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
 
+        public uint? Amount { get; set; }
+
         public double WeightGrams { get; set; }
 
         public int? DefaultStorageLocationId { get; set; }
@@ -17,10 +19,10 @@ namespace GearInventoryPacking.Core.Domain.Items
         public StorageLocation? CurrentStorageLocation { get; set; }
 
         public int? DefaultContainerId { get; set; }
-        public Container? DefaultContainer { get; set; }
+        public StorageContainer? DefaultContainer { get; set; }
 
         public int? CurrentContainerId { get; set; }
-        public Container? CurrentContainer { get; set; }
+        public StorageContainer? CurrentContainer { get; set; }
 
         public bool IsInDefaultLocation { get; set; } = true;
 

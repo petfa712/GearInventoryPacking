@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:menus="clr-namespace:GearInventoryPacking.UI.Menus"
+             xmlns:inv="clr-namespace:GearInventoryPacking.UI.Inventory"
+             xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
+             x:Class="GearInventoryPacking.UI.Inventory.LocationsListPage"
+             Title="Storage locations">
+
+    <Grid RowDefinitions="Auto, *">
+
+        <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="10">
+
+            <SearchBar Placeholder="search locations..."
+                       HorizontalOptions="FillAndExpand"
+                       Text="{Binding SearchText}" />
+
+            <Button Text="+"
+                    WidthRequest="40"
+                    Command="{Binding GoToAddLocationCommand}"
+                    HorizontalOptions="End" />
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Locations}"
+                        SelectionMode="None">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:StorageLocation">
+
+                    <Frame BorderColor="LightGray" CornerRadius="4" Margin="5">
+                        <Frame.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Frame.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="*, Auto" Padding="5, 0">
+
+                            <Label Grid.Column="0"
+                                   Text="{Binding Name}"
+                                   FontSize="Medium"
+                                   VerticalOptions="Center" />
+
+                            <Button Grid.Column="1"
+                                    Text="🗑️"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}"
+                                    CommandParameter="{Binding .}"
+                                    WidthRequest="40"
+                                    BackgroundColor="Transparent"
+                                    TextColor="Red" />                           
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

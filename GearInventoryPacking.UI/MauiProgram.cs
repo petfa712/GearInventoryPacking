@@ -1,19 +1,35 @@
-﻿using GearInventoryPacking.Infrastructure;
-using InventoryPacking;
+﻿using GearInventoryPacking.Application;
+using GearInventoryPacking.Core.Interfaces.Repos;
+using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Infrastructure;
+using GearInventoryPacking.Infrastructure.Repositories;
+using GearInventoryPacking.UI;
+using GearInventoryPacking.UI.Inventory;
+using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System;
+using Serilog;
 
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        string dbPath = Path.Combine(FileSystem.AppDataDirectory, "gear.db");
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
             .ConfigureFonts(fonts => { /* add fonts if needed */ });
 
-        string dbPath = Path.Combine(FileSystem.AppDataDirectory, "gear.db");
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Debug()
+            .WriteTo.Debug()
+            .WriteTo.File(
+            Path.Combine(FileSystem.AppDataDirectory, 
+            "GearInventoryPacking_logs.txt"),
+            rollingInterval: RollingInterval.Day)
+            .CreateLogger();
+
+        builder.Logging.AddSerilog(Log.Logger);
 
         // Ensure directory exists
         Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
@@ -21,6 +37,16 @@ public static class MauiProgram
         builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Filename{dbPath}"));
         builder.Services.AddSingleton<MainPage>();
 
+        builder.Services.AddTransient<IStorageLocationService, StorageLocationService>();
+        builder.Services.AddTransient<IInventoryRepository, InventoryRepository>();
+
+        builder.Services.AddTransient<InventoryMenuViewModel>();
+        builder.Services.AddTransient<LocationsListViewModel>();
+        builder.Services.AddTransient<LocationsDetailViewModel>();
+
+        builder.Services.AddTransient<InventoryMenuView>();
+        builder.Services.AddTransient<LocationsListPage>();
+        builder.Services.AddTransient<LocationsDetailPage>();
 
         return builder.Build();
     }

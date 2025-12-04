@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace InventoryPacking.Platforms.MacCatalyst
+namespace GearInventoryPacking.UI.Platforms.MacCatalyst
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

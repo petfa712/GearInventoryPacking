@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace InventoryPacking.Platforms.iOS
+namespace GearInventoryPacking.UI.Platforms.iOS
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

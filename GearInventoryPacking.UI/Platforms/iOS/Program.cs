@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace InventoryPacking.Platforms.iOS
+namespace GearInventoryPacking.UI.Platforms.iOS
 {
     public class Program
     {
