@@ -2,9 +2,9 @@
 {
     public partial class App : Microsoft.Maui.Controls.Application
     {
-        public App(MainPage mainPage)
+        public App(IServiceProvider serviceProvider)
         {
-            MainPage = new NavigationPage(mainPage);
-        }
+            InitializeComponent();
+            MainPage = serviceProvider.GetService<AppShell>();        }
     }
-}
+}   

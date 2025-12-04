@@ -7,7 +7,7 @@ namespace GearInventoryPacking.UI
         public AppShell()
         {
             InitializeComponent();
-            //Routing.RegisterRoute(nameof(LocationDetailPage), typeof(LocationDetailPage));
+            Routing.RegisterRoute(nameof(LocationsDetailPage), typeof(LocationsDetailPage));
             Routing.RegisterRoute(nameof(LocationsListPage), typeof(LocationsListPage));
         }
     }

@@ -35,7 +35,6 @@ public static class MauiProgram
         Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 
         builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Filename{dbPath}"));
-        builder.Services.AddSingleton<MainPage>();
 
         builder.Services.AddTransient<IStorageLocationService, StorageLocationService>();
         builder.Services.AddTransient<IInventoryRepository, InventoryRepository>();
