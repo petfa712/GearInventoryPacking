@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 
@@ -32,27 +33,14 @@ namespace GearInventoryPacking.UI.Inventory
         private bool isNameDuplicate = false;
         private IDispatcherTimer? debounceTimer; 
 
-        public LocationsDetailViewModel(IStorageLocationService locationService, ILogger<LocationsDetailViewModel> logger)
+        public LocationsDetailViewModel(IStorageLocationService locationService,
+            ILogger<LocationsDetailViewModel> logger,
+            IDebounceService debouncerService)
         {
-            this.locationService = locationService;
-            this.logger = logger;
+            this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-            var dispatcher = Microsoft.Maui.Controls.Application.Current?.Dispatcher;
-
-            if(dispatcher != null)
-            {
-                debounceTimer = dispatcher.CreateTimer();
-                debounceTimer.Interval = TimeSpan.FromMilliseconds(500);
-
-                debounceTimer.Tick += (sender, e) =>
-                {
-#pragma warning disable CS4014 // Tick event handler designed for sync handlers
-                    CheckDuplicateNameAsync();
-#pragma warning restore CS4014 
-                    debounceTimer?.Stop();
-                };
-
-            }
+            debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);
         }
 
         public static ValidationResult? ValidateName(string name, ValidationContext context)
@@ -72,6 +60,7 @@ namespace GearInventoryPacking.UI.Inventory
 
         public void Dispose()
         {
+            debounceTimer?.Stop();
             GC.SuppressFinalize(this);
         }
 
@@ -90,6 +79,7 @@ namespace GearInventoryPacking.UI.Inventory
             ValidateName();
             debounceTimer?.Start();
         }
+
 
         private void ValidateName()
         {

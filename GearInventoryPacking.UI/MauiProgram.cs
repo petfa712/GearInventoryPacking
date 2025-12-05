@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
 using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI;
+using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory;
 using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,7 @@ public static class MauiProgram
         builder.Services.AddTransient<IStorageLocationService, StorageLocationService>();
         builder.Services.AddTransient<IInventoryRepository, InventoryRepository>();
         builder.Services.AddTransient<AppShell>();
+        builder.Services.AddSingleton<IDebounceService, DebounceService>();
 
         builder.Services.AddTransient<InventoryMenuViewModel>();
         builder.Services.AddTransient<LocationsListViewModel>();

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -12,17 +13,24 @@ namespace GearInventoryPacking.UI.Inventory
     {
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsListViewModel> logger;
+        private readonly IDebounceService debouncerService;
 
         private List<StorageLocation> AllLocations = [];
         [ObservableProperty]
         private ObservableCollection<StorageLocation> filteredLocations = [];
         [ObservableProperty]
         private string searchText = string.Empty;
+        private IDispatcherTimer? debounceTimer;
 
-        public LocationsListViewModel(IStorageLocationService locationService, ILogger<LocationsListViewModel> logger)
+
+        public LocationsListViewModel(IStorageLocationService locationService,
+            ILogger<LocationsListViewModel> logger,
+            IDebounceService debouncerService)
         {
-            this.locationService = locationService;
-            this.logger = logger;
+            this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.debouncerService = debouncerService ?? throw new ArgumentNullException(nameof(debouncerService));
+            debouncerService.CreateSyncDebounceTimer(TimeSpan.FromMilliseconds(250), ApplyFilter);
         }
 
         [RelayCommand]
