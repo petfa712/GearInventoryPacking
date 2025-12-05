@@ -22,7 +22,7 @@
         </HorizontalStackLayout>
 
         <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding Locations}"
+                        ItemsSource="{Binding FilteredLocations}"
                         SelectionMode="None">
 
             <CollectionView.ItemTemplate>

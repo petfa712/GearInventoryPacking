@@ -13,8 +13,9 @@ namespace GearInventoryPacking.UI.Inventory
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsListViewModel> logger;
 
+        private List<StorageLocation> AllLocations = [];
         [ObservableProperty]
-        private ObservableCollection<StorageLocation> locations = new();
+        private ObservableCollection<StorageLocation> filteredLocations = [];
         [ObservableProperty]
         private string searchText = string.Empty;
 
@@ -34,10 +35,11 @@ namespace GearInventoryPacking.UI.Inventory
 
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    Locations.Clear();
+                    AllLocations.Clear();
                     foreach (var location in locationsList)
                     {
-                        Locations.Add(location);
+                        AllLocations.Add(location);
+                        ApplyFilter();
                     }
                 });
                 logger.LogInformation($"Successfully loaded {locationsList.Count} locations.");
@@ -47,6 +49,28 @@ namespace GearInventoryPacking.UI.Inventory
                 logger.LogError(ex, "Failed to load locations.");
                 await Shell.Current.DisplayAlert("Error", "Failed to load locations: " + ex.Message, "OK");
             }
+        }
+
+        partial void OnSearchTextChanged(string value)
+        {
+            ApplyFilter();
+        }
+
+        private void ApplyFilter()
+        {
+            if(string.IsNullOrWhiteSpace(SearchText))
+            {
+                FilteredLocations = new ObservableCollection<StorageLocation>(AllLocations);
+            }
+
+            var searchTerms = SearchText.Trim().ToLower();
+
+            var filteredList = AllLocations
+                .Where(location => location.Name.ToLower().Contains(searchTerms) ||
+                location.Description.ToLower().Contains(searchTerms))
+                .ToList();
+
+            FilteredLocations = new ObservableCollection<StorageLocation>(filteredList);
         }
 
         [RelayCommand]
