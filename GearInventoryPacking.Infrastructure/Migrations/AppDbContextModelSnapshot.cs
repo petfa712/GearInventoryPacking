@@ -23,6 +23,9 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<uint?>("Amount")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("CurrentContainerId")
                         .HasColumnType("INTEGER");
 
@@ -91,7 +94,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.ToTable("Tags");
                 });
 
-            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.Container", b =>
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -119,7 +122,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
 
                     b.HasIndex("DefaultStorageLocationId");
 
-                    b.ToTable("Boxes");
+                    b.ToTable("Containers");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageLocation", b =>
@@ -129,6 +132,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Description")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -137,12 +141,15 @@ namespace GearInventoryPacking.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("StorageLocations");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Items.Item", b =>
                 {
-                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.Container", "CurrentContainer")
+                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "CurrentContainer")
                         .WithMany("CurrentItems")
                         .HasForeignKey("CurrentContainerId");
 
@@ -150,7 +157,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .WithMany("CurrentItems")
                         .HasForeignKey("CurrentStorageLocationId");
 
-                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.Container", "DefaultContainer")
+                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "DefaultContainer")
                         .WithMany("DefaultItems")
                         .HasForeignKey("DefaultContainerId");
 
@@ -186,7 +193,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("Tag");
                 });
 
-            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.Container", b =>
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
                 {
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageLocation", "CurrentStorageLocation")
                         .WithMany("CurrentContainers")
@@ -211,7 +218,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("ItemTags");
                 });
 
-            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.Container", b =>
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
                 {
                     b.Navigation("CurrentItems");
 

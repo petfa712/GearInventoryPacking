@@ -27,7 +27,7 @@ namespace GearInventoryPacking.UI.Inventory
         private string pageTitle = "Add New Location";
 
         [ObservableProperty]
-        private bool isNameDuplicateWarningsVisible;
+        private bool isNameDuplicateWarningsVisible = false;
         [ObservableProperty]
         private string nameValidationMessage = string.Empty;
         private readonly System.Timers.Timer debounceTimer; 

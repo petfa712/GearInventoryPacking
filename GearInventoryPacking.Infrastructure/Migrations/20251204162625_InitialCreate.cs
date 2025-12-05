@@ -17,7 +17,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
-                    Description = table.Column<string>(type: "TEXT", nullable: true)
+                    Description = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -38,7 +38,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Boxes",
+                name: "Containers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
@@ -51,14 +51,14 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Boxes", x => x.Id);
+                    table.PrimaryKey("PK_Containers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Boxes_StorageLocations_CurrentStorageLocationId",
+                        name: "FK_Containers_StorageLocations_CurrentStorageLocationId",
                         column: x => x.CurrentStorageLocationId,
                         principalTable: "StorageLocations",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Boxes_StorageLocations_DefaultStorageLocationId",
+                        name: "FK_Containers_StorageLocations_DefaultStorageLocationId",
                         column: x => x.DefaultStorageLocationId,
                         principalTable: "StorageLocations",
                         principalColumn: "Id");
@@ -72,6 +72,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Description = table.Column<string>(type: "TEXT", nullable: true),
+                    Amount = table.Column<uint>(type: "INTEGER", nullable: true),
                     WeightGrams = table.Column<double>(type: "REAL", nullable: false),
                     DefaultStorageLocationId = table.Column<int>(type: "INTEGER", nullable: true),
                     CurrentStorageLocationId = table.Column<int>(type: "INTEGER", nullable: true),
@@ -83,14 +84,14 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Items", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Items_Boxes_CurrentContainerId",
+                        name: "FK_Items_Containers_CurrentContainerId",
                         column: x => x.CurrentContainerId,
-                        principalTable: "Boxes",
+                        principalTable: "Containers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Items_Boxes_DefaultContainerId",
+                        name: "FK_Items_Containers_DefaultContainerId",
                         column: x => x.DefaultContainerId,
-                        principalTable: "Boxes",
+                        principalTable: "Containers",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Items_StorageLocations_CurrentStorageLocationId",
@@ -129,13 +130,13 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Boxes_CurrentStorageLocationId",
-                table: "Boxes",
+                name: "IX_Containers_CurrentStorageLocationId",
+                table: "Containers",
                 column: "CurrentStorageLocationId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Boxes_DefaultStorageLocationId",
-                table: "Boxes",
+                name: "IX_Containers_DefaultStorageLocationId",
+                table: "Containers",
                 column: "DefaultStorageLocationId");
 
             migrationBuilder.CreateIndex(
@@ -162,6 +163,12 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 name: "IX_ItemTags_TagId",
                 table: "ItemTags",
                 column: "TagId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StorageLocations_Name",
+                table: "StorageLocations",
+                column: "Name",
+                unique: true);
         }
 
         /// <inheritdoc />
@@ -177,7 +184,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 name: "Tags");
 
             migrationBuilder.DropTable(
-                name: "Boxes");
+                name: "Containers");
 
             migrationBuilder.DropTable(
                 name: "StorageLocations");

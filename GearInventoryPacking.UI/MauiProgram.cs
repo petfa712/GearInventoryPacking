@@ -34,10 +34,12 @@ public static class MauiProgram
         // Ensure directory exists
         Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
 
-        builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Filename{dbPath}"));
+        builder.Services.AddDbContext<AppDbContext>(options => 
+            options.UseSqlite($"Filename={dbPath}"));
 
         builder.Services.AddTransient<IStorageLocationService, StorageLocationService>();
         builder.Services.AddTransient<IInventoryRepository, InventoryRepository>();
+        builder.Services.AddTransient<AppShell>();
 
         builder.Services.AddTransient<InventoryMenuViewModel>();
         builder.Services.AddTransient<LocationsListViewModel>();
@@ -47,6 +49,15 @@ public static class MauiProgram
         builder.Services.AddTransient<LocationsListPage>();
         builder.Services.AddTransient<LocationsDetailPage>();
 
-        return builder.Build();
+        var app =  builder.Build();
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            dbContext.Database.Migrate();
+        }
+
+        return app;
     }
 }

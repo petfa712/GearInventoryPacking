@@ -52,9 +52,7 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         private async Task GoToAddLocation()
         {
-            //TODO: Implement
-            //await Shell.Current.GoToAsync(nameof(LocationDetailPage));
-            await Shell.Current.DisplayAlert("Not implemented","This feature has not been implemented yet",  "OK");
+            await Shell.Current.GoToAsync(nameof(LocationsDetailPage));
         }
 
         [RelayCommand]
@@ -81,6 +79,7 @@ namespace GearInventoryPacking.UI.Inventory
                 {
                     logger.LogInformation($"Attempting to delete location {location.Name} with ID: {location.Id}");
                     await locationService.DeleteLocationAsync(location.Id);
+                    await LoadLocations();
                 }
                 catch (CannotDeleteLocationException ex)
                 {
