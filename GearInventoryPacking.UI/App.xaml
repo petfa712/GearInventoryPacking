@@ -8,6 +8,38 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary>
+                    <Style x:Key="ValidatedEntryBorderStyle" TargetType="Border">
+                        <Setter Property="Stroke" Value="Transparent" />
+                        <Setter Property="StrokeThickness" Value="1" />
+                        <Setter Property="Padding" Value="10,0" />
+                        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+
+                        <Style.Triggers>
+                            <DataTrigger TargetType="Border" 
+                                         Binding="{Binding HasErrors}" 
+                                         Value="True">
+                                <Setter Property="Stroke" Value="Red" />
+                                <Setter Property="StrokeThickness" Value="1" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+
+                    <Style x:Key="ErrorLabelStyle" TargetType="Label">
+                        <Setter Property="TextColor" Value="#FF6B6B" />
+                        <Setter Property="FontSize" Value="14" />
+                        <Setter Property="Margin" Value="5,2,0,10" />
+                        <Setter Property="IsVisible" Value="False" />
+
+                        <Style.Triggers>
+                            <DataTrigger TargetType="Label" 
+                                         Binding="{Binding HasErrors}" 
+                                         Value="True">
+                                <Setter Property="IsVisible" Value="True"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

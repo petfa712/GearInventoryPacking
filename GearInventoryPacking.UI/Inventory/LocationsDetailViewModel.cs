@@ -1,13 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
-using System.Timers;
 
 namespace GearInventoryPacking.UI.Inventory
 {
@@ -21,16 +18,18 @@ namespace GearInventoryPacking.UI.Inventory
         [ObservableProperty]
         private int locationId;
         [ObservableProperty]
+        //[NotifyDataErrorInfo]
         [Required(ErrorMessage = "Location name is required.")]
+        [CustomValidation(typeof(LocationsDetailViewModel), nameof(ValidateName))]
         private string locationName = string.Empty;
         [ObservableProperty]
         private string locationDescription = string.Empty;
         [ObservableProperty]
         private string pageTitle = "Add New Location";
+        public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
+        public bool CanSave => !HasErrors;
 
-        [ObservableProperty]
-        private bool isNameDuplicateWarningVisible = false;
-
+        private bool isNameDuplicate = false;
         private IDispatcherTimer? debounceTimer; 
 
         public LocationsDetailViewModel(IStorageLocationService locationService, ILogger<LocationsDetailViewModel> logger)
@@ -38,9 +37,6 @@ namespace GearInventoryPacking.UI.Inventory
             this.locationService = locationService;
             this.logger = logger;
 
-            //debounceTimer = new System.Timers.Timer(500);
-            //debounceTimer.Elapsed += async (sender, e) => await CheckDuplicateNameAsync();
-            //debounceTimer.AutoReset = false;
             var dispatcher = Microsoft.Maui.Controls.Application.Current?.Dispatcher;
 
             if(dispatcher != null)
@@ -57,7 +53,21 @@ namespace GearInventoryPacking.UI.Inventory
                 };
 
             }
+        }
 
+        public static ValidationResult? ValidateName(string name, ValidationContext context)
+        {
+
+           if (context.ObjectInstance is LocationsDetailViewModel vm)
+            {
+                if (vm.isNameDuplicate)
+
+                {
+                    return new ValidationResult($"{name} is already in use.", new[] {context.MemberName!});
+                }
+            }
+
+            return ValidationResult.Success;
         }
 
         public void Dispose()
@@ -72,6 +82,20 @@ namespace GearInventoryPacking.UI.Inventory
                 _ = LoadLocation(newValue);
                 PageTitle = "Edit Location";
             }
+        }
+
+        partial void OnLocationNameChanged(string value)
+        {
+            debounceTimer?.Stop();
+            ValidateName();
+            debounceTimer?.Start();
+        }
+
+        private void ValidateName()
+        {
+            ValidateProperty(LocationName, nameof(LocationName));
+            OnPropertyChanged(nameof(LocationNameError));
+            OnPropertyChanged(nameof(CanSave));
         }
 
         private async Task LoadLocation(int id)
@@ -130,31 +154,16 @@ namespace GearInventoryPacking.UI.Inventory
 
         private async Task CheckDuplicateNameAsync()
         {
+            isNameDuplicate = false;
+
             if (string.IsNullOrWhiteSpace(LocationName)) return;
 
             bool isDuplicate = await locationService
                 .IsLocationNameDuplicateAsync(LocationName.Trim(), LocationId);
 
-            if (isDuplicate)
-            {
-                IsNameDuplicateWarningVisible = true;
-            }
-            else
-            {
-                IsNameDuplicateWarningVisible = false;
-            }
-        }
-        partial void OnLocationNameChanged(string value)
-        {
-            debounceTimer?.Stop();
+            isNameDuplicate = isDuplicate;
 
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                IsNameDuplicateWarningVisible = false;
-                return;
-            }
-
-            debounceTimer?.Start();
+            ValidateName();
         }
     }
 }

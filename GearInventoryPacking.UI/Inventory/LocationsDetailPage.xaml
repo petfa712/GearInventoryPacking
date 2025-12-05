@@ -14,19 +14,14 @@
     <VerticalStackLayout Spacing="15" Padding="20">
 
         <Label Text="Location name:" FontSize="Medium"/>
-        <Grid ColumnDefinitions="*, Auto" Margin="0, 5">
-        <Entry Grid.Column="0" 
-               Placeholder="e.g, Attic"
-               Text="{Binding LocationName}"
-               MaxLength="50" />
-            <Label Grid.Column="1"
-                   Text="⚠️"
-                   TextColor="OrangeRed"
-                   FontSize="Medium"
-                   VerticalOptions="Center"
-                   Margin="5, 0, 0 ,0"
-                   IsVisible="{Binding IsNameDuplicateWarningVisible}"/>
-        </Grid>
+        <Border Style="{StaticResource ValidatedEntryBorderStyle}">
+            <Entry Text="{Binding LocationName}"
+                   BackgroundColor="Transparent"
+                   Placeholder="e.g, Attic"
+                   MaxLength="50" />
+        </Border>
+        <Label Text="{Binding LocationNameError}"
+               Style="{StaticResource ErrorLabelStyle}" />
 
         <Label Text="Description:" FontSize="Medium" Margin="0, 10, 0, 0"/>
         <Editor Placeholder="Detailed description of the area or items stored"
@@ -35,6 +30,7 @@
 
         <Button Text="Save Location"
                 Command="{Binding SaveLocationCommand}"
+                IsEnabled="{Binding CanSave}"
                 Margin="0, 30, 0, 0"
                 FontSize="Large"/>
         
