@@ -59,7 +59,7 @@ namespace GearInventoryPacking.UI.Inventory
         private async Task GoToEditLocation(StorageLocation location)
         {
             if (location == null) return;
-            await Shell.Current.DisplayAlert("Not implemented", "This feature has not been implemented yet", "OK");
+            await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={location.Id}");
 
         }
 

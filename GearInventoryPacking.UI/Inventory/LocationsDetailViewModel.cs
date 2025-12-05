@@ -6,12 +6,13 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 using System.Timers;
 
 namespace GearInventoryPacking.UI.Inventory
 {
     [QueryProperty(nameof(LocationId), "id")]
-    public partial class LocationsDetailViewModel : ObservableObject
+    public partial class LocationsDetailViewModel : ObservableValidator
     {
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsDetailViewModel> logger;
@@ -20,6 +21,7 @@ namespace GearInventoryPacking.UI.Inventory
         [ObservableProperty]
         private int locationId;
         [ObservableProperty]
+        [Required(ErrorMessage = "Location name is required.")]
         private string locationName = string.Empty;
         [ObservableProperty]
         private string locationDescription = string.Empty;
@@ -27,24 +29,39 @@ namespace GearInventoryPacking.UI.Inventory
         private string pageTitle = "Add New Location";
 
         [ObservableProperty]
-        private bool isNameDuplicateWarningsVisible = false;
-        [ObservableProperty]
-        private string nameValidationMessage = string.Empty;
-        private readonly System.Timers.Timer debounceTimer; 
+        private bool isNameDuplicateWarningVisible = false;
+
+        private IDispatcherTimer? debounceTimer; 
 
         public LocationsDetailViewModel(IStorageLocationService locationService, ILogger<LocationsDetailViewModel> logger)
         {
             this.locationService = locationService;
             this.logger = logger;
 
-            debounceTimer = new System.Timers.Timer(500);
-            debounceTimer.Elapsed += async (sender, e) => await CheckDuplicateNameAsync();
-            debounceTimer.AutoReset = false;
+            //debounceTimer = new System.Timers.Timer(500);
+            //debounceTimer.Elapsed += async (sender, e) => await CheckDuplicateNameAsync();
+            //debounceTimer.AutoReset = false;
+            var dispatcher = Microsoft.Maui.Controls.Application.Current?.Dispatcher;
+
+            if(dispatcher != null)
+            {
+                debounceTimer = dispatcher.CreateTimer();
+                debounceTimer.Interval = TimeSpan.FromMilliseconds(500);
+
+                debounceTimer.Tick += (sender, e) =>
+                {
+#pragma warning disable CS4014 // Tick event handler designed for sync handlers
+                    CheckDuplicateNameAsync();
+#pragma warning restore CS4014 
+                    debounceTimer?.Stop();
+                };
+
+            }
+
         }
 
         public void Dispose()
         {
-            debounceTimer.Dispose();
             GC.SuppressFinalize(this);
         }
 
@@ -120,14 +137,24 @@ namespace GearInventoryPacking.UI.Inventory
 
             if (isDuplicate)
             {
-                IsNameDuplicateWarningsVisible = true;
-                NameValidationMessage = $"{LocationName} is already in use.";
+                IsNameDuplicateWarningVisible = true;
             }
             else
             {
-                IsNameDuplicateWarningsVisible = false;
-                NameValidationMessage = string.Empty;
+                IsNameDuplicateWarningVisible = false;
             }
+        }
+        partial void OnLocationNameChanged(string value)
+        {
+            debounceTimer?.Stop();
+
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                IsNameDuplicateWarningVisible = false;
+                return;
+            }
+
+            debounceTimer?.Start();
         }
     }
 }
