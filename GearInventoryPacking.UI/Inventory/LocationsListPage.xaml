@@ -7,52 +7,61 @@
              x:Class="GearInventoryPacking.UI.Inventory.LocationsListPage"
              Title="Storage locations">
 
-    <Grid RowDefinitions="Auto, *">
+    <AbsoluteLayout
+              HorizontalOptions="FillAndExpand"
+              VerticalOptions="FillAndExpand">
 
-        <HorizontalStackLayout Grid.Row="0" Spacing="10" Padding="10">
+        <Grid AbsoluteLayout.LayoutFlags="All"
+              AbsoluteLayout.LayoutBounds="0,0,1,1">
+            <Grid RowDefinitions="Auto, *">
 
-            <SearchBar Placeholder="search locations..."
+                <SearchBar Grid.Row="0" Placeholder="search locations..."
                        HorizontalOptions="FillAndExpand"
                        Text="{Binding SearchText}" />
 
-            <Button Text="+"
-                    WidthRequest="40"
-                    Command="{Binding GoToAddLocationCommand}"
-                    HorizontalOptions="End" />
-        </HorizontalStackLayout>
-
-        <CollectionView Grid.Row="1"
+                <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
                         SelectionMode="None">
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="model:StorageLocation">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="model:StorageLocation">
 
-                    <Frame BorderColor="LightGray" CornerRadius="4" Margin="5">
-                        <Frame.GestureRecognizers>
-                            <TapGestureRecognizer
+                            <Frame BorderColor="LightGray" CornerRadius="4" Margin="5">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
                                 CommandParameter="{Binding .}" />
-                        </Frame.GestureRecognizers>
+                                </Frame.GestureRecognizers>
 
-                        <Grid ColumnDefinitions="*, Auto" Padding="5, 0">
+                                <Grid ColumnDefinitions="*, Auto" Padding="5, 0">
 
-                            <Label Grid.Column="0"
+                                    <Label Grid.Column="0"
                                    Text="{Binding Name}"
                                    FontSize="Medium"
                                    VerticalOptions="Center" />
 
-                            <Button Grid.Column="1"
+                                    <Button Grid.Column="1"
                                     Text="🗑️"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}"
                                     CommandParameter="{Binding .}"
                                     WidthRequest="40"
                                     BackgroundColor="Transparent"
-                                    TextColor="Red" />                           
-                        </Grid>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
+                                    TextColor="Red" />
+                                </Grid>
+                            </Frame>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+        <Button Text="+"
+            WidthRequest="56"
+            HeightRequest="56"
+            CornerRadius="28"
+            FontSize="24"
+            Command="{Binding GoToAddLocationCommand}"
+            AbsoluteLayout.LayoutFlags="PositionProportional"
+            AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
+            Margin="0,0,24,24" />
+    </AbsoluteLayout>
 </ContentPage>

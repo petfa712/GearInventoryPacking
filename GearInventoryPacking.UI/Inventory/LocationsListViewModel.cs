@@ -61,7 +61,9 @@ namespace GearInventoryPacking.UI.Inventory
 
         partial void OnSearchTextChanged(string value)
         {
+            debounceTimer?.Stop();
             ApplyFilter();
+            debounceTimer?.Start();
         }
 
         private void ApplyFilter()
