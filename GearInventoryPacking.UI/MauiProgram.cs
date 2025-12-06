@@ -2,12 +2,14 @@
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
+using GearInventoryPacking.Infrastructure.Data;
 using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory;
 using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Serilog;
 
 public static class MauiProgram
@@ -58,8 +60,10 @@ public static class MauiProgram
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             dbContext.Database.Migrate();
-        }
 
+            //Data seeder with locations, containers and items
+            //SampleDataSeeder.Seed(dbContext);
+        }
         return app;
     }
 }

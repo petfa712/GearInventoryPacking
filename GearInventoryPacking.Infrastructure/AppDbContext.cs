@@ -1,5 +1,6 @@
 ﻿using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace GearInventoryPacking.Infrastructure

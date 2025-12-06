@@ -27,6 +27,8 @@ namespace GearInventoryPacking.Core.Domain.Items
         public bool IsInDefaultLocation { get; set; } = true;
 
         public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
+
+        public Item() { }
     }
 
 }

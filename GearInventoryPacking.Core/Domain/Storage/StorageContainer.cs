@@ -18,4 +18,6 @@ public class StorageContainer
 
     public ICollection<Item> DefaultItems { get; set; } = new List<Item>();
     public ICollection<Item> CurrentItems { get; set; } = new List<Item>();
+
+    public StorageContainer() { }
 }
