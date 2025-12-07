@@ -99,7 +99,7 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         public async Task LoadDataAsync()
         {
-            
+            return;
         }
 
         public void UpdateContentList()

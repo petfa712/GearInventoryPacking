@@ -1,37 +1,60 @@
-﻿    namespace GearInventoryPacking.UI
+﻿using GearInventoryPacking.Infrastructure;
+using GearInventoryPacking.UI.Resources.Styles;
+
+namespace GearInventoryPacking.UI
+{
+    public partial class App : Microsoft.Maui.Controls.Application
     {
-        public partial class App : Microsoft.Maui.Controls.Application
+        private readonly DatabaseMigrationService migrationService;
+
+        // Inject the migration service
+        public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService)
         {
-            public App(IServiceProvider serviceProvider)
+            InitializeComponent(); // If this errors, check App.xaml for typos!
+
+            this.migrationService = migrationService;
+
+            // Theme Setup
+            var requestedTheme = AppInfo.RequestedTheme;
+            UpdateTheme(requestedTheme);
+            RequestedThemeChanged += (s, e) => UpdateTheme(e.RequestedTheme);
+
+            // Set Main Page
+            MainPage = serviceProvider.GetService<AppShell>();
+        }
+
+        // SAFE: Database Init runs after the app is fully launched
+        protected override void OnStart()
+        {
+            base.OnStart();
+            migrationService.Initialize();
+        }
+
+        private void UpdateTheme(AppTheme theme)
+        {
+            var nav = this.Resources.MergedDictionaries;
+
+            if (nav != null)
             {
-                InitializeComponent();
-                UpdateTheme(RequestedTheme);
-                RequestedThemeChanged += (s, e) => UpdateTheme(e.RequestedTheme);
-                MainPage = serviceProvider.GetService<AppShell>();
-            }
+                // Find existing theme dictionary
+                var existingTheme = nav.FirstOrDefault(d => d.Source != null &&
+                    (d.Source.OriginalString.Contains("ThemeLight") ||
+                     d.Source.OriginalString.Contains("ThemeDark")));
 
-            private void UpdateTheme(AppTheme theme)
-            {
-                var nav = this.Resources.MergedDictionaries;
+                // Remove it
+                if (existingTheme != null)
+                    nav.Remove(existingTheme);
 
-                if (nav != null)
-                {
-                    var existingTheme = nav.FirstOrDefault(d => d.Source != null &&
-                        (d.Source.OriginalString.Contains("ThemeLight") ||
-                         d.Source.OriginalString.Contains("ThemeDark")));
+                // Create and Add the new dictionary
+                var newTheme = new ResourceDictionary();
 
-                    if (existingTheme != null)
-                        nav.Remove(existingTheme);
+                if (theme == AppTheme.Dark)
+                    newTheme = new ThemeDark();
+                else
+                    newTheme = new ThemeLight();
 
-                    var newTheme = new ResourceDictionary();
-
-                    if (theme == AppTheme.Dark)
-                        newTheme.Source = new Uri("Resources/Styles/ThemeDark.xaml", UriKind.Relative);
-                    else
-                        newTheme.Source = new Uri("Resources/Styles/ThemeLight.xaml", UriKind.Relative);
-
-                    nav.Add(newTheme);
-                }
+                nav.Add(newTheme);
             }
         }
-    }   
+    }
+}

@@ -1,19 +1,27 @@
-﻿<?xml version = "1.0" encoding = "UTF-8" ?>
-<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+﻿<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:converters="clr-namespace:GearInventoryPacking.UI.Converters"
              xmlns:local="clr-namespace:GearInventoryPacking.UI"
+             xmlns:converters="clr-namespace:GearInventoryPacking.UI.Converters"
              x:Class="GearInventoryPacking.UI.App">
+
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- 1. BASE PALETTE -->
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+
+                <!-- 2. THEME (Default Light) -->
                 <ResourceDictionary Source="Resources/Styles/ThemeLight.xaml" />
+
+                <!-- 3. STYLES -->
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- CONVERTERS (Must be here to avoid XamlParseException) -->
             <converters:StringHasContentConverter x:Key="StringHasContentConverter" />
-            <converters:BoolColorConverter x:Key="BoolColorConverter" />
             <converters:BoolToIntConverter x:Key="BoolToIntConverter" />
+            <converters:BoolColorConverter x:Key="BoolColorConverter" />
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>
