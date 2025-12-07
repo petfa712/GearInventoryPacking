@@ -2,38 +2,161 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory"
-             x:Class="GearInventoryPacking.UI.Inventory.LocationsDetailPage" >
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices"
+             x:Class="GearInventoryPacking.UI.Inventory.LocationsDetailPage"
+             x:DataType="vm:LocationsDetailViewModel"
+             Title=""
+             Style="{StaticResource BasePageStyle}">
 
-    <Shell.TitleView>
-        <Label Text="{Binding PageTitle}"
-               FontSize="Title"
-               VerticalOptions="Center"
-               HorizontalOptions="Center" />
-    </Shell.TitleView>
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Command="{Binding ToolbarActionCommand}"
+                     Text="{Binding ToolbarButtonText}"
+                     IconImageSource="{Binding ToolbarButtonIcon}" />
+    </ContentPage.ToolbarItems>
 
-    <VerticalStackLayout Spacing="15" Padding="20">
+    <Grid RowDefinitions="Auto, Auto, *" Padding="20,10,20,0">
 
-        <Label Text="Location name:" FontSize="Medium"/>
-        <Border Style="{StaticResource ValidatedEntryBorderStyle}">
-            <Entry Text="{Binding LocationName}"
-                   BackgroundColor="Transparent"
-                   Placeholder="e.g, Attic"
-                   MaxLength="50" />
+        <!-- ========================== -->
+        <!-- ROW 0: HEADER              -->
+        <!-- ========================== -->
+        <Grid Grid.Row="0" Margin="0,10,0,20">
+
+            <!-- VIEW MODE -->
+            <VerticalStackLayout Spacing="5" IsVisible="{Binding IsNotEditing}">
+                <Label Text="{Binding LocationName}" 
+                       FontSize="32" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}"/>
+                <Label Text="{Binding LocationDescription}" 
+                       FontSize="16" TextColor="{StaticResource TextSecondaryColor}"/>
+            </VerticalStackLayout>
+
+            <!-- EDIT MODE -->
+            <VerticalStackLayout Spacing="15" IsVisible="{Binding IsEditing}">
+                <Label Text="Edit Location" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}" Margin="0,0,0,10"/>
+
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Name" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondaryColor}"/>
+                    <Border Style="{StaticResource ValidatedInputStyle}"
+                        services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
+                        <Entry Text="{Binding LocationName}" 
+                               Placeholder="e.g. Garage" 
+                               TextColor="{StaticResource TextPrimaryColor}"/>
+                    </Border>
+                    <Label Text="{Binding LocationNameError}"
+                           Style="{StaticResource ValidationErrorLabelStyle}"
+                           IsVisible="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
+                        
+                    </Label>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Description" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondaryColor}"/>
+                    <Border Style="{StaticResource InputWrapperStyle}">
+                        <Editor Text="{Binding LocationDescription}" HeightRequest="100" AutoSize="TextChanges" TextColor="{StaticResource TextPrimaryColor}"/>
+                    </Border>
+                    <Label Text="{Binding LocationNameError}"
+                           Style="{StaticResource ErrorLabelStyle}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+
+        <!-- ========================== -->
+        <!-- ROW 1: TABS                -->
+        <!-- ========================== -->
+        <Border Grid.Row="1" 
+                IsVisible="{Binding IsNotEditing}"
+                Style="{StaticResource TabContainerStyle}"
+                Margin="0,0,0,15">
+
+            <Grid ColumnDefinitions="*,*">
+                <!-- Moving Pill Indicator -->
+                <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
+                        BackgroundColor="{StaticResource CardBackgroundColor}"
+                        StrokeShape="RoundRectangle 8"
+                        Shadow="{Shadow Brush={StaticResource TextPrimaryColor}, Offset='0,2', Opacity=0.1, Radius=3}"
+                        Margin="2"/>
+
+                <!-- Tab 1 -->
+                <Label Grid.Column="0" Text="Contents" 
+                       VerticalOptions="Center" HorizontalOptions="Center" FontAttributes="Bold"
+                       TextColor="{Binding IsMissingTabActive, Converter={StaticResource BoolColorConverter}, ConverterParameter=Inverted}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
+                    </Label.GestureRecognizers>
+                </Label>
+
+                <!-- Tab 2 -->
+                <Label Grid.Column="1" Text="Missing" 
+                       VerticalOptions="Center" HorizontalOptions="Center" FontAttributes="Bold"
+                       TextColor="{Binding IsMissingTabActive, Converter={StaticResource BoolColorConverter}}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
         </Border>
-        <Label Text="{Binding LocationNameError}"
-               Style="{StaticResource ErrorLabelStyle}" />
 
-        <Label Text="Description:" FontSize="Medium" Margin="0, 10, 0, 0"/>
-        <Editor Placeholder="Detailed description of the area or items stored"
-                Text="{Binding LocationDescription}"
-                HeightRequest="100" />
 
-        <Button Text="Save Location"
-                Command="{Binding SaveLocationCommand}"
-                IsEnabled="{Binding CanSave}"
-                Margin="0, 30, 0, 0"
-                FontSize="Large"/>
-        
-    </VerticalStackLayout>
+        <!-- ========================== -->
+        <!-- ROW 2: CONTENT & ACTIONS   -->
+        <!-- ========================== -->
+        <Grid Grid.Row="2">
 
+            <!-- LIST -->
+            <CollectionView ItemsSource="{Binding DisplayContentList}"
+                            IsVisible="{Binding IsNotEditing}"
+                            SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InventoryObjectDisplayModel">
+                        <!-- USING GLOBAL STYLE HERE -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <Grid ColumnDefinitions="40, *, Auto">
+                                <!-- Icon Container -->
+                                <Border Grid.Column="0" BackgroundColor="{StaticResource TabContainerColor}" 
+                                        StrokeShape="RoundRectangle 8" HeightRequest="40" WidthRequest="40" StrokeThickness="0">
+                                    <Label Text="{Binding IconDisplay}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
+                                </Border>
+
+                                <!-- Text -->
+                                <VerticalStackLayout Grid.Column="1" Margin="15,0,0,0" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}"/>
+                                    <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{StaticResource TextSecondaryColor}"/>
+                                </VerticalStackLayout>
+
+                                <!-- Chevron -->
+                                <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+
+            <!-- REUSABLE FAB COMPONENT -->
+            <components:FabButton Command="{Binding AddNewItemCommand}" 
+                                  IsVisible="{Binding IsNotEditing}"/>
+
+
+            <!-- DELETE BUTTON (Edit Mode Only) -->
+            <!-- Updated to be smaller and use an icon -->
+            <Button Text="Delete Location"
+                    Command="{Binding DeleteLocationCommand}"
+                    IsVisible="{Binding IsEditing}"
+                    ImageSource="trash_bin.png"
+                    ContentLayout="Left, 10" 
+                    BackgroundColor="Transparent" 
+                    TextColor="{StaticResource DangerRed}"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    VerticalOptions="End" 
+                    HorizontalOptions="Center"
+                    Margin="0,0,0,10"/>
+        </Grid>
+
+    </Grid>
 </ContentPage>

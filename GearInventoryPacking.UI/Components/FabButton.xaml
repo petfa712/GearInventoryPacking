@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.FabButton"
+             x:Name="this">
+
+    <!-- Uses your Primary Color defined in Colors.xaml -->
+    <Button Text="+"
+            Command="{Binding Source={x:Reference this}, Path=Command}"
+            
+            WidthRequest="56" 
+            HeightRequest="56" 
+            CornerRadius="28"
+            FontSize="30"
+            Padding="0"
+            
+            HorizontalOptions="End" 
+            VerticalOptions="End" 
+            Margin="20"
+            BackgroundColor="{StaticResource Primary}" 
+            TextColor="{StaticResource TextInverseColor}"
+            Shadow="{Shadow Brush={StaticResource Primary}, Offset='0,4', Opacity=0.4, Radius=8}"/>
+</ContentView>
+<!-- Set FAB Margin o 0,0,24,24 if I have issues-->

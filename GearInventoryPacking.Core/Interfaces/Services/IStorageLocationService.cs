@@ -7,6 +7,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
     {
         StorageLocation CreateLocation(string name, string description = "");
         Task DeleteLocationAsync(int locationId);
+        Task GetItemsAndContainersCurrentlyInLocationAsync(int locationId);
         Task<List<StorageLocation>> GetLocationListAsync();
         Task<StorageLocation> GetStorageLocationByIdAsync(int id);
         StorageLocation GetStorageLocationByName(string name);

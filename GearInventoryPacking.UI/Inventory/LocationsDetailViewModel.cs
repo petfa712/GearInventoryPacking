@@ -5,6 +5,7 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace GearInventoryPacking.UI.Inventory
@@ -15,11 +16,22 @@ namespace GearInventoryPacking.UI.Inventory
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsDetailViewModel> logger;
         private StorageLocation? currentLocation;
+        public string ToolbarButtonText => IsEditing ? "Save" : "Edit";
+        public string ToolbarButtonIcon => IsEditing ? "save.png" : "pencil.png";
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsNotEditing))]
+        [NotifyPropertyChangedFor(nameof(ToolbarButtonText))]
+        [NotifyPropertyChangedFor(nameof(ToolbarButtonIcon))]
+        private bool isEditing;
+        public bool IsNotEditing => !IsEditing;
+
+        [ObservableProperty]
+        public bool isMissingTabActive = false;
 
         [ObservableProperty]
         private int locationId;
         [ObservableProperty]
-        //[NotifyDataErrorInfo]
         [Required(ErrorMessage = "Location name is required.")]
         [CustomValidation(typeof(LocationsDetailViewModel), nameof(ValidateName))]
         private string locationName = string.Empty;
@@ -27,6 +39,10 @@ namespace GearInventoryPacking.UI.Inventory
         private string locationDescription = string.Empty;
         [ObservableProperty]
         private string pageTitle = "Add New Location";
+        [ObservableProperty]
+        private ObservableCollection<InventoryObjectDisplayModel> displayContentList = [];
+        private List<InventoryObjectDisplayModel> currentContentList = [];
+        private List<InventoryObjectDisplayModel> missingContentList = [];
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public bool CanSave => !HasErrors;
 
@@ -80,6 +96,17 @@ namespace GearInventoryPacking.UI.Inventory
             debounceTimer?.Start();
         }
 
+        [RelayCommand]
+        public async Task LoadDataAsync()
+        {
+            
+        }
+
+        public void UpdateContentList()
+        {
+            DisplayContentList = IsMissingTabActive ? new ObservableCollection<InventoryObjectDisplayModel>(missingContentList) : new ObservableCollection<InventoryObjectDisplayModel>(currentContentList);
+            return;
+        }
 
         private void ValidateName()
         {
@@ -107,6 +134,34 @@ namespace GearInventoryPacking.UI.Inventory
                 logger.LogError(ex, "Unexpected error during LoadLocation");
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
             }
+        }
+
+        [RelayCommand]
+        private async Task AddNewItem()
+        {
+            //TODO: Implement [2:1:7]
+            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+        }
+        [RelayCommand]
+        private async Task DeleteLocation()
+        {
+            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:1:7] ", "OK");
+            //TODO: Implement Delete, see how it's done in list and reuse if possible?
+        }
+
+        [RelayCommand]
+        private async Task SwitchTab(string tabName)
+        {
+            IsMissingTabActive = tabName == "Missing" ? true : false;
+            await LoadDataAsync();
+        }
+
+        [RelayCommand]
+        private async Task ToolbarAction()
+        {
+            if (IsEditing) await SaveLocation();
+            
+            IsEditing = !IsEditing;
         }
 
         [RelayCommand]

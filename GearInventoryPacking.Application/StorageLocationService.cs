@@ -72,5 +72,16 @@ namespace GearInventoryPacking.Application
                 throw;
             }
         }
+
+        public async Task GetItemsAndContainersCurrentlyInLocationAsync(int locationId)
+        {
+            //TODO Implement
+            return;
+        }
+
+        public async Task GetItemsAndContainersMissingFromLocationAsync(int locationId)
+        {
+            return;
+        }
     }
 }

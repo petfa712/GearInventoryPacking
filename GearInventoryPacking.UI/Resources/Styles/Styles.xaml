@@ -2,10 +2,75 @@
 <?xaml-comp compile="true" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices">
+ 
+    
+    <Style x:Key="ValidationErrorLabelStyle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource DangerRed}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="5,2,0,0" />
+        <Setter Property="IsVisible" Value="False" />
+        <!-- Hidden by default -->
+    </Style>
 
+
+    <!-- ####Gemini Generated                 -->    
+    <Style x:Key="BasePageStyle" TargetType="ContentPage">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Black}}" />
+    </Style>
+
+    <!-- 2. CARD STYLE (The White/Dark Box) -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="Padding" Value="15"/>
+
+        <!-- THEME LOGIC: White in Light mode, Dark Gray in Dark mode -->
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}"/>
+
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{AppThemeBinding Light=Black, Dark=White}" 
+                    Offset="0,2" Opacity="{AppThemeBinding Light=0.05, Dark=0.1}" Radius="5"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 3. INPUT WRAPPER (The Container for Entry fields) -->
+    <Style x:Key="InputWrapperStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+        <Setter Property="Padding" Value="15,5"/>
+
+        <!-- THEME LOGIC: Light Gray in Light mode, Dark Gray in Dark mode -->
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource InputLightGray}, Dark={StaticResource Gray900}}"/>
+    </Style>
+
+    <Style x:Key="ValidatedInputStyle" TargetType="Border" BasedOn="{StaticResource InputWrapperStyle}">
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Style.Triggers>
+            <Trigger TargetType="Border" Property="services:ValidationHelper.HasError" Value="True">
+                <Setter Property="Stroke" Value="{StaticResource DangerRed}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 4. TAB CONTAINER (The background for the segmented control) -->
+    <Style x:Key="TabContainerStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+        <Setter Property="Padding" Value="2"/>
+        <Setter Property="HeightRequest" Value="45"/>
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray900}}"/>
+    </Style>
+
+
+
+    <!-- Maui Template-->
     <Style TargetType="ActivityIndicator">
-        <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
+    <Setter Property="Color" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}" />
     </Style>
 
     <Style TargetType="IndicatorView">

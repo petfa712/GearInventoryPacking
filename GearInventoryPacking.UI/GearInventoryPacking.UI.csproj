@@ -67,6 +67,12 @@
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="resources\images\pencil.svg" />
+	  <None Remove="resources\images\save.svg" />
+	  <None Remove="resources\images\trash_bin.svg" />
+	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\GearInventoryPacking.Application\GearInventoryPacking.Application.csproj" />
 		<ProjectReference Include="..\GearInventoryPacking.Core\GearInventoryPacking.Core.csproj" />
@@ -92,6 +98,9 @@
 	  </Compile>
 	</ItemGroup>
 	<ItemGroup>
+	  <MauiXaml Update="Components\FabButton.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Inventory\LocationsDetailPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
