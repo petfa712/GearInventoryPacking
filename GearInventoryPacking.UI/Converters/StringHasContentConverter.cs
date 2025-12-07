@@ -7,15 +7,13 @@ namespace GearInventoryPacking.UI.Converters
     {
         public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            // If the value is null, treat it as no content (FALSE) and return safely.
             if (value == null)
                 return false;
 
-            // Returns TRUE if the string is NOT null and NOT empty
             return !string.IsNullOrWhiteSpace(value as string);
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
         }

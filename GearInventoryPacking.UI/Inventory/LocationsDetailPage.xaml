@@ -25,37 +25,38 @@
             <!-- VIEW MODE -->
             <VerticalStackLayout Spacing="5" IsVisible="{Binding IsNotEditing}">
                 <Label Text="{Binding LocationName}" 
-                       FontSize="32" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}"/>
+                       FontSize="32" FontAttributes="Bold" Style="{StaticResource TextPrimary}"/>
                 <Label Text="{Binding LocationDescription}" 
-                       FontSize="16" TextColor="{StaticResource TextSecondaryColor}"/>
+                       FontSize="16" Style="{StaticResource TextSecondary}"/>
             </VerticalStackLayout>
 
             <!-- EDIT MODE -->
             <VerticalStackLayout Spacing="15" IsVisible="{Binding IsEditing}">
-                <Label Text="Edit Location" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}" Margin="0,0,0,10"/>
+                <Label Text="Edit Location" FontSize="20" FontAttributes="Bold" Style="{StaticResource TextPrimary}" Margin="0,0,0,10"/>
 
                 <VerticalStackLayout Spacing="5">
-                    <Label Text="Name" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondaryColor}"/>
+                    <Label Text="Name" FontSize="13" FontAttributes="Bold" Style="{StaticResource TextSecondary}"/>
                     <Border Style="{StaticResource ValidatedInputStyle}"
-                        services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
+                            services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
                         <Entry Text="{Binding LocationName}" 
                                Placeholder="e.g. Garage" 
-                               TextColor="{StaticResource TextPrimaryColor}"/>
+                               TextColor="{DynamicResource TextPrimaryColor}"/>
                     </Border>
                     <Label Text="{Binding LocationNameError}"
                            Style="{StaticResource ValidationErrorLabelStyle}"
                            IsVisible="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
-                        
+
                     </Label>
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="5">
-                    <Label Text="Description" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondaryColor}"/>
+                    <Label Text="Description" FontSize="13" FontAttributes="Bold" Style="{StaticResource TextSecondary}"/>
                     <Border Style="{StaticResource InputWrapperStyle}">
-                        <Editor Text="{Binding LocationDescription}" HeightRequest="100" AutoSize="TextChanges" TextColor="{StaticResource TextPrimaryColor}"/>
+                        <Editor Text="{Binding LocationDescription}" HeightRequest="100" AutoSize="TextChanges" TextColor="{DynamicResource TextPrimaryColor}"/>
                     </Border>
+                    <!-- Fixed incorrect style name: ErrorLabelStyle -> ValidationErrorLabelStyle -->
                     <Label Text="{Binding LocationNameError}"
-                           Style="{StaticResource ErrorLabelStyle}" />
+                           Style="{StaticResource ValidationErrorLabelStyle}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </Grid>
@@ -71,10 +72,11 @@
 
             <Grid ColumnDefinitions="*,*">
                 <!-- Moving Pill Indicator -->
+                <!-- Changed StaticResource to DynamicResource for runtime theming -->
                 <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
-                        BackgroundColor="{StaticResource CardBackgroundColor}"
+                        BackgroundColor="{DynamicResource CardBackgroundColor}"
                         StrokeShape="RoundRectangle 8"
-                        Shadow="{Shadow Brush={StaticResource TextPrimaryColor}, Offset='0,2', Opacity=0.1, Radius=3}"
+                        Shadow="{Shadow Brush={DynamicResource TextPrimaryColor}, Offset='0,2', Opacity=0.1, Radius=3}"
                         Margin="2"/>
 
                 <!-- Tab 1 -->
@@ -117,19 +119,20 @@
                         <Border Style="{StaticResource CardStyle}">
                             <Grid ColumnDefinitions="40, *, Auto">
                                 <!-- Icon Container -->
-                                <Border Grid.Column="0" BackgroundColor="{StaticResource TabContainerColor}" 
+                                <!-- Changed StaticResource to DynamicResource -->
+                                <Border Grid.Column="0" BackgroundColor="{DynamicResource TabContainerColor}" 
                                         StrokeShape="RoundRectangle 8" HeightRequest="40" WidthRequest="40" StrokeThickness="0">
                                     <Label Text="{Binding IconDisplay}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
                                 </Border>
 
                                 <!-- Text -->
                                 <VerticalStackLayout Grid.Column="1" Margin="15,0,0,0" VerticalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimaryColor}"/>
-                                    <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{StaticResource TextSecondaryColor}"/>
+                                    <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" Style="{StaticResource TextPrimary}"/>
+                                    <Label Text="{Binding Subtitle}" FontSize="12" Style="{StaticResource TextSecondary}"/>
                                 </VerticalStackLayout>
 
                                 <!-- Chevron -->
-                                <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{StaticResource TextSecondaryColor}" VerticalOptions="Center"/>
+                                <Label Grid.Column="2" Text="›" FontSize="24" Style="{StaticResource TextSecondary}" VerticalOptions="Center"/>
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -143,14 +146,14 @@
 
 
             <!-- DELETE BUTTON (Edit Mode Only) -->
-            <!-- Updated to be smaller and use an icon -->
+            <!-- Updated to use DynamicResource and DangerColor key -->
             <Button Text="Delete Location"
                     Command="{Binding DeleteLocationCommand}"
                     IsVisible="{Binding IsEditing}"
                     ImageSource="trash_bin.png"
                     ContentLayout="Left, 10" 
                     BackgroundColor="Transparent" 
-                    TextColor="{StaticResource DangerRed}"
+                    TextColor="{DynamicResource DangerColor}"
                     FontAttributes="Bold"
                     HeightRequest="50"
                     VerticalOptions="End" 

@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- SEMANTIC COLORS (LIGHT MODE) -->
+
+    <!-- Backgrounds -->
+    <Color x:Key="PageBackgroundColor">#F2F3F7</Color>
+    <!-- Gray100 -->
+    <Color x:Key="CardBackgroundColor">#FFFFFF</Color>
+    <!-- White -->
+    <Color x:Key="InputBackgroundColor">#F5F5F5</Color>
+    <!-- InputLightGray -->
+    <Color x:Key="TabContainerColor">#C8C8C8</Color>
+    <!-- Gray200 -->
+
+    <!-- Text -->
+    <Color x:Key="TextPrimaryColor">#141414</Color>
+    <!-- Gray950 -->
+    <Color x:Key="TextSecondaryColor">#6E6E6E</Color>
+    <!-- Gray500 -->
+    <Color x:Key="TextInverseColor">#FFFFFF</Color>
+    <!-- White -->
+
+    <!-- Accents -->
+    <!-- We redefine these here so they can shift slightly in dark mode if needed -->
+    <Color x:Key="PrimaryColor">#512BD4</Color>
+    <Color x:Key="DangerColor">#E04F5F</Color>
+    <Color x:Key="AccentColor">#2B66D6</Color>
+    <Color x:Key="SuccessColor">#10B981</Color>
+
+</ResourceDictionary>

@@ -8,9 +8,12 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/ThemeLight.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <converters:StringHasContentConverter x:Key="StringHasContentConverter" /> 
+            <converters:StringHasContentConverter x:Key="StringHasContentConverter" />
+            <converters:BoolColorConverter x:Key="BoolColorConverter" />
+            <converters:BoolToIntConverter x:Key="BoolToIntConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

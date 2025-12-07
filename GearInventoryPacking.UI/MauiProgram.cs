@@ -10,6 +10,7 @@ using GearInventoryPacking.UI.Inventory;
 using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Controls.PlatformConfiguration;
 using Serilog;
 
 public static class MauiProgram
@@ -55,6 +56,40 @@ public static class MauiProgram
 
         var app =  builder.Build();
 
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+        {
+
+#if WINDOWS
+            // Remove the border thickness on Windows
+            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+            handler.PlatformView.UseSystemFocusVisuals = false;
+            handler.PlatformView.FocusVisualMargin = new Microsoft.UI.Xaml.Thickness(0);
+#elif ANDROID
+    // Remove the underline on Android
+    //handler.PlatformView.Background = null;
+    //handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+    //handler.PlatformView.BackgroundTintList = Microsoft.Maui.Controls.Compatibility.Platform.Android.ColorStateListExtensions.ToAndroid(Microsoft.Maui.Graphics.Colors.Transparent);
+#elif IOS || MACCATALYST
+            // Remove the border style on iOS/Mac
+            //handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+#endif
+        });
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+        {
+
+#if WINDOWS
+            // Remove the border thickness on Windows
+            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+#elif ANDROID
+    // Remove the underline on Android
+    //handler.PlatformView.Background = null;
+    //handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+    //handler.PlatformView.BackgroundTintList = Microsoft.Maui.Controls.Compatibility.Platform.Android.ColorStateListExtensions.ToAndroid(Microsoft.Maui.Graphics.Colors.Transparent);
+#elif IOS || MACCATALYST
+            // Remove the border style on iOS/Mac
+            //handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+#endif
+        });
         using (var scope = app.Services.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -64,6 +99,7 @@ public static class MauiProgram
             //Data seeder with locations, containers and items
             //SampleDataSeeder.Seed(dbContext);
         }
+
         return app;
     }
 }
