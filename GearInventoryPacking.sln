@@ -11,6 +11,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GearInventoryPacking.UI", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GearInventoryPacking.Application", "GearInventoryPacking.Application\GearInventoryPacking.Application.csproj", "{2A15ED76-7BC6-4153-B40A-1ECFF74EA3D1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GearInventoryPacking.Tests", "GearInventoryPacking.Tests\GearInventoryPacking.Tests.csproj", "{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,14 @@ Global
 		{2A15ED76-7BC6-4153-B40A-1ECFF74EA3D1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2A15ED76-7BC6-4153-B40A-1ECFF74EA3D1}.Release|x64.ActiveCfg = Release|Any CPU
 		{2A15ED76-7BC6-4153-B40A-1ECFF74EA3D1}.Release|x64.Build.0 = Release|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Debug|x64.Build.0 = Debug|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Release|x64.ActiveCfg = Release|Any CPU
+		{D399C1C6-C9FB-466A-922B-BF3A2ABA27F7}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

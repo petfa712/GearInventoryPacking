@@ -20,7 +20,7 @@ namespace GearInventoryPacking.UI.Inventory
         private ObservableCollection<StorageLocation> filteredLocations = [];
         [ObservableProperty]
         private string searchText = string.Empty;
-        private IDispatcherTimer? debounceTimer;
+        private readonly IDispatcherTimer? debounceTimer;
 
 
         public LocationsListViewModel(IStorageLocationService locationService,
@@ -30,7 +30,7 @@ namespace GearInventoryPacking.UI.Inventory
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.debouncerService = debouncerService ?? throw new ArgumentNullException(nameof(debouncerService));
-            debouncerService.CreateSyncDebounceTimer(TimeSpan.FromMilliseconds(250), ApplyFilter);
+            debounceTimer = debouncerService.CreateSyncDebounceTimer(TimeSpan.FromMilliseconds(250), ApplyFilter);
         }
 
         [RelayCommand]
