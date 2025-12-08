@@ -86,7 +86,7 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         private async Task GoToAddLocation()
         {
-            await Shell.Current.GoToAsync(nameof(LocationsDetailPage));
+            await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={0}");
         }
 
         [RelayCommand]

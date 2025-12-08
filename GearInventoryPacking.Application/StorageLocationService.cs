@@ -1,4 +1,6 @@
-﻿using GearInventoryPacking.Core.Domain.Storage;
+﻿using GearInventoryPacking.Application.DTOFactories;
+using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -73,15 +75,28 @@ namespace GearInventoryPacking.Application
             }
         }
 
-        public async Task GetItemsAndContainersCurrentlyInLocationAsync(int locationId)
+        public async Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInLocationAsync(int locationId)
         {
-            //TODO Implement
-            return;
+            List<StorageContentDTO> currentContent = [];
+            if (locationId == 0) return currentContent;
+
+            var locationWithCurrentContent = await inventoryRepository.GetLocationWithContentsAsync(locationId);
+            if (locationWithCurrentContent == null) return currentContent;
+
+            currentContent = StorageContentFactory.CreateCombinedList(locationWithCurrentContent.CurrentContainers, locationWithCurrentContent.CurrentItems).ToList();
+            return currentContent;
         }
 
-        public async Task GetItemsAndContainersMissingFromLocationAsync(int locationId)
+        public async Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersMissingFromLocationAsync(int locationId)
         {
-            return;
+            List<StorageContentDTO> missingContent = [];
+            if (locationId == 0) return missingContent;
+
+            var locationWithMissingContent = await inventoryRepository.GetLocationWithMissingContentAsync(locationId);
+            if (locationWithMissingContent == null) return missingContent; 
+            
+            missingContent = StorageContentFactory.CreateCombinedList(locationWithMissingContent.DefaultContainers, locationWithMissingContent.DefaultItems).ToList();
+            return missingContent;
         }
     }
 }

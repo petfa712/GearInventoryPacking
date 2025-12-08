@@ -26,5 +26,7 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<string> DeleteLocationAsync(int locationId);
         Task<bool> IsLocationNameDuplicate(string locationName,int id);
         Task<StorageLocation> GetStorageLocationById(int id);
+        Task<StorageLocation?> GetLocationWithContentsAsync(int locationId);
+        Task<StorageLocation?> GetLocationWithMissingContentAsync(int locationId);
     }
 }

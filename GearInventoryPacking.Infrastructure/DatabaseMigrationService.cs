@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GearInventoryPacking.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -29,7 +30,7 @@ namespace GearInventoryPacking.Infrastructure
                     dbContext.Database.Migrate();
 
                     // You can uncomment this if/when you want to run your seeder
-                    //SampleDataSeeder.Seed(dbContext); 
+                    SampleDataSeeder.Seed(dbContext); 
 
                     _logger.LogInformation("Database Migration Complete.");
                 }

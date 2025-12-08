@@ -1,6 +1,5 @@
 ﻿using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
-using GearInventoryPacking.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace GearInventoryPacking.Infrastructure
@@ -60,6 +59,18 @@ namespace GearInventoryPacking.Infrastructure
                 .WithMany(i => i.CurrentContainers)
                 .HasForeignKey(it => it.CurrentStorageLocationId)
                 .IsRequired(false);
+
+            modelBuilder.Entity<StorageContainer>()
+                .HasOne(c => c.DefaultParentContainer)
+                .WithMany(c => c.DefaultChildContainers)
+                .HasForeignKey(c => c.DefaultParentContainerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<StorageContainer>()
+                .HasOne(c => c.CurrentParentContainer)
+                .WithMany(c => c.CurrentChildContainers)
+                .HasForeignKey(c => c.CurrentParentContainerId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<StorageLocation>(entity =>
             {

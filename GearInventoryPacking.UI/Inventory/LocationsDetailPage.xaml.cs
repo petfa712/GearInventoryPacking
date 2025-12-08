@@ -9,10 +9,4 @@ public partial class LocationsDetailPage : ContentPage
 		BindingContext = viewModel;
 		this.viewModel = viewModel;
 	}
-
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-        viewModel.LoadDataCommand.Execute(null);
-    }
 }

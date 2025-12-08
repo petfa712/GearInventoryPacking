@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory"
+             xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices"
              x:Class="GearInventoryPacking.UI.Inventory.LocationsDetailPage"
@@ -114,10 +115,10 @@
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:InventoryObjectDisplayModel">
+                    <DataTemplate x:DataType="dto:StorageContentDTO">
                         <!-- USING GLOBAL STYLE HERE -->
                         <Border Style="{StaticResource CardStyle}">
-                            <Grid ColumnDefinitions="40, *, Auto">
+                            <Grid ColumnDefinitions="40, *, Auto, Auto">
                                 <!-- Icon Container -->
                                 <!-- Changed StaticResource to DynamicResource -->
                                 <Border Grid.Column="0" BackgroundColor="{DynamicResource TabContainerColor}" 
@@ -130,6 +131,19 @@
                                     <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}"/>
                                     <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{DynamicResource TextSecondaryColor}"/>
                                 </VerticalStackLayout>
+                                <!-- Count -->
+                                <Border Grid.Column="2" 
+                                        BackgroundColor="{DynamicResource TabContainerColor}" 
+                                        StrokeShape="RoundRectangle 6" 
+                                        StrokeThickness="0"
+                                        Padding="8,2"
+                                        VerticalOptions="Center"
+                                        Margin="0,0,10,0">
+                                    <Label Text="{Binding Count, StringFormat='x{0}'}" 
+                                           FontSize="12" 
+                                           FontAttributes="Bold"
+                                           TextColor="{DynamicResource TextSecondaryColor}"/>
+                                </Border>
 
                                 <!-- Chevron -->
                                 <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{DynamicResource TextSecondaryColor}" VerticalOptions="Center"/>

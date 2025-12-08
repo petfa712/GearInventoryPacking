@@ -21,14 +21,14 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         //Items
         public async Task SaveItemAsync(Item item)
         {
-            if (item.Id == 0) 
-            { 
-                context.Items.Add(item); 
+            if (item.Id == 0)
+            {
+                context.Items.Add(item);
             }
 
-            else 
-            { 
-                context.Items.Update(item); 
+            else
+            {
+                context.Items.Update(item);
             }
 
             await context.SaveChangesAsync();
@@ -99,9 +99,9 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         //Locations
         public async Task SaveLocationAsync(StorageLocation location)
         {
-            if (location.Id == 0) 
+            if (location.Id == 0)
             {
-                context.StorageLocations.Add(location); 
+                context.StorageLocations.Add(location);
             }
 
             else
@@ -119,7 +119,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         }
         public async Task<List<StorageLocation>> GetAllStorageLocationsAsync()
         {
-            return await context.StorageLocations.AsNoTracking().ToListAsync(); 
+            return await context.StorageLocations.AsNoTracking().ToListAsync();
         }
         public async Task<StorageLocation?> GetLocationByIdAsync(int locationId)
         {
@@ -157,7 +157,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .FindAsync(locationId);
 
             if (location == null)
-            { 
+            {
                 throw new StorageLocationNotFoundException($"Cannot delet location with ID:{locationId}. Location does not exist.");
             }
             try
@@ -175,6 +175,49 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 throw new CannotDeleteLocationException(
                 $"Location {location.Name} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", ex);
             }
+        }
+
+        public async Task<StorageLocation?> GetLocationWithContentsAsync(int locationId)
+        {
+            return await context.StorageLocations
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(location => location.Id == locationId)
+                .Include(location => location.CurrentContainers
+                    .Where(container => container.CurrentParentContainerId == null ||
+                                    (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId != locationId)))
+                        .ThenInclude(containers => containers.CurrentItems)
+                .Include(location => location.CurrentContainers
+                    .Where(container => container.CurrentParentContainerId == null ||
+                                (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId != locationId)))
+                        .ThenInclude(container => container.CurrentChildContainers)
+                .Include(location => location.CurrentItems
+                    .Where(item => item.CurrentContainerId == null ||
+                                   (item.CurrentContainer != null && item.CurrentContainer.CurrentStorageLocationId != locationId)))
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<StorageLocation?> GetLocationWithMissingContentAsync(int locationId)
+        {
+            return await context.StorageLocations
+                .AsNoTracking() 
+                .AsSplitQuery()
+                .Where(location => location.Id == locationId)
+                .Include(location => location.DefaultContainers
+                    .Where(container => container.CurrentStorageLocationId != locationId)
+                    .Where(container => container.CurrentParentContainerId == null ||
+                                        (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId == locationId)))
+                        .ThenInclude(containers => containers.CurrentItems)
+                .Include(location => location.DefaultContainers
+                    .Where(container => container.CurrentStorageLocationId != locationId)
+                    .Where(container => container.CurrentParentContainerId == null ||
+                                        (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId == locationId)))
+                        .ThenInclude(containers => containers.CurrentChildContainers)
+                .Include(location => location.DefaultItems
+                    .Where(item => item.CurrentStorageLocationId != locationId)
+                    .Where(item => item.CurrentContainerId == null ||
+                                   item.CurrentContainer.CurrentStorageLocationId == locationId))
+                .FirstOrDefaultAsync();
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -40,9 +41,9 @@ namespace GearInventoryPacking.UI.Inventory
         [ObservableProperty]
         private string pageTitle = "Add New Location";
         [ObservableProperty]
-        private ObservableCollection<InventoryObjectDisplayModel> displayContentList = [];
-        private List<InventoryObjectDisplayModel> currentContentList = [];
-        private List<InventoryObjectDisplayModel> missingContentList = [];
+        private ObservableCollection<StorageContentDTO> displayContentList = [];
+        private List<StorageContentDTO> currentContentList = [];
+        private List<StorageContentDTO> missingContentList = [];
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public bool CanSave => !HasErrors;
 
@@ -82,10 +83,21 @@ namespace GearInventoryPacking.UI.Inventory
 
         partial void OnLocationIdChanged(int oldValue, int newValue)
         {
-            if (newValue > 0 )
+            _ = InitializePage(newValue);
+        }
+
+        private async Task InitializePage(int id)
+        {
+            if (id == 0)
             {
-                _ = LoadLocation(newValue);
-                PageTitle = "Edit Location";
+                IsEditing = true;
+                PageTitle = "Add new location";
+            }
+            else
+            {
+                await LoadLocationDetails();
+                await LoadDataAsync();
+                IsEditing = false;
             }
         }
 
@@ -99,12 +111,29 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         public async Task LoadDataAsync()
         {
-            return;
+            try
+            {
+                if(LocationId == 0) return;
+
+                logger.LogInformation($"Starting to load all content in {LocationName}.");
+                Console.WriteLine($"Starting to load all content in {LocationName}.");
+
+                currentContentList = (await locationService.GetItemsAndContainersCurrentlyInLocationAsync(LocationId)).ToList();
+                missingContentList = (await locationService.GetItemsAndContainersMissingFromLocationAsync(LocationId)).ToList();
+                UpdateContentList();
+                logger.LogInformation($"Successfully loaded {LocationName} contents.");
+                return;
+            }
+            catch(Exception e)
+            {
+                logger.LogError(e, $"Failed to load {LocationName} contents.");
+                await Shell.Current.DisplayAlert("Error", "Failed to load contents.", "OK");
+            }
         }
 
         public void UpdateContentList()
         {
-            DisplayContentList = IsMissingTabActive ? new ObservableCollection<InventoryObjectDisplayModel>(missingContentList) : new ObservableCollection<InventoryObjectDisplayModel>(currentContentList);
+            DisplayContentList = IsMissingTabActive ? new ObservableCollection<StorageContentDTO>(missingContentList) : new ObservableCollection<StorageContentDTO>(currentContentList);
             return;
         }
 
@@ -115,15 +144,20 @@ namespace GearInventoryPacking.UI.Inventory
             OnPropertyChanged(nameof(CanSave));
         }
 
-        private async Task LoadLocation(int id)
+        private async Task LoadLocationDetails()
         {
             try
             {
-                var location = await locationService.GetStorageLocationByIdAsync(id);
+                var location = await locationService.GetStorageLocationByIdAsync(LocationId);
 
-                currentLocation = location;
-                LocationName = location.Name;
-                LocationDescription = location.Description;
+                if (location != null)
+                {
+                    currentLocation = location;
+                    LocationName = location.Name;
+                    LocationDescription = location.Description;
+                    PageTitle = location.Name;
+                }
+
             }
             catch (StorageLocationNotFoundException)
             {
@@ -141,6 +175,7 @@ namespace GearInventoryPacking.UI.Inventory
         {
             //TODO: Implement [2:1:7]
             await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+            //await LoadContent();
         }
         [RelayCommand]
         private async Task DeleteLocation()
@@ -150,10 +185,10 @@ namespace GearInventoryPacking.UI.Inventory
         }
 
         [RelayCommand]
-        private async Task SwitchTab(string tabName)
+        private void SwitchTab(string tabName)
         {
             IsMissingTabActive = tabName == "Missing" ? true : false;
-            await LoadDataAsync();
+            UpdateContentList();
         }
 
         [RelayCommand]
