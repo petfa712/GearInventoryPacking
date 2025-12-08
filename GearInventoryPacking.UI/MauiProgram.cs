@@ -2,15 +2,12 @@
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
-using GearInventoryPacking.Infrastructure.Data;
 using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory;
 using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Controls.PlatformConfiguration;
 using Serilog;
 
 public static class MauiProgram
@@ -28,7 +25,9 @@ public static class MauiProgram
                 });
 
             // 1. Setup Paths (Cross-platform safe)
-            string baseDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string baseDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "GearInventoryPacking";
+            Directory.CreateDirectory(baseDataPath);
+
             string dbPath = Path.Combine(baseDataPath, "gear.db");
             string logPath = Path.Combine(baseDataPath, "GearInventoryPacking_logs.txt");
 
@@ -77,9 +76,6 @@ public static class MauiProgram
 
     private static void ConfigureDatabase(MauiAppBuilder builder, string dbPath)
     {
-        // Ensure directory exists
-        Directory.CreateDirectory(Path.GetDirectoryName(dbPath)!);
-
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlite($"Filename={dbPath}"));
     }
