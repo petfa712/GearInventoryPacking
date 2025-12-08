@@ -13,7 +13,8 @@
     <ContentPage.ToolbarItems>
         <ToolbarItem Command="{Binding ToolbarActionCommand}"
                      Text="{Binding ToolbarButtonText}"
-                     IconImageSource="{Binding ToolbarButtonIcon}" />
+                     IconImageSource="{Binding ToolbarButtonIcon}" 
+                     IsEnabled="{Binding CanToolbarAction}"/>
     </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto, Auto, *" Padding="20,10,20,0">
@@ -28,38 +29,15 @@
                 <Label Text="{Binding LocationName}" 
                        FontSize="32" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}"/>
                 <Label Text="{Binding LocationDescription}" 
-                       FontSize="16" TextColor="{DynamicResource TextSecondaryColor}"/>
-            </VerticalStackLayout>
+                       FontSize="16" TextColor="{DynamicResource TextSecondaryColor}"
+                       MaxLines="{Binding DescriptionMaxLines}"
+                       LineBreakMode="TailTruncation">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}" />
+                    </Label.GestureRecognizers>
 
-            <!-- EDIT MODE -->
-            <VerticalStackLayout Spacing="15" IsVisible="{Binding IsEditing}">
-                <Label Text="Edit Location" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}" Margin="0,0,0,10"/>
-
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Name" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
-                    <Border Style="{StaticResource ValidatedInputStyle}"
-                            services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
-                        <Entry Text="{Binding LocationName}" 
-                               Placeholder="e.g. Garage" 
-                               TextColor="{DynamicResource TextPrimaryColor}"/>
-                    </Border>
-                    <Label Text="{Binding LocationNameError}"
-                           Style="{StaticResource ValidationErrorLabelStyle}"
-                           IsVisible="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
-
-                    </Label>
-                </VerticalStackLayout>
-
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="Description" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
-                    <Border Style="{StaticResource InputWrapperStyle}">
-                        <Editor Text="{Binding LocationDescription}" HeightRequest="100" AutoSize="TextChanges" TextColor="{DynamicResource TextPrimaryColor}"/>
-                    </Border>
-                    <!-- Fixed incorrect style name: ErrorLabelStyle -> ValidationErrorLabelStyle -->
-                    <Label Text="{Binding LocationNameError}"
-                           Style="{StaticResource ValidationErrorLabelStyle}" />
-                </VerticalStackLayout>
-            </VerticalStackLayout>
+                </Label>
+            </VerticalStackLayout>         
         </Grid>
 
 
@@ -73,7 +51,6 @@
 
             <Grid ColumnDefinitions="*,*">
                 <!-- Moving Pill Indicator -->
-                <!-- Changed StaticResource to DynamicResource for runtime theming -->
                 <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
                         BackgroundColor="{DynamicResource CardBackgroundColor}"
                         StrokeShape="RoundRectangle 8"
@@ -120,7 +97,6 @@
                         <Border Style="{StaticResource CardStyle}">
                             <Grid ColumnDefinitions="40, *, Auto, Auto">
                                 <!-- Icon Container -->
-                                <!-- Changed StaticResource to DynamicResource -->
                                 <Border Grid.Column="0" BackgroundColor="{DynamicResource TabContainerColor}" 
                                         StrokeShape="RoundRectangle 8" HeightRequest="40" WidthRequest="40" StrokeThickness="0">
                                     <Label Text="{Binding IconDisplay}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
@@ -129,7 +105,7 @@
                                 <!-- Text -->
                                 <VerticalStackLayout Grid.Column="1" Margin="15,0,0,0" VerticalOptions="Center" Spacing="2">
                                     <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}"/>
-                                    <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{DynamicResource TextSecondaryColor}"/>
+                                    <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{DynamicResource TextSecondaryColor}" LineBreakMode="TailTruncation"/>
                                 </VerticalStackLayout>
                                 <!-- Count -->
                                 <Border Grid.Column="2" 
@@ -153,15 +129,40 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
+            <!-- EDIT MODE -->
+            <ScrollView IsVisible="{Binding IsEditing}" VerticalScrollBarVisibility="Never">
+                <VerticalStackLayout Spacing="20" Padding="0,0,0,20">
+                    <Label Text="{Binding PageTitle}" FontSize="32" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}" Margin="0,0,0,10"/>
 
-            <!-- REUSABLE FAB COMPONENT -->
-            <components:FabButton Command="{Binding AddNewItemCommand}" 
-                                  IsVisible="{Binding IsNotEditing}"/>
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Name" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
+                        <Border Style="{StaticResource ValidatedInputStyle}"
+                 services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
+                            <Entry Text="{Binding LocationName}" 
+                    Placeholder="e.g. Garage" 
+                    TextColor="{DynamicResource TextPrimaryColor}"/>
+                        </Border>
+                        <Label Text="{Binding LocationNameError}"
+                Style="{StaticResource ValidationErrorLabelStyle}"
+                IsVisible="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}">
 
+                        </Label>
+                    </VerticalStackLayout>
 
-            <!-- DELETE BUTTON (Edit Mode Only) -->
-            <!-- Updated to use DynamicResource and DangerColor key -->
-            <Button Text="Delete Location"
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Description" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
+                        <Border Style="{StaticResource InputWrapperStyle}"
+                                HeightRequest="-1"
+                                Padding="15,10">
+                            <Editor Text="{Binding LocationDescription}" 
+                     AutoSize="TextChanges"
+                     MinimumHeightRequest="150" 
+                     MaximumHeightRequest="300"
+                     TextColor="{DynamicResource TextPrimaryColor}"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <!-- DELETE BUTTON (Edit Mode Only) -->
+                    <Button Text="Delete Location"
                     Command="{Binding DeleteLocationCommand}"
                     IsVisible="{Binding IsEditing}"
                     ImageSource="trash_bin.png"
@@ -173,6 +174,13 @@
                     VerticalOptions="End" 
                     HorizontalOptions="Center"
                     Margin="0,0,0,10"/>
+                </VerticalStackLayout>             
+            </ScrollView>
+
+
+            <!-- REUSABLE FAB COMPONENT -->
+            <components:FabButton Command="{Binding AddNewItemCommand}" 
+                                  IsVisible="{Binding IsNotEditing}"/>
         </Grid>
 
     </Grid>

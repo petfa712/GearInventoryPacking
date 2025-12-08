@@ -22,9 +22,10 @@ namespace GearInventoryPacking.UI.Inventory
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]
+        [NotifyPropertyChangedFor(nameof(CanToolbarAction))]
         [NotifyPropertyChangedFor(nameof(ToolbarButtonText))]
         [NotifyPropertyChangedFor(nameof(ToolbarButtonIcon))]
-        private bool isEditing;
+        private bool isEditing = true;
         public bool IsNotEditing => !IsEditing;
 
         [ObservableProperty]
@@ -39,13 +40,18 @@ namespace GearInventoryPacking.UI.Inventory
         [ObservableProperty]
         private string locationDescription = string.Empty;
         [ObservableProperty]
+        private bool isDescriptionExpanded = false;
+        [ObservableProperty]
+        private int descriptionMaxLines = 3;
+        [ObservableProperty]
         private string pageTitle = "Add New Location";
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> displayContentList = [];
         private List<StorageContentDTO> currentContentList = [];
         private List<StorageContentDTO> missingContentList = [];
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
-        public bool CanSave => !HasErrors;
+        //Can save if no errors, can always edit
+        public bool CanToolbarAction => !HasErrors || !IsEditing;
 
         private bool isNameDuplicate = false;
         private IDispatcherTimer? debounceTimer; 
@@ -62,7 +68,7 @@ namespace GearInventoryPacking.UI.Inventory
 
         public static ValidationResult? ValidateName(string name, ValidationContext context)
         {
-
+            
            if (context.ObjectInstance is LocationsDetailViewModel vm)
             {
                 if (vm.isNameDuplicate)
@@ -104,7 +110,7 @@ namespace GearInventoryPacking.UI.Inventory
         partial void OnLocationNameChanged(string value)
         {
             debounceTimer?.Stop();
-            ValidateName();
+            ValidateName(false);
             debounceTimer?.Start();
         }
 
@@ -137,11 +143,14 @@ namespace GearInventoryPacking.UI.Inventory
             return;
         }
 
-        private void ValidateName()
+        private void ValidateName(bool fromDuplicateName)
         {
-            ValidateProperty(LocationName, nameof(LocationName));
-            OnPropertyChanged(nameof(LocationNameError));
-            OnPropertyChanged(nameof(CanSave));
+            if (string.IsNullOrEmpty(LocationName) || fromDuplicateName)
+            { 
+                ValidateProperty(LocationName, nameof(LocationName));
+                OnPropertyChanged(nameof(LocationNameError));
+                OnPropertyChanged(nameof(CanToolbarAction));
+            }
         }
 
         private async Task LoadLocationDetails()
@@ -155,7 +164,7 @@ namespace GearInventoryPacking.UI.Inventory
                     currentLocation = location;
                     LocationName = location.Name;
                     LocationDescription = location.Description;
-                    PageTitle = location.Name;
+                    PageTitle = $"Edit {location.Name}";
                 }
 
             }
@@ -218,8 +227,6 @@ namespace GearInventoryPacking.UI.Inventory
             try
             {
                 await locationService.SaveOrUpdateLocationAsync(locationToSave);
-
-                await Shell.Current.GoToAsync("..");
             }
             catch (DuplicateLocationNameException)
             {
@@ -230,6 +237,13 @@ namespace GearInventoryPacking.UI.Inventory
                 logger.LogError(ex, "Failed to save location."); 
                 await Shell.Current.DisplayAlert("Error", "Failed to save location: " + ex.Message, "OK");
             }
+        }
+
+        [RelayCommand]
+        private void ToggleDescription()
+        {
+            IsDescriptionExpanded = !IsDescriptionExpanded;
+            DescriptionMaxLines = IsDescriptionExpanded ? 100 : 3;
         }
 
         private async Task CheckDuplicateNameAsync()
@@ -243,7 +257,7 @@ namespace GearInventoryPacking.UI.Inventory
 
             isNameDuplicate = isDuplicate;
 
-            ValidateName();
+            ValidateName(true);
         }
     }
 }
