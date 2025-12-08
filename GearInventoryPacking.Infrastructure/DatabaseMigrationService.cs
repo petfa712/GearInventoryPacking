@@ -30,7 +30,7 @@ namespace GearInventoryPacking.Infrastructure
                     dbContext.Database.Migrate();
 
                     // You can uncomment this if/when you want to run your seeder
-                    SampleDataSeeder.Seed(dbContext); 
+                    SampleDataSeeder.Seed(dbContext, true); 
 
                     _logger.LogInformation("Database Migration Complete.");
                 }

@@ -1,12 +1,22 @@
 ﻿using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
+using Microsoft.EntityFrameworkCore;
 
 namespace GearInventoryPacking.Infrastructure.Data
 {
     public static class SampleDataSeeder
     {
-        public static void Seed(AppDbContext context)
+        public static void Seed(AppDbContext context, bool reset)
         {
+            if (reset)
+            {
+                // THE NUCLEAR OPTION: Deletes the DB file completely
+                context.Database.EnsureDeleted();
+
+                // Re-creates the DB and applies all Migrations
+                context.Database.Migrate();
+            }
+
             //// 1. Guard Clause: Check if data already exists
             //// If the database already has locations, we assume it's seeded and do nothing.
             //if (context.StorageLocations.Any())
@@ -111,6 +121,14 @@ namespace GearInventoryPacking.Infrastructure.Data
                 CurrentStorageLocation = garage
             };
 
+            // D. Intruder Box (Wrong Room - In Office)
+            var cableBox = new StorageContainer
+            { 
+                Label = "Spare Cables Box", 
+                DefaultStorageLocation = garage, 
+                CurrentStorageLocation = office 
+            };
+
             var containers = new List<StorageContainer> { winterBox, summerBox, toolBox };
             context.Containers.AddRange(containers);
             context.SaveChanges();
@@ -164,6 +182,16 @@ namespace GearInventoryPacking.Infrastructure.Data
                     DefaultStorageLocation = office, // Belongs in Office
                     CurrentContainer = summerBox,    // Inside Summer Box
                     CurrentStorageLocation = garage  // Effectively in Garage
+                },
+
+                // --- SCENARIO 5: "Right Room, Wrong Box"
+                // USB Charger is in the Office (Correct Room), but inside the Cable Box (Wrong Box).
+                new Item {
+                    Name = "USB Charger",
+                    DefaultStorageLocation = office,
+                    CurrentStorageLocation = office, // <--- Correct Location
+                    CurrentContainer = cableBox,     // <--- Wrong Container
+                    DefaultContainer = null
                 }
             };
             context.Items.AddRange(items);

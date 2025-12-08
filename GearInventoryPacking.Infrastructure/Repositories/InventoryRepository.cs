@@ -205,18 +205,18 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Where(location => location.Id == locationId)
                 .Include(location => location.DefaultContainers
                     .Where(container => container.CurrentStorageLocationId != locationId)
-                    .Where(container => container.CurrentParentContainerId == null ||
-                                        (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId == locationId)))
+                    .Where(container => container.DefaultParentContainerId == null ||
+                                        (container.DefaultParentContainer != null && container.DefaultParentContainer.CurrentStorageLocationId == locationId)))
                         .ThenInclude(containers => containers.CurrentItems)
                 .Include(location => location.DefaultContainers
                     .Where(container => container.CurrentStorageLocationId != locationId)
-                    .Where(container => container.CurrentParentContainerId == null ||
-                                        (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId == locationId)))
+                    .Where(container => container.DefaultParentContainerId == null ||
+                                        (container.DefaultParentContainer != null && container.DefaultParentContainer.CurrentStorageLocationId == locationId)))
                         .ThenInclude(containers => containers.CurrentChildContainers)
                 .Include(location => location.DefaultItems
                     .Where(item => item.CurrentStorageLocationId != locationId)
-                    .Where(item => item.CurrentContainerId == null ||
-                                   item.CurrentContainer.CurrentStorageLocationId == locationId))
+                    .Where(item => item.DefaultContainerId == null ||
+                                   (item.DefaultContainer != null && item.DefaultContainer.CurrentStorageLocationId == locationId)))
                 .FirstOrDefaultAsync();
         }
     }
