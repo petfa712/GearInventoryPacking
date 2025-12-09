@@ -94,7 +94,6 @@ namespace GearInventoryPacking.UI.Inventory
         {
             if (location == null) return;
             await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={location.Id}");
-
         }
 
         [RelayCommand]

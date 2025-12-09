@@ -130,7 +130,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public async Task<StorageLocation> GetStorageLocationById(int id)
         {
-            var location = await context.StorageLocations.FindAsync(id);
+            var location = await context.StorageLocations
+                .Include(location => location.CurrentContainers)
+                .Include(location => location.CurrentItems)
+                .Include(location => location.DefaultContainers)
+                .Include(location => location.DefaultItems)
+                .FirstOrDefaultAsync();
             if (location == null)
             {
                 logger.LogError($"Failed to find storagelocation with ID {id}.");

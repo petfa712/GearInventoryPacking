@@ -16,21 +16,28 @@ namespace GearInventoryPacking.UI.Inventory
     {
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsDetailViewModel> logger;
+        private List<StorageContentDTO> currentContentList = [];
         private StorageLocation? currentLocation;
-        public string ToolbarButtonText => IsEditing ? "Save" : "Edit";
-        public string ToolbarButtonIcon => IsEditing ? "save.png" : "pencil.png";
+        private IDispatcherTimer? debounceTimer;
+        private bool isNameDuplicate = false;
+        private List<StorageContentDTO> missingContentList = [];
 
+        [ObservableProperty]
+        private int descriptionMaxLines = 3;
+        [ObservableProperty]
+        private ObservableCollection<StorageContentDTO> displayContentList = [];
+        [ObservableProperty]
+        private bool isDescriptionExpanded = false;
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]
         [NotifyPropertyChangedFor(nameof(CanToolbarAction))]
         [NotifyPropertyChangedFor(nameof(ToolbarButtonText))]
         [NotifyPropertyChangedFor(nameof(ToolbarButtonIcon))]
         private bool isEditing = true;
-        public bool IsNotEditing => !IsEditing;
-
         [ObservableProperty]
-        public bool isMissingTabActive = false;
-
+        private bool isMissingTabActive = false;
+        [ObservableProperty]
+        private string locationDescription = string.Empty; 
         [ObservableProperty]
         private int locationId;
         [ObservableProperty]
@@ -38,23 +45,14 @@ namespace GearInventoryPacking.UI.Inventory
         [CustomValidation(typeof(LocationsDetailViewModel), nameof(ValidateName))]
         private string locationName = string.Empty;
         [ObservableProperty]
-        private string locationDescription = string.Empty;
-        [ObservableProperty]
-        private bool isDescriptionExpanded = false;
-        [ObservableProperty]
-        private int descriptionMaxLines = 3;
-        [ObservableProperty]
-        private string pageTitle = "Add New Location";
-        [ObservableProperty]
-        private ObservableCollection<StorageContentDTO> displayContentList = [];
-        private List<StorageContentDTO> currentContentList = [];
-        private List<StorageContentDTO> missingContentList = [];
-        public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
+        private string pageTitle = "Add new location";
+
         //Can save if no errors, can always edit
         public bool CanToolbarAction => !HasErrors || !IsEditing;
-
-        private bool isNameDuplicate = false;
-        private IDispatcherTimer? debounceTimer; 
+        public bool IsNotEditing => !IsEditing;
+        public string ToolbarButtonIcon => IsEditing ? "save.png" : "pencil.png";
+        public string ToolbarButtonText => IsEditing ? "Save" : "Edit";
+        public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
 
         public LocationsDetailViewModel(IStorageLocationService locationService,
             ILogger<LocationsDetailViewModel> logger,
@@ -87,24 +85,32 @@ namespace GearInventoryPacking.UI.Inventory
             GC.SuppressFinalize(this);
         }
 
+        [RelayCommand]
+        public async Task LoadDataAsync()
+        {
+            try
+            {
+                if (currentLocation.Id== 0) return;
+
+                logger.LogInformation($"Starting to load all content in {currentLocation.Id}.");
+                Console.WriteLine($"Starting to load all content in {currentLocation.Name}.");
+
+                currentContentList = (await locationService.GetItemsAndContainersCurrentlyInLocationAsync(currentLocation.Id)).ToList();
+                missingContentList = (await locationService.GetItemsAndContainersMissingFromLocationAsync(currentLocation.Id)).ToList();
+                UpdateContentList();
+                logger.LogInformation($"Successfully loaded {LocationName} contents.");
+                return;
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, $"Failed to load {LocationName} contents.");
+                await Shell.Current.DisplayAlert("Error", "Failed to load contents.", "OK");
+            }
+        }
+
         partial void OnLocationIdChanged(int oldValue, int newValue)
         {
             _ = InitializePage(newValue);
-        }
-
-        private async Task InitializePage(int id)
-        {
-            if (id == 0)
-            {
-                IsEditing = true;
-                PageTitle = "Add new location";
-            }
-            else
-            {
-                await LoadLocationDetails();
-                await LoadDataAsync();
-                IsEditing = false;
-            }
         }
 
         partial void OnLocationNameChanged(string value)
@@ -112,71 +118,6 @@ namespace GearInventoryPacking.UI.Inventory
             debounceTimer?.Stop();
             ValidateName(false);
             debounceTimer?.Start();
-        }
-
-        [RelayCommand]
-        public async Task LoadDataAsync()
-        {
-            try
-            {
-                if(LocationId == 0) return;
-
-                logger.LogInformation($"Starting to load all content in {LocationName}.");
-                Console.WriteLine($"Starting to load all content in {LocationName}.");
-
-                currentContentList = (await locationService.GetItemsAndContainersCurrentlyInLocationAsync(LocationId)).ToList();
-                missingContentList = (await locationService.GetItemsAndContainersMissingFromLocationAsync(LocationId)).ToList();
-                UpdateContentList();
-                logger.LogInformation($"Successfully loaded {LocationName} contents.");
-                return;
-            }
-            catch(Exception e)
-            {
-                logger.LogError(e, $"Failed to load {LocationName} contents.");
-                await Shell.Current.DisplayAlert("Error", "Failed to load contents.", "OK");
-            }
-        }
-
-        public void UpdateContentList()
-        {
-            DisplayContentList = IsMissingTabActive ? new ObservableCollection<StorageContentDTO>(missingContentList) : new ObservableCollection<StorageContentDTO>(currentContentList);
-            return;
-        }
-
-        private void ValidateName(bool fromDuplicateName)
-        {
-            if (string.IsNullOrEmpty(LocationName) || fromDuplicateName)
-            { 
-                ValidateProperty(LocationName, nameof(LocationName));
-                OnPropertyChanged(nameof(LocationNameError));
-                OnPropertyChanged(nameof(CanToolbarAction));
-            }
-        }
-
-        private async Task LoadLocationDetails()
-        {
-            try
-            {
-                var location = await locationService.GetStorageLocationByIdAsync(LocationId);
-
-                if (location != null)
-                {
-                    currentLocation = location;
-                    LocationName = location.Name;
-                    LocationDescription = location.Description;
-                    PageTitle = $"Edit {location.Name}";
-                }
-
-            }
-            catch (StorageLocationNotFoundException)
-            {
-                await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Unexpected error during LoadLocation");
-                await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
-            }
         }
 
         [RelayCommand]
@@ -189,23 +130,40 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         private async Task DeleteLocation()
         {
-            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:1:7] ", "OK");
-            //TODO: Implement Delete, see how it's done in list and reuse if possible?
-        }
+            if (currentLocation == null)
+            {
+                logger.LogError($"Delete called on locaiton {LocationName} with a null pointer");
+                await Shell.Current.DisplayAlert("Error", "An unexpected error occured during delete.", "OK");
+                await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                return;
+            }
+            else if (currentLocation.CurrentContainers.Count != 0 || currentLocation.DefaultContainers.Count != 0 ||
+                currentLocation.CurrentItems.Count != 0 || currentLocation.DefaultItems.Count != 0)
+            {
+                await Shell.Current.DisplayAlert("Cannot delete", $"Location {currentLocation.Name} still has content. Cannot delete a location with contents.", "OK");
+                return;
+            }
 
-        [RelayCommand]
-        private void SwitchTab(string tabName)
-        {
-            IsMissingTabActive = tabName == "Missing" ? true : false;
-            UpdateContentList();
-        }
+            bool confirm = await Shell.Current.DisplayAlert("Confirm delete", $"Are you sure you want to delete {currentLocation.Name}?", "Yes", "No");
 
-        [RelayCommand]
-        private async Task ToolbarAction()
-        {
-            if (IsEditing) await SaveLocation();
-            
-            IsEditing = !IsEditing;
+            if (confirm)
+            {
+                try
+                {
+                    logger.LogInformation($"Attempting to delete location {currentLocation.Name} with ID: {currentLocation.Id}");
+                    await locationService.DeleteLocationAsync(currentLocation.Id);
+                    await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                }
+                catch (CannotDeleteLocationException ex)
+                {
+                    await Shell.Current.DisplayAlert("Cannot Delete", ex.Message, "OK");
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, $"Failed to delete location ID {currentLocation.Id}");
+                    await Shell.Current.DisplayAlert("Error", "An unexpected error occured during deletion.", "OK");
+                }
+            }
         }
 
         [RelayCommand]
@@ -234,9 +192,25 @@ namespace GearInventoryPacking.UI.Inventory
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Failed to save location."); 
+                logger.LogError(ex, "Failed to save location.");
                 await Shell.Current.DisplayAlert("Error", "Failed to save location: " + ex.Message, "OK");
             }
+        }
+
+        [RelayCommand]
+        private void SwitchTab(string tabName)
+        {
+            IsMissingTabActive = tabName == "Missing";
+            UpdateContentList();
+        }
+
+        [RelayCommand]
+        private async Task ToolbarAction()
+        {
+            if (IsEditing) await SaveLocation();
+
+            IsEditing = !IsEditing;
+            UpdatePageTitle(IsEditing);
         }
 
         [RelayCommand]
@@ -244,6 +218,66 @@ namespace GearInventoryPacking.UI.Inventory
         {
             IsDescriptionExpanded = !IsDescriptionExpanded;
             DescriptionMaxLines = IsDescriptionExpanded ? 100 : 3;
+        }
+
+        private async Task InitializePage(int id)
+        {
+            if (id == 0)
+            {
+                IsEditing = true;
+                PageTitle = "Add new location";
+            }
+            else
+            {
+                await LoadLocationDetails();
+                await LoadDataAsync();
+                IsEditing = false;
+            }
+        }
+
+        private void ValidateName(bool fromDuplicateName)
+        {
+            if (string.IsNullOrEmpty(LocationName) || fromDuplicateName)
+            {
+                ValidateProperty(LocationName, nameof(LocationName));
+                OnPropertyChanged(nameof(LocationNameError));
+                OnPropertyChanged(nameof(CanToolbarAction));
+            }
+        }
+
+        private void UpdateContentList()
+        {
+            DisplayContentList = IsMissingTabActive ? new ObservableCollection<StorageContentDTO>(missingContentList) : 
+                                                      new ObservableCollection<StorageContentDTO>(currentContentList);
+            return;
+        }
+
+
+
+        private async Task LoadLocationDetails()
+        {
+            try
+            {
+                var location = await locationService.GetStorageLocationByIdAsync(LocationId);
+
+                if (location != null)
+                {
+                    currentLocation = location;
+                    LocationName = location.Name;
+                    LocationDescription = location.Description;
+                    PageTitle = $"View {location.Name}";
+                }
+
+            }
+            catch (StorageLocationNotFoundException)
+            {
+                await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Unexpected error during LoadLocation");
+                await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
+            }
         }
 
         private async Task CheckDuplicateNameAsync()
@@ -258,6 +292,12 @@ namespace GearInventoryPacking.UI.Inventory
             isNameDuplicate = isDuplicate;
 
             ValidateName(true);
+        }
+
+        private void UpdatePageTitle(bool isEditing)
+        {
+            if (currentLocation == null) return;
+            PageTitle = isEditing ? $"Edit {currentLocation.Name}" : $"View {currentLocation.Name}";
         }
     }
 }

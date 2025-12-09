@@ -6,10 +6,53 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
+    <!-- ================================================================== -->
+    <!-- MATERIAL DESIGN PALETTE (Added for reuse)                          -->
+    <!-- ================================================================== -->
+
+    <!-- Primary Brand (Indigo) -->
+    <Color x:Key="MaterialIndigo">#3F51B5</Color>
+    <Color x:Key="MaterialIndigoLight">#5C6BC0</Color>
+    <!-- Used in Dark Mode -->
+
+    <!-- Accent (Teal) -->
+    <Color x:Key="MaterialTeal">#009688</Color>
+    <Color x:Key="MaterialTealLight">#26A69A</Color>
+    <!-- Used in Dark Mode -->
+
+    <!-- Functional (Red/Green) -->
+    <Color x:Key="MaterialRed">#B00020</Color>
+    <Color x:Key="MaterialRedLight">#CF6679</Color>
+    <!-- Used in Dark Mode -->
+    <Color x:Key="MaterialGreen">#4CAF50</Color>
+    <Color x:Key="MaterialGreenLight">#81C784</Color>
+    <!-- Used in Dark Mode -->
+
+    <!-- Surfaces (Light Mode) -->
+    <Color x:Key="SurfaceOffWhite">#FAFAFA</Color>
+    <!-- Page BG -->
+    <Color x:Key="SurfaceLightGray">#E0E0E0</Color>
+    <!-- Tab Container -->
+
+    <!-- Surfaces (Dark Mode) -->
+    <Color x:Key="SurfaceDark">#121212</Color>
+    <!-- Page BG -->
+    <Color x:Key="SurfaceDarkElevated">#1E1E1E</Color>
+    <!-- Card BG -->
+    <Color x:Key="SurfaceDarkInput">#2C2C2C</Color>
+    <!-- Input BG -->
+    <Color x:Key="SurfaceDarkContainer">#2D2D2D</Color>
+    <!-- Tab Container -->
+
+
+    <!-- ================================================================== -->
+    <!-- EXISTING APP COLORS                                                -->
+    <!-- ================================================================== -->
+
     <Color x:Key="DangerRed">#E04F5F</Color>
     <Color x:Key="AccentBlue">#2B66D6</Color>
     <Color x:Key="InputLightGray">#F5F5F5</Color>
-    
+
     <Color x:Key="Primary">#512BD4</Color>
     <Color x:Key="PrimaryDark">#ac99ea</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>

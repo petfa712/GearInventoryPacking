@@ -3,31 +3,22 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                     x:Class="GearInventoryPacking.UI.Resources.Styles.ThemeDark">
 
-    <!-- SEMANTIC COLORS (DARK MODE) -->
+    <!-- THEME: DEEP TEAL & AMBER (Material Dark) -->
 
-    <!-- Backgrounds -->
-    <Color x:Key="PageBackgroundColor">#000000</Color>
-    <!-- Black -->
-    <Color x:Key="CardBackgroundColor">#141414</Color>
-    <!-- Gray950 -->
-    <Color x:Key="InputBackgroundColor">#212121</Color>
-    <!-- Gray900 -->
-    <Color x:Key="TabContainerColor">#212121</Color>
-    <!-- Gray900 -->
+    <!-- Surfaces -->
+    <Color x:Key="PageBackgroundColor">#121212</Color>
+    <Color x:Key="CardBackgroundColor">#1E1E1E</Color>
+    <Color x:Key="InputBackgroundColor">#2C2C2C</Color>
+    <Color x:Key="TabContainerColor">#2D2D2D</Color>
 
     <!-- Text -->
-    <Color x:Key="TextPrimaryColor">#FFFFFF</Color>
-    <!-- White -->
-    <Color x:Key="TextSecondaryColor">#919191</Color>
-    <!-- Gray400 -->
-    <Color x:Key="TextInverseColor">#FFFFFF</Color>
-    <!-- White -->
+    <Color x:Key="TextPrimaryColor">#DEFFFFFF</Color>
+    <Color x:Key="TextSecondaryColor">#99FFFFFF</Color>
+    <Color x:Key="TextInverseColor">#000000</Color>
 
-    <!-- Accents -->
-    <Color x:Key="PrimaryColor">#ac99ea</Color>
-    <!-- PrimaryDark -->
-    <Color x:Key="DangerColor">#E04F5F</Color>
-    <Color x:Key="AccentColor">#2B66D6</Color>
-    <Color x:Key="SuccessColor">#10B981</Color>
+    <Color x:Key="PrimaryColor">#80CBC4</Color>
+    <Color x:Key="AccentColor">#FFD54F</Color>
+    <Color x:Key="TertiaryColor">#B39DDB</Color>
+    <Color x:Key="DangerColor">#CF6679</Color>
 
 </ResourceDictionary>

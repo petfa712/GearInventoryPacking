@@ -54,6 +54,7 @@
                 </CollectionView>
             </Grid>
         </Grid>
+        <!-- FAB add -->
         <Button Text="+"
             WidthRequest="56"
             HeightRequest="56"
