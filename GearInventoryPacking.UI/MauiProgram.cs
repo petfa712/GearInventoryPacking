@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Application;
+﻿using CommunityToolkit.Maui;
+using GearInventoryPacking.Application;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
@@ -19,6 +20,7 @@ public static class MauiProgram
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseMauiCommunityToolkit()
                 .ConfigureFonts(fonts => {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");

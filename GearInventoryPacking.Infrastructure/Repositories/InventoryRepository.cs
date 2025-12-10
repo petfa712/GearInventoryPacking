@@ -135,7 +135,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(location => location.CurrentItems)
                 .Include(location => location.DefaultContainers)
                 .Include(location => location.DefaultItems)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(location => location.Id == id);
             if (location == null)
             {
                 logger.LogError($"Failed to find storagelocation with ID {id}.");

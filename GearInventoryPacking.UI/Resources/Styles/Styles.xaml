@@ -8,10 +8,32 @@
     <!-- ============================================================= -->
     <!-- GLOBAL SEMANTIC STYLES (Material Design)                      -->
     <!-- ============================================================= -->
+    <!-- BOTTOM BAR CONTAINER -->
+    <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
+        <Setter Property="HeightRequest" Value="60" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="Black" Offset="0,-2" Opacity="0.1" Radius="8"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- BOTTOM BAR -->
+    <Style x:Key="BottomBarActionStyle" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="HeightRequest" Value="60" />
+    </Style>
 
     <!-- PAGE BACKGROUND -->
     <Style x:Key="BasePageStyle" TargetType="ContentPage">
         <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource TextInverseColor}" />
     </Style>
 
     <!-- CARD STYLE (Material Surface) -->

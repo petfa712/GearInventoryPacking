@@ -8,6 +8,7 @@ using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 
 namespace GearInventoryPacking.UI.Inventory
 {
@@ -128,6 +129,11 @@ namespace GearInventoryPacking.UI.Inventory
             //await LoadContent();
         }
         [RelayCommand]
+        private async Task CancelEdit()
+        {
+            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+        }
+        [RelayCommand]
         private async Task DeleteLocation()
         {
             if (currentLocation == null)
@@ -164,6 +170,24 @@ namespace GearInventoryPacking.UI.Inventory
                     await Shell.Current.DisplayAlert("Error", "An unexpected error occured during deletion.", "OK");
                 }
             }
+        }
+        [RelayCommand]
+        private void Edit()
+        {
+            IsEditing = !IsEditing;
+            UpdatePageTitle(IsEditing);
+        }
+        [RelayCommand]
+        private async Task GoBack()
+        {
+            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+        }
+        [RelayCommand]
+        private async Task Save()
+        {
+            await SaveLocation();
+            IsEditing = !IsEditing;
+            UpdatePageTitle(IsEditing);
         }
 
         [RelayCommand]
@@ -229,7 +253,7 @@ namespace GearInventoryPacking.UI.Inventory
             }
             else
             {
-                await LoadLocationDetails();
+                await LoadLocationDetails(id);
                 await LoadDataAsync();
                 IsEditing = false;
             }
@@ -254,11 +278,11 @@ namespace GearInventoryPacking.UI.Inventory
 
 
 
-        private async Task LoadLocationDetails()
+        private async Task LoadLocationDetails(int id)
         {
             try
             {
-                var location = await locationService.GetStorageLocationByIdAsync(LocationId);
+                var location = await locationService.GetStorageLocationByIdAsync(id);
 
                 if (location != null)
                 {
@@ -272,11 +296,13 @@ namespace GearInventoryPacking.UI.Inventory
             catch (StorageLocationNotFoundException)
             {
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
+                await Shell.Current.GoToAsync(nameof(LocationsListPage));
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Unexpected error during LoadLocation");
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
+                await Shell.Current.GoToAsync(nameof(LocationsListPage));
             }
         }
 
