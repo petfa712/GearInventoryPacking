@@ -95,15 +95,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Update="Inventory\LocationsListPage.xaml.cs">
+	  <Compile Update="Inventory\Locations\LocationsListPage.xaml.cs">
 	    <DependentUpon>LocationsListPage.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 	<ItemGroup>
-	  <MauiXaml Update="Inventory\LocationsDetailPage.xaml">
+	  <MauiXaml Update="Inventory\Containers\ContainersListPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Inventory\LocationsListPage.xaml">
+	  <MauiXaml Update="Inventory\Locations\LocationsDetailPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Inventory\Locations\LocationsListPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Menus\InventoryMenuView.xaml">

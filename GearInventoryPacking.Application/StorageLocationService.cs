@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class StorageLocationService : IStorageLocationService
+    public class StorageLocationService : IStorageLocationsService
     {   
         private readonly ILogger<StorageLocationService> logger;
         private readonly IInventoryRepository inventoryRepository;

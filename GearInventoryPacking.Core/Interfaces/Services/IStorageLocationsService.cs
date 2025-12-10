@@ -4,7 +4,7 @@ using GearInventoryPacking.Core.DataTransferObjects;
 
 namespace GearInventoryPacking.Core.Interfaces.Services
 {
-    public interface IStorageLocationService
+    public interface IStorageLocationsService
     {
         StorageLocation CreateLocation(string name, string description = "");
         Task DeleteLocationAsync(int locationId);

@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GearInventoryPacking.UI.Inventory;
+using GearInventoryPacking.UI.Inventory.Locations;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Menus

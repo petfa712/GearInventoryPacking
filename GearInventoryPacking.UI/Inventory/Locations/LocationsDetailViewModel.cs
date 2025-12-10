@@ -10,12 +10,12 @@ using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
 
-namespace GearInventoryPacking.UI.Inventory
+namespace GearInventoryPacking.UI.Inventory.Locations
 {
     [QueryProperty(nameof(LocationId), "id")]
     public partial class LocationsDetailViewModel : ObservableValidator
     {
-        private readonly IStorageLocationService locationService;
+        private readonly IStorageLocationsService locationService;
         private readonly ILogger<LocationsDetailViewModel> logger;
         private List<StorageContentDTO> currentContentList = [];
         private StorageLocation? currentLocation;
@@ -59,7 +59,7 @@ namespace GearInventoryPacking.UI.Inventory
         public string ToolbarButtonText => IsEditing ? "Save" : "Edit";
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
 
-        public LocationsDetailViewModel(IStorageLocationService locationService,
+        public LocationsDetailViewModel(IStorageLocationsService locationService,
             ILogger<LocationsDetailViewModel> logger,
             IDebounceService debouncerService)
         {

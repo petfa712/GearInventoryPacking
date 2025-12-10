@@ -44,7 +44,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
             var attic = new StorageLocation("Attic", "");
             _context.StorageLocations.Add(attic);
 
-            var box = new StorageContainer { Label = "Box A", CurrentStorageLocation = attic, DefaultStorageLocation = attic };
+            var box = new StorageContainer { Name = "Box A", CurrentStorageLocation = attic, DefaultStorageLocation = attic };
             _context.Containers.Add(box);
             await _context.SaveChangesAsync();
 
@@ -56,7 +56,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
             // Assert
             Assert.NotNull(result);
             Assert.NotNull(result.CurrentContainers);
-            Assert.Contains(result.CurrentContainers, c => c.Label == expectedContainerLabel);
+            Assert.Contains(result.CurrentContainers, c => c.Name == expectedContainerLabel);
         }
 
         [Fact]
@@ -66,7 +66,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
             var attic = new StorageLocation("Attic", "");
             _context.StorageLocations.Add(attic);
 
-            var box = new StorageContainer { Label = "Box A", CurrentStorageLocation = attic, DefaultStorageLocation = attic };
+            var box = new StorageContainer { Name = "Box A", CurrentStorageLocation = attic, DefaultStorageLocation = attic };
             _context.Containers.Add(box);
 
             var scarf = new Item { Name = "Scarf", CurrentContainer = box, CurrentStorageLocation = attic, DefaultStorageLocation = attic };
@@ -93,7 +93,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
             var garage = new StorageLocation("Garage", "");
             _context.StorageLocations.AddRange(attic, garage);
 
-            var box = new StorageContainer { Label = "Lost Box", CurrentStorageLocation = garage, DefaultStorageLocation = attic };
+            var box = new StorageContainer { Name = "Lost Box", CurrentStorageLocation = garage, DefaultStorageLocation = attic };
             _context.Containers.Add(box);
 
             // Item logic says it is in the Attic (maybe fell out?), so it has no visible parent in the Attic.
@@ -124,7 +124,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
 
             var summerBox = new StorageContainer
             {
-                Label = "Summer Box",
+                Name = "Summer Box",
                 DefaultStorageLocation = attic, // Belongs here
                 CurrentStorageLocation = garage // Is missing
             };
@@ -139,7 +139,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
             // Assert
             Assert.NotNull(result);
             Assert.NotNull(result.DefaultContainers);
-            Assert.Contains(result.DefaultContainers, c => c.Label == expectedContainerLabel);
+            Assert.Contains(result.DefaultContainers, c => c.Name == expectedContainerLabel);
         }
 
         [Fact]
@@ -152,7 +152,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
 
             var summerBox = new StorageContainer
             {
-                Label = "Summer Box",
+                Name = "Summer Box",
                 DefaultStorageLocation = attic,
                 CurrentStorageLocation = garage
             };
@@ -194,7 +194,7 @@ namespace GearInventoryPacking.Tests.Infrastructure.Repositories
 
             var summerBox = new StorageContainer
             {
-                Label = "Summer Box",
+                Name = "Summer Box",
                 DefaultStorageLocation = attic, // Belongs in Attic
                 CurrentStorageLocation = garage
             };

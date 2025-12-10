@@ -95,7 +95,7 @@ namespace GearInventoryPacking.Infrastructure.Data
             // "Winter Clothes" belongs in Attic, is currently in Attic.
             var winterBox = new StorageContainer
             {
-                Label = "Winter Clothes Box",
+                Name = "Winter Clothes Box",
                 Description = "Coats and scarves",
                 DefaultStorageLocation = attic,
                 CurrentStorageLocation = attic
@@ -105,7 +105,7 @@ namespace GearInventoryPacking.Infrastructure.Data
             // "Summer Clothes" belongs in Attic, but is currently sitting in the Garage.
             var summerBox = new StorageContainer
             {
-                Label = "Summer Clothes Box",
+                Name = "Summer Clothes Box",
                 Description = "Shorts and swimwear",
                 DefaultStorageLocation = attic, // Belongs here
                 CurrentStorageLocation = garage // <--- WRONG LOCATION
@@ -115,7 +115,7 @@ namespace GearInventoryPacking.Infrastructure.Data
             // "Toolbox" belongs in Garage, is in Garage.
             var toolBox = new StorageContainer
             {
-                Label = "Red Toolbox",
+                Name = "Red Toolbox",
                 Description = "Hand tools",
                 DefaultStorageLocation = garage,
                 CurrentStorageLocation = garage
@@ -124,7 +124,7 @@ namespace GearInventoryPacking.Infrastructure.Data
             // D. Intruder Box (Wrong Room - In Office)
             var cableBox = new StorageContainer
             { 
-                Label = "Spare Cables Box", 
+                Name = "Spare Cables Box", 
                 DefaultStorageLocation = garage, 
                 CurrentStorageLocation = office 
             };

@@ -18,7 +18,7 @@ namespace GearInventoryPacking.Application.DTOFactories
             return new StorageContentDTO
             {
                 Id = container.Id,
-                Name = container.Label ?? "Unnamed Container",
+                Name = container.Name ?? "Unnamed Container",
                 Subtitle = subtitle,
                 IconDisplay = "📦",
                 IsContainer = true,

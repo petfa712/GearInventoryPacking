@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:inv="clr-namespace:GearInventoryPacking.UI.Inventory.Containers"
+             xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
+             x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainersListPage"
+             x:DataType="inv:ContainersListViewModel"
+             Title="Containers"
+             Style="{StaticResource BasePageStyle}"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <Grid Grid.Row="0" Padding="20,10,20,5">
+            <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="50" Padding="5,0">
+                <SearchBar Placeholder="Search containers..."
+                           PlaceholderColor="{DynamicResource TextSecondaryColor}"
+                           TextColor="{DynamicResource TextPrimaryColor}"
+                           Text="{Binding SearchText}"
+                           VerticalOptions="Center"
+                           Background="Transparent" 
+                           CancelButtonColor="{DynamicResource PrimaryColor}"/>
+            </Border>
+        </Grid>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding FilteredContainers}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <BoxView HeightRequest="5" Color="Transparent"/>
+            </CollectionView.Header>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="20" Color="Transparent"/>
+            </CollectionView.Footer>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:StorageContainer">
+
+                    <Border Margin="20,0" Style="{StaticResource CardStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer 
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=GoToEditContainerCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="*, Auto, Auto" Padding="15,10">
+
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+
+                                <Label Text="{Binding Name}" 
+                                       FontSize="18" 
+                                       FontAttributes="Bold" 
+                                       TextColor="{DynamicResource TextPrimaryColor}" 
+                                       LineBreakMode="TailTruncation"/>
+
+                                <Label Text="{Binding Description}"
+                                       FontSize="13"
+                                       TextColor="{DynamicResource TextSecondaryColor}"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation"
+                                       IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+
+                                <HorizontalStackLayout Spacing="4" Margin="0,4,0,0">
+                                    <Label Text="📍" FontSize="10" TextColor="{DynamicResource PrimaryColor}" VerticalOptions="Center"/>
+
+                                    <Label Text="{Binding CurrentStorageLocation.Name}" 
+                                           FontSize="11" 
+                                           FontAttributes="Italic"
+                                           TextColor="{DynamicResource PrimaryColor}"
+                                           LineBreakMode="TailTruncation"/>
+                                </HorizontalStackLayout>
+
+                            </VerticalStackLayout>
+
+                            <ImageButton Grid.Column="1"
+                                         Source="trash_bin.png"
+                                         Command="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=DeleteContainerCommand}"
+                                         CommandParameter="{Binding .}"
+                                         HeightRequest="32"
+                                         WidthRequest="32"
+                                         Padding="10" 
+                                         VerticalOptions="Center"
+                                         Margin="5,0,0,0">
+                                <ImageButton.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{DynamicResource DangerColor}" />
+                                </ImageButton.Behaviors>
+                            </ImageButton>
+
+                            <Label Grid.Column="2" 
+                                   Text="›" 
+                                   FontSize="24" 
+                                   TextColor="{DynamicResource TextSecondaryColor}" 
+                                   VerticalOptions="Center"
+                                   Margin="5,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
+
+            <BoxView x:Name="BackBtnProxy" 
+                     Color="{DynamicResource TextSecondaryColor}" 
+                     IsVisible="False" />
+
+            <Grid Padding="15,0">
+                <ImageButton Source="arrow_left.png"
+                             Command="{Binding GoBackCommand}"
+                             HeightRequest="40"
+                             WidthRequest="40"
+                             Padding="10"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Start">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference BackBtnProxy}, Path=Color}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
+            </Grid>
+        </Grid>
+
+        <Button Grid.Row="0" Grid.RowSpan="3"
+                Command="{Binding GoToAddContainerCommand}"
+                Style="{StaticResource FabButtonStyle}"
+                Text="+"
+                VerticalOptions="End"
+                HorizontalOptions="End"
+                Margin="0,0,20,80"/>
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="Orange"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HeightRequest="50"
+                           WidthRequest="50" />
+    </Grid>
+</ContentPage>

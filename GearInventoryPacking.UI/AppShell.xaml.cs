@@ -1,4 +1,4 @@
-﻿using GearInventoryPacking.UI.Inventory;
+﻿using GearInventoryPacking.UI.Inventory.Locations;
 
 namespace GearInventoryPacking.UI
 {

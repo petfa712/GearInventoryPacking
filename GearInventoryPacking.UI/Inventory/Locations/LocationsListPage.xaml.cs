@@ -1,4 +1,4 @@
-namespace GearInventoryPacking.UI.Inventory;
+namespace GearInventoryPacking.UI.Inventory.Locations;
 
 public partial class LocationsListPage : ContentPage
 {
