@@ -1,76 +1,137 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:menus="clr-namespace:GearInventoryPacking.UI.Menus"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:inv="clr-namespace:GearInventoryPacking.UI.Inventory"
              xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
              x:Class="GearInventoryPacking.UI.Inventory.LocationsListPage"
-             Title="Storage locations">
+             x:DataType="inv:LocationsListViewModel"
+             Title="Storage Locations"
+             Style="{StaticResource BasePageStyle}"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
+             Shell.NavBarIsVisible="False">
 
-    <AbsoluteLayout
-              HorizontalOptions="FillAndExpand"
-              VerticalOptions="FillAndExpand">
+    <Grid RowDefinitions="Auto, *, Auto">
 
-        <Grid AbsoluteLayout.LayoutFlags="All"
-              AbsoluteLayout.LayoutBounds="0,0,1,1">
-            <Grid RowDefinitions="Auto, *">
+        <Grid Grid.Row="0" Padding="20,10,20,5">
+            <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="50" Padding="5,0">
+                <SearchBar Placeholder="Search locations..."
+                           PlaceholderColor="{DynamicResource TextSecondaryColor}"
+                           TextColor="{DynamicResource TextPrimaryColor}"
+                           Text="{Binding SearchText}"
+                           VerticalOptions="Center"
+                           Background="Transparent" 
+                           CancelButtonColor="{DynamicResource PrimaryColor}"/>
+            </Border>
+        </Grid>
 
-                <SearchBar Grid.Row="0" Placeholder="search locations..."
-                       HorizontalOptions="FillAndExpand"
-                       Text="{Binding SearchText}" />
-
-                <CollectionView Grid.Row="1"
+        <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
                         SelectionMode="None"
                         Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="model:StorageLocation">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
 
-                            <Frame BorderColor="LightGray" CornerRadius="4" Margin="5">
-                                <Frame.GestureRecognizers>
-                                    <TapGestureRecognizer
+            <CollectionView.Header>
+                <BoxView HeightRequest="5" Color="Transparent"/>
+            </CollectionView.Header>
+
+            <CollectionView.Footer>
+                <BoxView HeightRequest="20" Color="Transparent"/>
+            </CollectionView.Footer>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:StorageLocation">
+
+                    <Border Margin="20,0" Style="{StaticResource CardStyle}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer 
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
                                 CommandParameter="{Binding .}" />
-                                </Frame.GestureRecognizers>
+                        </Border.GestureRecognizers>
 
-                                <Grid ColumnDefinitions="*, Auto" Padding="5, 0">
+                        <Grid ColumnDefinitions="*, Auto, Auto" Padding="15,10">
 
-                                    <Label Grid.Column="0"
-                                   Text="{Binding Name}"
-                                   FontSize="Medium"
-                                   VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding Name}" 
+                                       FontSize="20" 
+                                       FontAttributes="Bold" 
+                                       TextColor="{DynamicResource TextPrimaryColor}"
+                                       LineBreakMode="TailTruncation"/>
 
-                                    <Button Grid.Column="1"
-                                    Text="🗑️"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}"
-                                    CommandParameter="{Binding .}"
-                                    WidthRequest="40"
-                                    BackgroundColor="Transparent"
-                                    TextColor="Red" />
-                                </Grid>
-                            </Frame>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                                <Label Text="{Binding Description}"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource TextSecondaryColor}"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation"
+                                       IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+                            </VerticalStackLayout>
+
+                            <ImageButton Grid.Column="1"
+                                         Source="trash_bin.png"
+                                         Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}"
+                                         CommandParameter="{Binding .}"
+                                         HeightRequest="32"
+                                         WidthRequest="32"
+                                         Padding="10" 
+                                         VerticalOptions="Center"
+                                         Margin="5,0,0,0">
+                                <ImageButton.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{DynamicResource DangerColor}" />
+                                </ImageButton.Behaviors>
+                            </ImageButton>
+
+                            <Label Grid.Column="2" 
+                                   Text="›" 
+                                   FontSize="24" 
+                                   TextColor="{DynamicResource TextSecondaryColor}" 
+                                   VerticalOptions="Center"
+                                   Margin="5,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
+
+            <BoxView x:Name="BackBtnProxy" 
+                     Color="{DynamicResource TextSecondaryColor}" 
+                     IsVisible="False" />
+
+            <Grid Padding="15,0">
+                <ImageButton Source="arrow_left.png"
+                             Command="{Binding GoBackCommand}"
+                             HeightRequest="40"
+                             WidthRequest="40"
+                             Padding="10"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Start">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference BackBtnProxy}, Path=Color}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
             </Grid>
-            <ActivityIndicator IsRunning="{Binding IsBusy}"
+        </Grid>
+
+        <Button Grid.Row="0" Grid.RowSpan="3"
+                Command="{Binding GoToAddLocationCommand}"
+                Style="{StaticResource FabButtonStyle}"
+                Text="+"
+                VerticalOptions="End"
+                HorizontalOptions="End"
+                Margin="0,0,20,80"/>
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Color="Orange"
                            HorizontalOptions="Center"
                            VerticalOptions="Center"
                            HeightRequest="50"
                            WidthRequest="50" />
-        </Grid>
-        <!-- FAB add -->
-        <Button Text="+"
-            WidthRequest="56"
-            HeightRequest="56"
-            CornerRadius="28"
-            FontSize="24"
-            Command="{Binding GoToAddLocationCommand}"
-            AbsoluteLayout.LayoutFlags="PositionProportional"
-            AbsoluteLayout.LayoutBounds="1,1,AutoSize,AutoSize"
-            Margin="0,0,24,24" />
-    </AbsoluteLayout>   
+    </Grid>
 </ContentPage>

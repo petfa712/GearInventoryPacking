@@ -204,7 +204,7 @@
                      HorizontalOptions="Start"
                      Padding="10">
                     <ImageButton.Behaviors>
-                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference NameLabel}, Path=TextColor}" />
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference TitelLabel}, Path=TextColor}" />
                     </ImageButton.Behaviors>
                 </ImageButton>
 
