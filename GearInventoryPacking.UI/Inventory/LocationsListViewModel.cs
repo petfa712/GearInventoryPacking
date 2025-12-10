@@ -11,16 +11,17 @@ namespace GearInventoryPacking.UI.Inventory
 {
     public partial class LocationsListViewModel : ObservableObject
     {
+        private readonly List<StorageLocation> allLocations = [];
+        private readonly IDispatcherTimer? debounceTimer;
         private readonly IStorageLocationService locationService;
         private readonly ILogger<LocationsListViewModel> logger;
-        private readonly IDebounceService debouncerService;
 
-        private List<StorageLocation> AllLocations = [];
         [ObservableProperty]
         private ObservableCollection<StorageLocation> filteredLocations = [];
         [ObservableProperty]
+        private bool isBusy = false;
+        [ObservableProperty]
         private string searchText = string.Empty;
-        private readonly IDispatcherTimer? debounceTimer;
 
 
         public LocationsListViewModel(IStorageLocationService locationService,
@@ -29,24 +30,26 @@ namespace GearInventoryPacking.UI.Inventory
         {
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.debouncerService = debouncerService ?? throw new ArgumentNullException(nameof(debouncerService));
             debounceTimer = debouncerService.CreateSyncDebounceTimer(TimeSpan.FromMilliseconds(250), ApplyFilter);
         }
 
         [RelayCommand]
         public async Task LoadLocations()
         {
+            if (IsBusy) return;
+
             logger.LogInformation("Starting to load all storage locations.");
             try
             {
+                IsBusy = true;
                 var locationsList = await locationService.GetLocationListAsync();
 
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    AllLocations.Clear();
+                    allLocations.Clear();
                     foreach (var location in locationsList)
                     {
-                        AllLocations.Add(location);
+                        allLocations.Add(location);
                         ApplyFilter();
                     }
                 });
@@ -57,6 +60,7 @@ namespace GearInventoryPacking.UI.Inventory
                 logger.LogError(ex, "Failed to load locations.");
                 await Shell.Current.DisplayAlert("Error", "Failed to load locations: " + ex.Message, "OK");
             }
+            finally { IsBusy = false; }
         }
 
         partial void OnSearchTextChanged(string value)
@@ -70,12 +74,12 @@ namespace GearInventoryPacking.UI.Inventory
         {
             if(string.IsNullOrWhiteSpace(SearchText))
             {
-                FilteredLocations = new ObservableCollection<StorageLocation>(AllLocations);
+                FilteredLocations = new ObservableCollection<StorageLocation>(allLocations);
             }
 
             var searchTerms = SearchText.Trim().ToLower();
 
-            var filteredList = AllLocations
+            var filteredList = allLocations
                 .Where(location => location.Name.ToLower().Contains(searchTerms) ||
                 location.Description.ToLower().Contains(searchTerms))
                 .ToList();

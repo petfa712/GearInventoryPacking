@@ -22,11 +22,15 @@ namespace GearInventoryPacking.UI.Inventory
         private IDispatcherTimer? debounceTimer;
         private bool isNameDuplicate = false;
         private List<StorageContentDTO> missingContentList = [];
+        private string originalName = string.Empty;
+        private string originalDescription = string.Empty;
 
         [ObservableProperty]
         private int descriptionMaxLines = 3;
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> displayContentList = [];
+        [ObservableProperty]
+        bool isBusy = false;
         [ObservableProperty]
         private bool isDescriptionExpanded = false;
         [ObservableProperty]
@@ -89,9 +93,11 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         public async Task LoadDataAsync()
         {
+            if(IsBusy) return;
             try
             {
-                if (currentLocation.Id== 0) return;
+                IsBusy = true;
+                if (currentLocation == null || IsNewLocation(currentLocation.Id)) return;
 
                 logger.LogInformation($"Starting to load all content in {currentLocation.Id}.");
                 Console.WriteLine($"Starting to load all content in {currentLocation.Name}.");
@@ -107,6 +113,7 @@ namespace GearInventoryPacking.UI.Inventory
                 logger.LogError(e, $"Failed to load {LocationName} contents.");
                 await Shell.Current.DisplayAlert("Error", "Failed to load contents.", "OK");
             }
+            finally { IsBusy = false; }
         }
 
         partial void OnLocationIdChanged(int oldValue, int newValue)
@@ -131,7 +138,31 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         private async Task CancelEdit()
         {
-            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+            bool isDirty = LocationName != originalName ||
+                   LocationDescription != originalDescription;
+
+            if (isDirty)
+            {
+                // 2. Ask for confirmation
+                bool discard = await Shell.Current.DisplayAlert(
+                    "Discard Changes?",
+                    "You have unsaved changes. Are you sure you want to discard them?",
+                    "Discard",
+                    "Keep Editing");
+
+                if (!discard) return;
+            }
+
+            if(IsNewLocation(LocationId))
+            {
+                await Shell.Current.GoToAsync("..");
+                return;
+            }
+            LocationName = originalName ?? string.Empty;
+            LocationDescription = originalDescription ?? string.Empty;
+
+            IsEditing = false;
+            UpdatePageTitle(IsEditing);
         }
         [RelayCommand]
         private async Task DeleteLocation()
@@ -140,7 +171,7 @@ namespace GearInventoryPacking.UI.Inventory
             {
                 logger.LogError($"Delete called on locaiton {LocationName} with a null pointer");
                 await Shell.Current.DisplayAlert("Error", "An unexpected error occured during delete.", "OK");
-                await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                await Shell.Current.GoToAsync("..");
                 return;
             }
             else if (currentLocation.CurrentContainers.Count != 0 || currentLocation.DefaultContainers.Count != 0 ||
@@ -174,13 +205,16 @@ namespace GearInventoryPacking.UI.Inventory
         [RelayCommand]
         private void Edit()
         {
+            originalName = LocationName;
+            originalDescription = LocationDescription;
+
             IsEditing = !IsEditing;
             UpdatePageTitle(IsEditing);
         }
         [RelayCommand]
         private async Task GoBack()
         {
-            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
+            await Shell.Current.GoToAsync("..");
         }
         [RelayCommand]
         private async Task Save()
@@ -246,7 +280,7 @@ namespace GearInventoryPacking.UI.Inventory
 
         private async Task InitializePage(int id)
         {
-            if (id == 0)
+            if (IsNewLocation(id))
             {
                 IsEditing = true;
                 PageTitle = "Add new location";
@@ -257,6 +291,12 @@ namespace GearInventoryPacking.UI.Inventory
                 await LoadDataAsync();
                 IsEditing = false;
             }
+        }
+        
+        private bool IsNewLocation(int id)
+        {
+            var newLocationId = 0;
+            return id == newLocationId;
         }
 
         private void ValidateName(bool fromDuplicateName)
@@ -280,8 +320,10 @@ namespace GearInventoryPacking.UI.Inventory
 
         private async Task LoadLocationDetails(int id)
         {
+            if (IsBusy) return;
             try
             {
+                IsBusy = true;
                 var location = await locationService.GetStorageLocationByIdAsync(id);
 
                 if (location != null)
@@ -304,6 +346,7 @@ namespace GearInventoryPacking.UI.Inventory
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
                 await Shell.Current.GoToAsync(nameof(LocationsListPage));
             }
+            finally { IsBusy = false; }
         }
 
         private async Task CheckDuplicateNameAsync()

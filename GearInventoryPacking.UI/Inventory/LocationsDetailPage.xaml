@@ -21,7 +21,7 @@
               BackgroundColor="{DynamicResource PageBackgroundColor}"
               IsVisible="{Binding IsEditing}">
 
-            <Label Grid.Column="0"
+            <Label x:Name="TitelLabel" Grid.Column="0"
                    Text="{Binding PageTitle}" 
                    VerticalOptions="Center" 
                    HorizontalOptions="Start"
@@ -47,7 +47,8 @@
             <Grid RowDefinitions="Auto, Auto, *" Padding="20,10,20,80">
                 <VerticalStackLayout Grid.Row="0" Spacing="5" Margin="0,0,0,20">
 
-                    <Label Text="{Binding LocationName}" 
+                    <Label x:Name="NameLabel" 
+                           Text="{Binding LocationName}" 
                            IsVisible="{Binding IsNotEditing}"
                            FontSize="32" 
                            FontAttributes="Bold" 
@@ -77,7 +78,11 @@
                                 Margin="2"/>
 
                         <Label Grid.Column="0" Text="Contents" 
-                               VerticalOptions="Center" HorizontalOptions="Center" FontAttributes="Bold">
+                               HorizontalOptions="Fill" 
+                               VerticalOptions="Fill" 
+                               HorizontalTextAlignment="Center" 
+                               VerticalTextAlignment="Center"
+                               FontAttributes="Bold">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
                             </Label.GestureRecognizers>
@@ -95,7 +100,11 @@
                         </Label>
 
                         <Label Grid.Column="1" Text="Missing" 
-                               VerticalOptions="Center" HorizontalOptions="Center" FontAttributes="Bold">
+                               HorizontalOptions="Fill" 
+                               VerticalOptions="Fill" 
+                               HorizontalTextAlignment="Center" 
+                               VerticalTextAlignment="Center"
+                               FontAttributes="Bold">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
                             </Label.GestureRecognizers>
@@ -117,7 +126,8 @@
 
                     <CollectionView ItemsSource="{Binding DisplayContentList}"
                                     IsVisible="{Binding IsNotEditing}"
-                                    SelectionMode="None">
+                                    SelectionMode="None"
+                                    Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
                         <CollectionView.ItemsLayout>
                             <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
                         </CollectionView.ItemsLayout>
@@ -184,35 +194,49 @@
         <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
             <Grid ColumnDefinitions="Auto, * , Auto" Padding="15,0">
 
-                <Button Grid.Column="0" 
-                        Text="Back" 
-                        Command="{Binding GoBackCommand}" 
-                        IsVisible="{Binding IsNotEditing}"
-                        Style="{StaticResource BottomBarActionStyle}"
-                        HorizontalOptions="Start"/>
+                <ImageButton Grid.Column="0"
+                     Source="arrow_left.png"
+                     Command="{Binding GoBackCommand}"
+                     IsVisible="{Binding IsNotEditing}"
+                     HeightRequest="30"
+                     WidthRequest="30"
+                     VerticalOptions="Center"
+                     HorizontalOptions="Start"
+                     Padding="10">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference NameLabel}, Path=TextColor}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
 
-                <Button Grid.Column="0" 
-                        Text="Cancel" 
-                        Command="{Binding CancelEditCommand}" 
-                        IsVisible="{Binding IsEditing}"
-                        Style="{StaticResource BottomBarActionStyle}"
-                        TextColor="{DynamicResource TextSecondaryColor}"
-                        HorizontalOptions="Start"/>
+                <Button Grid.Column="0"
+                Text="Cancel"
+                Command="{Binding CancelEditCommand}"
+                IsVisible="{Binding IsEditing}"
+                Style="{StaticResource BottomBarActionStyle}"
+                TextColor="{DynamicResource TextSecondaryColor}"
+                HorizontalOptions="Start"/>
 
-                <Button Grid.Column="2" 
-                        Text="Edit" 
-                        Command="{Binding EditCommand}" 
-                        IsVisible="{Binding IsNotEditing}"
-                        Style="{StaticResource BottomBarActionStyle}"
-                        HorizontalOptions="End"/>
+                <ImageButton Grid.Column="2"
+                     Source="pencil.png"
+                     Command="{Binding EditCommand}"
+                     IsVisible="{Binding IsNotEditing}"
+                     HeightRequest="30"
+                     WidthRequest="30"
+                     VerticalOptions="Center"
+                     HorizontalOptions="End"
+                     Padding="10">
+                    <ImageButton.Behaviors>
+                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference NameLabel}, Path=TextColor}" />
+                    </ImageButton.Behaviors>
+                </ImageButton>
 
-                <Button Grid.Column="2" 
-                        Text="Save" 
-                        Command="{Binding SaveCommand}" 
-                        IsVisible="{Binding IsEditing}"
-                        Style="{StaticResource BottomBarActionStyle}"
-                        FontAttributes="Bold"
-                        HorizontalOptions="End"/>
+                <Button Grid.Column="2"
+                Text="Save"
+                Command="{Binding SaveCommand}"
+                IsVisible="{Binding IsEditing}"
+                Style="{StaticResource BottomBarActionStyle}"
+                FontAttributes="Bold"
+                HorizontalOptions="End"/>
             </Grid>
         </Grid>
 
@@ -224,5 +248,14 @@
                 VerticalOptions="End"
                 HorizontalOptions="End"
                 Margin="0,0,20,80"/>
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Color="Orange"
+                           HeightRequest="50"
+                           WidthRequest="50" />
     </Grid>
 </ContentPage>

@@ -21,7 +21,8 @@
 
                 <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
-                        SelectionMode="None">
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="model:StorageLocation">
@@ -53,6 +54,13 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
             </Grid>
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Color="Orange"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HeightRequest="50"
+                           WidthRequest="50" />
         </Grid>
         <!-- FAB add -->
         <Button Text="+"

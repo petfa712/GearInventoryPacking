@@ -13,6 +13,9 @@ public partial class LocationsListPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-		viewModel.LoadLocationsCommand.Execute(null);
+        if (viewModel.LoadLocationsCommand.CanExecute(null) && !viewModel.IsBusy)
+        {
+            viewModel.LoadLocationsCommand.Execute(null);
+        }
     }
 }
