@@ -6,7 +6,7 @@
     xmlns:local="clr-namespace:GearInventoryPacking.UI"
     xmlns:menus="clr-namespace:GearInventoryPacking.UI.Menus"
     Shell.FlyoutBehavior="Disabled"
-    Title="InventoryPacking">
+    Title="Loadout">
 
     <ShellContent
         Title="Home"

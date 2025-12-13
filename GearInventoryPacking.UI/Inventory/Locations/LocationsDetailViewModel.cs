@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -8,12 +9,10 @@ using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
-using System.Runtime.CompilerServices;
 
 namespace GearInventoryPacking.UI.Inventory.Locations
 {
-    [QueryProperty(nameof(LocationId), "id")]
-    public partial class LocationsDetailViewModel : ObservableValidator
+    public partial class LocationsDetailViewModel : ObservableValidator, IQueryAttributable
     {
         private readonly IStorageLocationsService locationService;
         private readonly ILogger<LocationsDetailViewModel> logger;
@@ -35,28 +34,23 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         private bool isDescriptionExpanded = false;
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]
-        [NotifyPropertyChangedFor(nameof(CanToolbarAction))]
-        [NotifyPropertyChangedFor(nameof(ToolbarButtonText))]
-        [NotifyPropertyChangedFor(nameof(ToolbarButtonIcon))]
-        private bool isEditing = true;
+        [NotifyPropertyChangedFor(nameof(CanSave))]
+        private bool isEditing = false;
         [ObservableProperty]
         private bool isMissingTabActive = false;
         [ObservableProperty]
         private string locationDescription = string.Empty; 
         [ObservableProperty]
-        private int locationId;
+        private int locationId = 0;
         [ObservableProperty]
         [Required(ErrorMessage = "Location name is required.")]
         [CustomValidation(typeof(LocationsDetailViewModel), nameof(ValidateName))]
         private string locationName = string.Empty;
         [ObservableProperty]
-        private string pageTitle = "Add new location";
+        private string pageTitle = string.Empty;
 
-        //Can save if no errors, can always edit
-        public bool CanToolbarAction => !HasErrors || !IsEditing;
+        public bool CanSave => !HasErrors;
         public bool IsNotEditing => !IsEditing;
-        public string ToolbarButtonIcon => IsEditing ? "save.png" : "pencil.png";
-        public string ToolbarButtonText => IsEditing ? "Save" : "Edit";
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
 
         public LocationsDetailViewModel(IStorageLocationsService locationService,
@@ -67,6 +61,24 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
             debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);
+        }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            int id = 0;
+            if (query.ContainsKey("id") && int.TryParse(query["id"].ToString(), out int parsedId))
+            {
+                id = parsedId;
+                LocationId = id;
+            }
+
+            bool startEditing = false;
+            if (query.ContainsKey("edit") && bool.TryParse(query["edit"].ToString(), out bool parsedEdit))
+            {
+                startEditing = parsedEdit;
+            }
+
+            _ = InitializePage(id, startEditing);
         }
 
         public static ValidationResult? ValidateName(string name, ValidationContext context)
@@ -90,6 +102,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             GC.SuppressFinalize(this);
         }
 
+        //Probably doesn't need to be command?
         [RelayCommand]
         public async Task LoadDataAsync()
         {
@@ -97,16 +110,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             try
             {
                 IsBusy = true;
-                if (currentLocation == null || IsNewLocation(currentLocation.Id)) return;
-
-                logger.LogInformation($"Starting to load all content in {currentLocation.Id}.");
-                Console.WriteLine($"Starting to load all content in {currentLocation.Name}.");
-
-                currentContentList = (await locationService.GetItemsAndContainersCurrentlyInLocationAsync(currentLocation.Id)).ToList();
-                missingContentList = (await locationService.GetItemsAndContainersMissingFromLocationAsync(currentLocation.Id)).ToList();
-                UpdateContentList();
-                logger.LogInformation($"Successfully loaded {LocationName} contents.");
-                return;
+                await LoadContentListInternal();
             }
             catch (Exception e)
             {
@@ -116,11 +120,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             finally { IsBusy = false; }
         }
 
-        partial void OnLocationIdChanged(int oldValue, int newValue)
-        {
-            _ = InitializePage(newValue);
-        }
-
         partial void OnLocationNameChanged(string value)
         {
             debounceTimer?.Stop();
@@ -128,13 +127,47 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             debounceTimer?.Start();
         }
 
+        partial void OnIsEditingChanged(bool value)
+        {
+            UpdatePageTitle(IsEditing);
+            UpdateContentList();
+        }
+
+        partial void OnIsMissingTabActiveChanged(bool value)
+        {
+            UpdateContentList();
+        }
+
         [RelayCommand]
         private async Task AddNewItem()
         {
-            //TODO: Implement [2:1:7]
+            #warning TODO: AddNewItem from location view once add item functionality is present in item detail view
             await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
             //await LoadContent();
         }
+
+        [RelayCommand]
+        private async Task DeleteContent()
+        {
+#warning TODO: Add content delete once item and container has delete functionality.
+            await Shell.Current.DisplayAlert("Delete", $"Delete ContentName (Not Implemented Yet)", "OK");
+            //Remember to still have a gui check, check contianer empty, ask and all of that. 
+        }
+
+        [RelayCommand]
+        private async Task MoveContent()
+        {
+#warning add move content once functionality is implemented
+            await Shell.Current.DisplayAlert("Move", $"Move ContentName (Not Implemented Yet)", "OK");
+        }
+
+        [RelayCommand]
+        private async Task GoToContentDetails()
+        {
+            await Shell.Current.DisplayAlert("Go to", $"Go to ContentName (Not Implemented Yet)", "OK");
+#warning add go to content once functionality is implemented
+        }
+
         [RelayCommand]
         private async Task CancelEdit()
         {
@@ -143,7 +176,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
             if (isDirty)
             {
-                // 2. Ask for confirmation
                 bool discard = await Shell.Current.DisplayAlert(
                     "Discard Changes?",
                     "You have unsaved changes. Are you sure you want to discard them?",
@@ -158,12 +190,13 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 await Shell.Current.GoToAsync("..");
                 return;
             }
+
             LocationName = originalName ?? string.Empty;
             LocationDescription = originalDescription ?? string.Empty;
 
             IsEditing = false;
-            UpdatePageTitle(IsEditing);
         }
+
         [RelayCommand]
         private async Task DeleteLocation()
         {
@@ -202,26 +235,27 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 }
             }
         }
+
         [RelayCommand]
         private void Edit()
         {
             originalName = LocationName;
             originalDescription = LocationDescription;
 
-            IsEditing = !IsEditing;
-            UpdatePageTitle(IsEditing);
+            IsEditing = true;
         }
+
         [RelayCommand]
         private async Task GoBack()
         {
             await Shell.Current.GoToAsync("..");
         }
+
         [RelayCommand]
         private async Task Save()
         {
             await SaveLocation();
-            IsEditing = !IsEditing;
-            UpdatePageTitle(IsEditing);
+            IsEditing = false;
         }
 
         [RelayCommand]
@@ -259,16 +293,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         private void SwitchTab(string tabName)
         {
             IsMissingTabActive = tabName == "Missing";
-            UpdateContentList();
-        }
-
-        [RelayCommand]
-        private async Task ToolbarAction()
-        {
-            if (IsEditing) await SaveLocation();
-
-            IsEditing = !IsEditing;
-            UpdatePageTitle(IsEditing);
         }
 
         [RelayCommand]
@@ -278,21 +302,53 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             DescriptionMaxLines = IsDescriptionExpanded ? 100 : 3;
         }
 
-        private async Task InitializePage(int id)
+        private async Task LoadContentListInternal()
+        {
+            if (currentLocation == null || IsNewLocation(currentLocation.Id)) return;
+
+            logger.LogInformation($"Starting to load all content in {currentLocation.Id}.");
+
+            currentContentList = (await locationService.GetItemsAndContainersCurrentlyInLocationAsync(currentLocation.Id)).ToList();
+            missingContentList = (await locationService.GetItemsAndContainersMissingFromLocationAsync(currentLocation.Id)).ToList();
+            logger.LogInformation($"Successfully loaded {LocationName} contents.");
+            return;
+        }
+
+        private async Task InitializePage(int id, bool startEditing)
         {
             if (IsNewLocation(id))
             {
                 IsEditing = true;
-                PageTitle = "Add new location";
             }
             else
             {
-                await LoadLocationDetails(id);
-                await LoadDataAsync();
-                IsEditing = false;
+                IsBusy = true;
+                try
+                {
+                    await LoadLocationDetailsInternal(id);
+                    await LoadContentListInternal();
+
+                    if (startEditing) Edit();
+                    else
+                    {
+                        IsEditing = startEditing;
+                        OnIsEditingChanged(IsEditing);
+                    }
+
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Initialization failed");
+                    await Shell.Current.DisplayAlert("Error", "Could not load location.", "OK");
+                    await Shell.Current.GoToAsync("..");
+                }
+                finally
+                {
+                    IsBusy = false;
+                }
             }
         }
-        
+
         private bool IsNewLocation(int id)
         {
             var newLocationId = 0;
@@ -305,18 +361,22 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             {
                 ValidateProperty(LocationName, nameof(LocationName));
                 OnPropertyChanged(nameof(LocationNameError));
-                OnPropertyChanged(nameof(CanToolbarAction));
+                OnPropertyChanged(nameof(CanSave));
             }
         }
 
         private void UpdateContentList()
         {
+            if(IsEditing)
+            {
+                DisplayContentList = [];
+                return;
+            }
+
             DisplayContentList = IsMissingTabActive ? new ObservableCollection<StorageContentDTO>(missingContentList) : 
                                                       new ObservableCollection<StorageContentDTO>(currentContentList);
             return;
         }
-
-
 
         private async Task LoadLocationDetails(int id)
         {
@@ -324,29 +384,33 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             try
             {
                 IsBusy = true;
-                var location = await locationService.GetStorageLocationByIdAsync(id);
-
-                if (location != null)
-                {
-                    currentLocation = location;
-                    LocationName = location.Name;
-                    LocationDescription = location.Description;
-                    PageTitle = $"View {location.Name}";
-                }
+                await LoadLocationDetailsInternal(id);
 
             }
             catch (StorageLocationNotFoundException)
             {
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
-                await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                await Shell.Current.GoToAsync("..");
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Unexpected error during LoadLocation");
                 await Shell.Current.DisplayAlert("Error", "Could not load location data.", "OK");
-                await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                await Shell.Current.GoToAsync("..");
             }
             finally { IsBusy = false; }
+        }
+
+        private async Task LoadLocationDetailsInternal(int id)
+        {
+            var location = await locationService.GetStorageLocationByIdAsync(id);
+
+            if (location != null)
+            {
+                currentLocation = location;
+                LocationName = location.Name;
+                LocationDescription = location.Description;
+            }
         }
 
         private async Task CheckDuplicateNameAsync()
@@ -365,8 +429,11 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
         private void UpdatePageTitle(bool isEditing)
         {
-            if (currentLocation == null) return;
-            PageTitle = isEditing ? $"Edit {currentLocation.Name}" : $"View {currentLocation.Name}";
+            if (currentLocation == null) PageTitle = "Add new location";
+            else
+            {
+                PageTitle = isEditing ? $"Edit {currentLocation.Name}" : string.Empty;
+            }
         }
     }
 }

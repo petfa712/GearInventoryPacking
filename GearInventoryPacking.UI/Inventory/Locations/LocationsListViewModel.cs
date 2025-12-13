@@ -116,10 +116,23 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         }
 
         [RelayCommand]
+        private async Task GoToLocationDetails(StorageLocation location)
+        {
+            await NavigateToLocation(location, forceEdit: false);
+        }
+
+            [RelayCommand]
         private async Task GoToEditLocation(StorageLocation location)
         {
+            await NavigateToLocation(location, forceEdit: true);
+        }
+
+        private async Task NavigateToLocation(StorageLocation location, bool forceEdit)
+        {
             if (location == null) return;
-            await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={location.Id}");
+
+            // We pass a new query parameter: "edit"
+            await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={location.Id}&edit={forceEdit}");
         }
         private void ApplyFilter()
         {

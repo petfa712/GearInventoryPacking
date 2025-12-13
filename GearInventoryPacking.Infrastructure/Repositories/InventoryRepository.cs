@@ -38,7 +38,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Items
                 .FindAsync(itemId);
         }
-        public async Task<Item?> GetWithRelatedDataByIdAsync(int itemId)
+        public async Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId)
         {
             return await context.Items
                 .Include(item => item.CurrentContainer)
@@ -88,6 +88,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
 
             await context.SaveChangesAsync();
+        }
+        public async Task<List<StorageContainer>> GetAllContainersAsync()
+        {
+            return await context.Containers
+                .Include(container => container.CurrentStorageLocation)
+                .ToListAsync();
         }
         public async Task<List<StorageContainer>> GetContainersInLocationAsync(int locationId)
         {

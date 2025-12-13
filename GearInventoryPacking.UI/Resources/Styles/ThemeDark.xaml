@@ -17,6 +17,7 @@
     <Color x:Key="TextInverseColor">#000000</Color>
 
     <Color x:Key="PrimaryColor">#80CBC4</Color>
+    <Color x:Key="SecondaryColor">#9FA8DA</Color>
     <Color x:Key="AccentColor">#FFD54F</Color>
     <Color x:Key="TertiaryColor">#B39DDB</Color>
     <Color x:Key="DangerColor">#CF6679</Color>

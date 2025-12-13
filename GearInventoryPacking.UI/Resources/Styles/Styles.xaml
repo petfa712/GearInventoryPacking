@@ -8,27 +8,6 @@
     <!-- ============================================================= -->
     <!-- GLOBAL SEMANTIC STYLES (Material Design)                      -->
     <!-- ============================================================= -->
-    <!-- BOTTOM BAR CONTAINER -->
-    <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
-        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
-        <Setter Property="HeightRequest" Value="60" />
-        <Setter Property="VerticalOptions" Value="End" />
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="Black" Offset="0,-2" Opacity="0.1" Radius="8"/>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <!-- BOTTOM BAR -->
-    <Style x:Key="BottomBarActionStyle" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
-        <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="FontSize" Value="16" />
-        <Setter Property="Padding" Value="15,0" />
-        <Setter Property="HeightRequest" Value="60" />
-    </Style>
-
     <!-- PAGE BACKGROUND -->
     <Style x:Key="BasePageStyle" TargetType="ContentPage">
         <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
@@ -36,25 +15,44 @@
         <Setter Property="Shell.TitleColor" Value="{DynamicResource TextInverseColor}" />
     </Style>
 
-    <!-- CARD STYLE (Material Surface) -->
-    <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="StrokeThickness" Value="0"/>
-        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
-        <Setter Property="Padding" Value="15"/>
-        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}"/>
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="{DynamicResource TextPrimaryColor}" Offset="0,2" Opacity="0.1" Radius="5"/>
-            </Setter.Value>
-        </Setter>
+    <Style x:Key="PageBusyIndicatorStyle" TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="Orange" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="WidthRequest" Value="50" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
     </Style>
+
+    <!-- #####    1. HEADERS     ###### -->
+    <!-- PAGE HEADER -->
+    <Style x:Key="PageHeaderContainerStyle" TargetType="VerticalStackLayout">
+        <Setter Property="Padding" Value="20,10,20,10" />
+        <Setter Property="Spacing" Value="20" />
+    </Style>
+    
+    <!-- PAGE TITLE -->
+    <Style x:Key="PageTitleStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+    </Style>
+
+    <!-- SEARCH BAR -->
+    <Style x:Key="SearchBarStyle" TargetType="SearchBar">
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource PageBackgroundColor}" />
+        <Setter Property="CancelButtonColor" Value="{DynamicResource TextSecondaryColor}" />
+    </Style>
+    
+    <!-- ######  2.FORM STYLES  ##### -->
 
     <!-- INPUT WRAPPER (Fixed: Removed Height restriction) -->
     <Style x:Key="InputWrapperStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
         <Setter Property="Padding" Value="15,2"/>
-        <!-- Removed HeightRequest="50" to allow Editors to grow -->
         <Setter Property="MinimumHeightRequest" Value="50"/>
         <Setter Property="VerticalOptions" Value="Start"/>
         <Setter Property="BackgroundColor" Value="{DynamicResource InputBackgroundColor}"/>
@@ -74,6 +72,14 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ERROR LABEL -->
+    <Style x:Key="ValidationErrorLabelStyle" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource DangerColor}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="5,2,0,0" />
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <!-- TAB CONTAINER -->
     <Style x:Key="TabContainerStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>
@@ -83,13 +89,114 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource TabContainerColor}"/>
     </Style>
 
-    <!-- ERROR LABEL -->
-    <Style x:Key="ValidationErrorLabelStyle" TargetType="Label">
-        <Setter Property="TextColor" Value="{DynamicResource DangerColor}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Margin" Value="5,2,0,0" />
-        <Setter Property="IsVisible" Value="False" />
+    <!-- TAB PILL -->
+    <Style x:Key="TabPillStyle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{DynamicResource TextPrimaryColor}" Offset="0,2" Opacity="0.1" Radius="3"/>
+            </Setter.Value>
+        </Setter>
     </Style>
+
+    <!-- TAB LABEL -->
+    <Style x:Key="TabLabelStyle" TargetType="Label">
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Fill" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+    </Style>
+
+    <!-- CARD STYLE (Material Surface) -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="Padding" Value="15"/>
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}"/>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{DynamicResource TextPrimaryColor}" Offset="0,2" Opacity="0.1" Radius="5"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- #######  3.LIST RELATED STYLES ######## -->
+
+    <!-- LIST FOOTER -->
+    <Style x:Key="ListFooterSpacerTemplate" TargetType="BoxView">
+        <Setter Property="HeightRequest"  Value="80" />
+        <Setter Property="Color" Value="{DynamicResource PageBackgroundColor}" />
+    </Style>
+
+    <!-- LIST HEADER -->
+    <Style x:Key="ListHeaderSpacerTemplate" TargetType="BoxView">
+        <Setter Property="HeightRequest"  Value="5" />
+        <Setter Property="Color" Value="{DynamicResource PageBackgroundColor}" />
+    </Style>
+
+        <!-- LIST ITEM -->
+    <Style x:Key="ListItemWrapperStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="20,5" />
+    </Style>
+    
+    <!-- LIST ITEM TITLE -->
+    <Style x:Key="ListTitleStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+    </Style>
+
+    <!-- LIST ITEM SUBTITLE -->
+    <Style x:Key="ListSubtitleStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- LIST ITEM LOCATION -->
+    <Style x:Key="ListLocationTextStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontAttributes" Value="Italic" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- LIST ITEM ICON -->
+    <Style x:Key="ListIconBoxStyle" TargetType="Border">
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource TabContainerColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- LIST LOCATION ICON -->
+    <Style x:Key="ListLocationIconStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- LIST ITEM BADGE -->
+    <Style x:Key="ListBadgeStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource TabContainerColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+    </Style>
+
+
+
+    <!-- #######  3. FAB AND BOTTOM BAR STYLES -->
 
     <!-- FAB BUTTON -->
     <Style x:Key="FabButtonStyle" TargetType="Button">
@@ -100,14 +207,105 @@
         <Setter Property="CornerRadius" Value="28" />
         <Setter Property="FontSize" Value="30" />
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="AbsoluteLayout.LayoutFlags" Value="PositionProportional" />
-        <Setter Property="AbsoluteLayout.LayoutBounds" Value="1,1,AutoSize, AutoSize" />
-        <Setter Property="Margin" Value="0,0,24,24" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="0,0,20,50" />
         <Setter Property="Shadow">
             <Setter.Value>
                 <Shadow Brush="{DynamicResource PrimaryColor}" Offset="0,4" Opacity="0.4" Radius="8"/>
             </Setter.Value>
         </Setter>
+    </Style>
+    <!-- BOTTOM BAR CONTAINER -->
+    <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="Black" Offset="0,-2" Opacity="0.1" Radius="8"/>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    
+    <!-- BOTTOM BAR Actions-->
+    <Style x:Key="BottomBarActionStyle" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Padding" Value="15,0" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <!-- SAVE ACTION -->
+    <Style x:Key="SaveActionStyle" TargetType="Button" BasedOn="{StaticResource BottomBarActionStyle}">
+        <Setter Property="Text" Value="Save" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="HorizontalOptions" Value="End"/>
+    </Style>
+
+    <!-- CANCEL ACTION -->
+    <Style x:Key="CancelActionStyle" TargetType="Button" BasedOn="{StaticResource BottomBarActionStyle}">
+        <Setter Property="Text" Value="Cancel" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- ICON BUTTON-->
+    <Style x:Key="IconContainerStyle" TargetType="Border">
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="10" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- BACK ARROW -->
+    <Style x:Key="BackContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- EDIT BUTTON -->
+    <Style x:Key="EditContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
+        <Setter Property="HorizontalOptions" Value="End" />
+    </Style>
+
+
+    <!-- DELETE BUTTON -->
+    <Style x:Key="DeleteContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
+        <Setter Property="HeightRequest" Value="32" />
+        <Setter Property="WidthRequest" Value="32" />
+        <Setter Property="Padding" Value="7" />
+    </Style>
+
+    <Style x:Key="BaseIconPathStyle" TargetType="Path">
+        <Setter Property="Aspect" Value="Uniform" />
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="BackArrowPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="Data" Value="M 20 12 H 4 M 10 17 L 4 12 L 10 7" />
+    </Style>
+
+    <Style x:Key="EditPencilPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="Data" Value="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z M15 5l4 4" />
+    </Style>
+
+    <Style x:Key="DeleteTrashPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource DangerColor}" />
+        <Setter Property="Data" Value="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6" />
     </Style>
 
     <!-- ============================================================= -->

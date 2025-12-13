@@ -10,53 +10,54 @@
              Title="{Binding PageTitle}"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto, *, Auto" 
+
+    <Grid RowDefinitions="*, Auto" 
           Padding="0" 
           BackgroundColor="{DynamicResource PageBackgroundColor}">
 
-        <Grid Grid.Row="0" 
-              HeightRequest="50" 
-              Padding="20,0" 
-              ColumnDefinitions="*, Auto"
-              BackgroundColor="{DynamicResource PageBackgroundColor}"
-              IsVisible="{Binding IsEditing}">
+        <CollectionView Grid.Row="0"
+                        ItemsSource="{Binding DisplayContentList}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
-            <Label x:Name="TitelLabel" Grid.Column="0"
-                   Text="{Binding PageTitle}" 
-                   VerticalOptions="Center" 
-                   HorizontalOptions="Start"
-                   IsVisible="{Binding IsEditing}"
-                   FontAttributes="Bold"
-                   FontSize="18"
-                   TextColor="{DynamicResource TextPrimaryColor}"/>
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+            </CollectionView.ItemsLayout>
 
-            <ImageButton Grid.Column="1"
-                         Source="trash_bin.png" 
-                         Command="{Binding DeleteLocationCommand}"
-                         HeightRequest="40" 
-                         WidthRequest="40"
-                         VerticalOptions="Center"
-                         HorizontalOptions="End">
-                <ImageButton.Behaviors>
-                    <toolkit:IconTintColorBehavior TintColor="{DynamicResource DangerColor}" />
-                </ImageButton.Behaviors>
-            </ImageButton>
-        </Grid>
+            <CollectionView.Footer>
+                <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+            </CollectionView.Footer>
 
-        <ScrollView Grid.Row="1">
-            <Grid RowDefinitions="Auto, Auto, *" Padding="20,10,20,80">
-                <VerticalStackLayout Grid.Row="0" Spacing="5" Margin="0,0,0,20">
+            <CollectionView.Header>
+                <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
 
-                    <Label x:Name="NameLabel" 
-                           Text="{Binding LocationName}" 
-                           IsVisible="{Binding IsNotEditing}"
-                           FontSize="32" 
-                           FontAttributes="Bold" 
-                           TextColor="{DynamicResource PrimaryColor}"/>
+                    <Grid ColumnDefinitions="*, Auto">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                            <Label x:Name="NameLabel" 
+                                   Style="{StaticResource PageTitleStyle}"
+                                   Text="{Binding LocationName}" 
+                                   IsVisible="{Binding IsNotEditing}"/>
+
+                            <Label x:Name="TitelLabel" 
+                                   Text="{Binding PageTitle}" 
+                                   Style="{StaticResource PageTitleStyle}"
+                                   IsVisible="{Binding IsEditing}"/>
+                        </VerticalStackLayout>
+
+                        <Border Grid.Column="1"
+                                Style="{StaticResource DeleteContainerStyle}"
+                                IsVisible="{Binding IsEditing}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DeleteLocationCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource DeleteTrashPathStyle}" />
+                        </Border>
+                    </Grid>
 
                     <Label Text="{Binding LocationDescription}" 
                            IsVisible="{Binding IsNotEditing}"
-                           FontSize="16" 
+                           Style="{StaticResource ListTitleStyle}" 
+                           FontSize="16"
                            TextColor="{DynamicResource TextSecondaryColor}"
                            MaxLines="{Binding DescriptionMaxLines}"
                            LineBreakMode="TailTruncation">
@@ -64,104 +65,46 @@
                             <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}" />
                         </Label.GestureRecognizers>
                     </Label>
-                </VerticalStackLayout>
 
-                <Border Grid.Row="1" 
-                        IsVisible="{Binding IsNotEditing}"
-                        Style="{StaticResource TabContainerStyle}"
-                        Margin="0,0,0,15">
-                    <Grid ColumnDefinitions="*,*">
-                        <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
-                                BackgroundColor="{DynamicResource PrimaryColor}"
-                                StrokeShape="RoundRectangle 8"
-                                Shadow="{Shadow Brush={DynamicResource TextPrimaryColor}, Offset='0,2', Opacity=0.1, Radius=3}"
-                                Margin="2"/>
+                    <Border IsVisible="{Binding IsNotEditing}"
+                            Style="{StaticResource TabContainerStyle}">
+                        <Grid ColumnDefinitions="*,*">
+                            <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
+                                    Style="{StaticResource TabPillStyle}"/>
 
-                        <Label Grid.Column="0" Text="Contents" 
-                               HorizontalOptions="Fill" 
-                               VerticalOptions="Fill" 
-                               HorizontalTextAlignment="Center" 
-                               VerticalTextAlignment="Center"
-                               FontAttributes="Bold">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
-                            </Label.GestureRecognizers>
+                            <Label Grid.Column="0" Text="Contents" Style="{StaticResource TabLabelStyle}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
 
-                            <Label.Triggers>
-                                <!-- ACTIVE STATE (White Text) -->
-                                <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                    <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                </DataTrigger>
-                                <!-- INACTIVE STATE (Gray Text) -->
-                                <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                    <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
-
-                        <Label Grid.Column="1" Text="Missing" 
-                               HorizontalOptions="Fill" 
-                               VerticalOptions="Fill" 
-                               HorizontalTextAlignment="Center" 
-                               VerticalTextAlignment="Center"
-                               FontAttributes="Bold">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
-                            </Label.GestureRecognizers>
-                            <Label.Triggers>
-                                <!-- ACTIVE STATE (White Text) -->
-                                <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                    <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                </DataTrigger>
-                                <!-- INACTIVE STATE (Gray Text) -->
-                                <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                    <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
-                    </Grid>
-                </Border>
-
-                <Grid Grid.Row="2">
-
-                    <CollectionView ItemsSource="{Binding DisplayContentList}"
-                                    IsVisible="{Binding IsNotEditing}"
-                                    SelectionMode="None"
-                                    Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
-                        <CollectionView.ItemsLayout>
-                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="dto:StorageContentDTO">
-                                <Border Style="{StaticResource CardStyle}">
-                                    <Grid ColumnDefinitions="40, *, Auto, Auto">
-                                        <Border Grid.Column="0" BackgroundColor="{DynamicResource TabContainerColor}" 
-                                                StrokeShape="RoundRectangle 8" HeightRequest="40" WidthRequest="40" StrokeThickness="0">
-                                            <Label Text="{Binding IconDisplay}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
-                                        </Border>
-
-                                        <VerticalStackLayout Grid.Column="1" Margin="15,0,0,0" VerticalOptions="Center" Spacing="2">
-                                            <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource TextPrimaryColor}"/>
-                                            <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{DynamicResource TextSecondaryColor}" LineBreakMode="TailTruncation"/>
-                                        </VerticalStackLayout>
-
-                                        <Border Grid.Column="2" BackgroundColor="{DynamicResource TabContainerColor}" 
-                                                StrokeShape="RoundRectangle 6" StrokeThickness="0" Padding="8,2"
-                                                VerticalOptions="Center" Margin="0,0,10,0">
-                                            <Label Text="{Binding Count, StringFormat='x{0}'}" FontSize="12" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
-                                        </Border>
-
-                                        <Label Grid.Column="3" Text="›" FontSize="24" TextColor="{DynamicResource TextSecondaryColor}" VerticalOptions="Center"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </CollectionView.ItemTemplate>
-                    </CollectionView>
+                            <Label Grid.Column="1" Text="Missing" Style="{StaticResource TabLabelStyle}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
 
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
-
                         <VerticalStackLayout Spacing="5">
-                            <Label Text="Name" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
+                            <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}"
                                     services:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}"
                                     services:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
@@ -175,7 +118,7 @@
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
-                            <Label Text="Description" FontSize="13" FontAttributes="Bold" TextColor="{DynamicResource TextSecondaryColor}"/>
+                            <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10"
                                     services:ValidationHelper.IsFocused="{Binding Source={x:Reference DescriptionEditor}, Path=IsFocused}">
                                 <Editor x:Name="DescriptionEditor" 
@@ -187,75 +130,94 @@
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-                </Grid>
-            </Grid>
-        </ScrollView>
 
-        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:StorageContentDTO">
+
+                    <Grid Style="{StaticResource ListItemWrapperStyle}">
+
+                        <SwipeView>
+                            <SwipeView.LeftItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Move" 
+                                               BackgroundColor="{StaticResource AccentColor}" 
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=MoveContentCommand}" 
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
+
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Delete" 
+                                               BackgroundColor="{StaticResource DangerColor}" 
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=DeleteContentCommand}" 
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=GoToContentDetailsCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="40, *, Auto, Auto">
+                                    <Border Grid.Column="0" Style="{StaticResource ListIconBoxStyle}">
+                                        <Label Text="{Binding IconDisplay}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
+                                    </Border>
+
+                                    <VerticalStackLayout Grid.Column="1" Margin="15,0,0,0" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}" Style="{StaticResource ListTitleStyle}"/>
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource ListSubtitleStyle}"/>
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="3" Text="›" FontSize="24" TextColor="{DynamicResource TextSecondaryColor}" VerticalOptions="Center"/>
+                                </Grid>
+                            </Border>
+                        </SwipeView>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+        <Grid Grid.Row="1" Style="{StaticResource BottomBarContainerStyle}">
             <Grid ColumnDefinitions="Auto, * , Auto" Padding="15,0">
 
-                <ImageButton Grid.Column="0"
-                     Source="arrow_left.png"
-                     Command="{Binding GoBackCommand}"
-                     IsVisible="{Binding IsNotEditing}"
-                     HeightRequest="30"
-                     WidthRequest="30"
-                     VerticalOptions="Center"
-                     HorizontalOptions="Start"
-                     Padding="10">
-                    <ImageButton.Behaviors>
-                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference TitelLabel}, Path=TextColor}" />
-                    </ImageButton.Behaviors>
-                </ImageButton>
+                <Border Grid.Column="0" Style="{StaticResource BackContainerStyle}" IsVisible="{Binding IsNotEditing}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Style="{StaticResource BackArrowPathStyle}" />
+                </Border>
 
-                <Button Grid.Column="0"
-                Text="Cancel"
-                Command="{Binding CancelEditCommand}"
-                IsVisible="{Binding IsEditing}"
-                Style="{StaticResource BottomBarActionStyle}"
-                TextColor="{DynamicResource TextSecondaryColor}"
-                HorizontalOptions="Start"/>
+                <Button Grid.Column="0" Style="{StaticResource CancelActionStyle}"
+                        Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditing}"/>
 
-                <ImageButton Grid.Column="2"
-                     Source="pencil.png"
-                     Command="{Binding EditCommand}"
-                     IsVisible="{Binding IsNotEditing}"
-                     HeightRequest="30"
-                     WidthRequest="30"
-                     VerticalOptions="Center"
-                     HorizontalOptions="End"
-                     Padding="10">
-                    <ImageButton.Behaviors>
-                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference NameLabel}, Path=TextColor}" />
-                    </ImageButton.Behaviors>
-                </ImageButton>
+                <Border Grid.Column="2" Style="{StaticResource EditContainerStyle}" IsVisible="{Binding IsNotEditing}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding EditCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Style="{StaticResource EditPencilPathStyle}" />
+                </Border>
 
-                <Button Grid.Column="2"
-                Text="Save"
-                Command="{Binding SaveCommand}"
-                IsVisible="{Binding IsEditing}"
-                Style="{StaticResource BottomBarActionStyle}"
-                FontAttributes="Bold"
-                HorizontalOptions="End"/>
+                <Button Grid.Column="2" Style="{StaticResource SaveActionStyle}"
+                        Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" IsEnabled="{Binding CanSave}"/>
             </Grid>
         </Grid>
 
-        <Button Grid.Row="0" Grid.RowSpan="3"
+        <Button Grid.Row="0" Grid.RowSpan="2"
                 Command="{Binding AddNewItemCommand}" 
                 Style="{StaticResource FabButtonStyle}"
                 IsVisible="{Binding IsNotEditing}"
-                Text="+"
-                VerticalOptions="End"
-                HorizontalOptions="End"
-                Margin="0,0,20,80"/>
+                Text="+"/>
 
-        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="2"
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           Color="Orange"
-                           HeightRequest="50"
-                           WidthRequest="50" />
+                           Style="{StaticResource PageBusyIndicatorStyle}" />
     </Grid>
 </ContentPage>

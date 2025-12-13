@@ -8,22 +8,22 @@
              x:DataType="inv:LocationsListViewModel"
              Title="Storage Locations"
              Style="{StaticResource BasePageStyle}"
-             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Shell.NavBarIsVisible="False">
 
     <Grid RowDefinitions="Auto, *, Auto">
 
-        <Grid Grid.Row="0" Padding="20,10,20,5">
-            <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="50" Padding="5,0">
+        <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
+
+            <Label Text="Storage Locations" 
+                   Style="{StaticResource PageTitleStyle}"/>
+
+            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
                 <SearchBar Placeholder="Search locations..."
-                           PlaceholderColor="{DynamicResource TextSecondaryColor}"
-                           TextColor="{DynamicResource TextPrimaryColor}"
+                           Style="{StaticResource SearchBarStyle}"
                            Text="{Binding SearchText}"
-                           VerticalOptions="Center"
-                           Background="Transparent" 
                            CancelButtonColor="{DynamicResource PrimaryColor}"/>
             </Border>
-        </Grid>
+        </VerticalStackLayout>
 
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
@@ -31,107 +31,93 @@
                         Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
             </CollectionView.ItemsLayout>
 
             <CollectionView.Header>
-                <BoxView HeightRequest="5" Color="Transparent"/>
+                <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
             </CollectionView.Header>
 
             <CollectionView.Footer>
-                <BoxView HeightRequest="20" Color="Transparent"/>
+                <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
             </CollectionView.Footer>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="model:StorageLocation">
 
-                    <Border Margin="20,0" Style="{StaticResource CardStyle}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer 
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
-                                CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
+                    <Grid Style="{StaticResource ListItemWrapperStyle}">
 
-                        <Grid ColumnDefinitions="*, Auto, Auto" Padding="15,10">
+                        <SwipeView>
+                            <SwipeView.LeftItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Edit" 
+                                               BackgroundColor="{StaticResource AccentColor}" 
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}" 
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
 
-                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
-                                <Label Text="{Binding Name}" 
-                                       FontSize="18" 
-                                       FontAttributes="Bold" 
-                                       TextColor="{DynamicResource TextPrimaryColor}"
-                                       LineBreakMode="TailTruncation"/>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Delete" 
+                                               BackgroundColor="{StaticResource DangerColor}" 
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}" 
+                                               CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
 
-                                <Label Text="{Binding Description}"
-                                       FontSize="13"
-                                       TextColor="{DynamicResource TextSecondaryColor}"
-                                       MaxLines="2"
-                                       LineBreakMode="TailTruncation"
-                                       IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
-                            </VerticalStackLayout>
+                            <Border Style="{StaticResource CardStyle}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToLocationDetailsCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
 
-                            <ImageButton Grid.Column="1"
-                                         Source="trash_bin.png"
-                                         Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}"
-                                         CommandParameter="{Binding .}"
-                                         HeightRequest="32"
-                                         WidthRequest="32"
-                                         Padding="10" 
-                                         VerticalOptions="Center"
-                                         Margin="5,0,0,0">
-                                <ImageButton.Behaviors>
-                                    <toolkit:IconTintColorBehavior TintColor="{DynamicResource DangerColor}" />
-                                </ImageButton.Behaviors>
-                            </ImageButton>
+                                <Grid ColumnDefinitions="*, Auto">
 
-                            <Label Grid.Column="2" 
-                                   Text="›" 
-                                   FontSize="24" 
-                                   TextColor="{DynamicResource TextSecondaryColor}" 
-                                   VerticalOptions="Center"
-                                   Margin="5,0,0,0"/>
-                        </Grid>
-                    </Border>
+                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}" 
+                                               Style="{StaticResource ListTitleStyle}"/>
 
+                                        <Label Text="{Binding Description}"
+                                               Style="{StaticResource ListSubtitleStyle}"
+                                               MaxLines="2"
+                                               IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="1" 
+                                           Text="›" 
+                                           FontSize="24" 
+                                           TextColor="{DynamicResource TextSecondaryColor}" 
+                                           VerticalOptions="Center"
+                                           Margin="10,0,0,0"/>
+                                </Grid>
+                            </Border>
+                        </SwipeView>
+                    </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
         <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
-
-            <BoxView x:Name="BackBtnProxy" 
-                     Color="{DynamicResource TextSecondaryColor}" 
-                     IsVisible="False" />
-
             <Grid Padding="15,0">
-                <ImageButton Source="arrow_left.png"
-                             Command="{Binding GoBackCommand}"
-                             HeightRequest="40"
-                             WidthRequest="40"
-                             Padding="10"
-                             VerticalOptions="Center"
-                             HorizontalOptions="Start">
-                    <ImageButton.Behaviors>
-                        <toolkit:IconTintColorBehavior TintColor="{Binding Source={x:Reference BackBtnProxy}, Path=Color}" />
-                    </ImageButton.Behaviors>
-                </ImageButton>
+                <Border Style="{StaticResource BackContainerStyle}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Style="{StaticResource BackArrowPathStyle}" />
+                </Border>
             </Grid>
         </Grid>
 
         <Button Grid.Row="0" Grid.RowSpan="3"
                 Command="{Binding GoToAddLocationCommand}"
                 Style="{StaticResource FabButtonStyle}"
-                Text="+"
-                VerticalOptions="End"
-                HorizontalOptions="End"
-                Margin="0,0,20,80"/>
+                Text="+"/>
 
         <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
-                           Color="Orange"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           HeightRequest="50"
-                           WidthRequest="50" />
+                           Style="{StaticResource PageBusyIndicatorStyle}" />
     </Grid>
 </ContentPage>

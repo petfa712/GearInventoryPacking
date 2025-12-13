@@ -115,11 +115,8 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Label")
+                    b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("SecondaryLocationInfo")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

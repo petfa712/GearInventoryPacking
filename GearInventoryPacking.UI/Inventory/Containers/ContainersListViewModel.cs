@@ -5,9 +5,7 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Devices.Sensors;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -85,7 +83,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             await Shell.Current.GoToAsync("..");
         }
         [RelayCommand]
-        private async Task GoToAddContainer()
+        private void GoToAddContainer()
         {
             //await Shell.Current.GoToAsync($"{nameof(ContainersDetailPage)}?id={0}");
             int todo;

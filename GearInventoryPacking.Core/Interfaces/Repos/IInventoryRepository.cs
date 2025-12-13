@@ -19,7 +19,7 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<Item>> GetDefaultItemsForContainerAsync(int containerId);
 
         Task<List<StorageLocation>> GetAllStorageLocationsAsync();
-        Task<Item?> GetWithRelatedDataByIdAsync(int itemId);
+        Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId);
         Task BulkUpdateDefaultLocationForItemInContainerAsync(int containerId, int newStorageLocationId);
         Task SaveLocationAsync(StorageLocation location);
         Task SaveContainerAsync(StorageContainer container);
@@ -28,5 +28,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<StorageLocation> GetStorageLocationById(int id);
         Task<StorageLocation?> GetLocationWithContentsAsync(int locationId);
         Task<StorageLocation?> GetLocationWithMissingContentAsync(int locationId);
+        Task<List<StorageContainer>> GetAllContainersAsync();
     }
 }

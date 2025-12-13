@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.UI.Inventory.Locations;
+using GearInventoryPacking.UI.Inventory.Containers;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Menus
@@ -33,6 +34,9 @@ namespace GearInventoryPacking.UI.Menus
                     break;
                 case "LOCATIONS":
                     await Shell.Current.GoToAsync(nameof(LocationsListPage));
+                    break;
+                case "CONTAINERS":
+                    await Shell.Current.GoToAsync(nameof(ContainersListPage));
                     break;
                 default:
                     await Shell.Current.DisplayAlert("Coming Soon", $"{item.Title} is not yet implemented", "OK");

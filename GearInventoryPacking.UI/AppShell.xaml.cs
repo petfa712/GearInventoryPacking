@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.UI.Inventory.Locations;
+﻿using GearInventoryPacking.UI.Inventory.Containers;
+using GearInventoryPacking.UI.Inventory.Locations;
 
 namespace GearInventoryPacking.UI
 {
@@ -9,6 +10,7 @@ namespace GearInventoryPacking.UI
             InitializeComponent();
             Routing.RegisterRoute(nameof(LocationsDetailPage), typeof(LocationsDetailPage));
             Routing.RegisterRoute(nameof(LocationsListPage), typeof(LocationsListPage));
+            Routing.RegisterRoute(nameof(ContainersListPage), typeof(ContainersListPage));
         }
     }
 }

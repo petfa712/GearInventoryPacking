@@ -7,17 +7,13 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- 1. BASE PALETTE -->
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-
-                <!-- 2. THEME (Default Light) -->
                 <ResourceDictionary Source="Resources/Styles/ThemeLight.xaml" />
-
-                <!-- 3. STYLES -->
+                <ResourceDictionary Source="Resources/Styles/ThemeDark.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-
-            <!-- CONVERTERS (Must be here to avoid XamlParseException) -->
+            
+                <!-- CONVERTERS (Must be here to avoid XamlParseException) -->
             <converters:StringHasContentConverter x:Key="StringHasContentConverter" />
             <converters:BoolToIntConverter x:Key="BoolToIntConverter" />
             <converters:BoolColorConverter x:Key="BoolColorConverter" />
