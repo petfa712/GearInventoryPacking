@@ -56,38 +56,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
-        public async Task<List<Item>> GetItemsInContainerAsync(int containerId)
-        {
-            return await context.Items
-                .Where(item => item.CurrentContainerId == containerId)
-                .ToListAsync()
-                .ConfigureAwait(false);
-        }
-
-        public async Task<List<Item>> GetDefaultItemsForContainerAsync(int containerId)
-        {
-            return await context.Items
-                .Where(item => item.DefaultContainerId == containerId)
-                .ToListAsync()
-                .ConfigureAwait(false);
-        }
-
-        public async Task<List<Item>> GetItemsInStorageLocationAsync(int locationId)
-        {
-            var containerIdList = await context.Containers
-                .Where(container => container.CurrentStorageLocationId != locationId)
-                .Select(container => (int?)container.Id)
-                .ToListAsync()
-                .ConfigureAwait(false);
-
-            return await context.Items
-                .Where(item => item.CurrentStorageLocationId == locationId ||
-                               containerIdList.Contains(item.CurrentContainerId))
-                .AsNoTracking()
-                .ToListAsync()
-                .ConfigureAwait(false);
-        }
-
         // =================================================================
         // CONTAINERS
         // =================================================================
@@ -109,14 +77,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             return await context.Containers
                 .Include(container => container.CurrentStorageLocation)
-                .ToListAsync()
-                .ConfigureAwait(false);
-        }
-
-        public async Task<List<StorageContainer>> GetContainersInLocationAsync(int locationId)
-        {
-            return await context.Containers
-                .Where(container => container.CurrentStorageLocationId == locationId)
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
@@ -241,61 +201,5 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
-        public async Task<StorageLocation?> GetLocationWithContentsAsync(int locationId)
-        {
-            return await context.StorageLocations
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Where(location => location.Id == locationId)
-                .Include(location => location.CurrentContainers
-                    .Where(container => container.CurrentParentContainerId == null ||
-                                    (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId != locationId)))
-                        .ThenInclude(containers => containers.CurrentItems)
-                .Include(location => location.CurrentContainers
-                    .Where(container => container.CurrentParentContainerId == null ||
-                                (container.CurrentParentContainer != null && container.CurrentParentContainer.CurrentStorageLocationId != locationId)))
-                        .ThenInclude(container => container.CurrentChildContainers)
-                .Include(location => location.CurrentItems
-                    .Where(item => item.CurrentContainerId == null ||
-                                   (item.CurrentContainer != null && item.CurrentContainer.CurrentStorageLocationId != locationId)))
-                .FirstOrDefaultAsync()
-                .ConfigureAwait(false);
-        }
-
-        public async Task<StorageLocation?> GetLocationWithMissingContentAsync(int locationId)
-        {
-            return await context.StorageLocations
-                .AsNoTracking()
-                .AsSplitQuery()
-                .Where(location => location.Id == locationId)
-                .Include(location => location.DefaultContainers
-                    .Where(container => container.CurrentStorageLocationId != locationId)
-                    .Where(container => container.DefaultParentContainerId == null ||
-                                            (container.DefaultParentContainer != null && container.DefaultParentContainer.CurrentStorageLocationId == locationId)))
-                        .ThenInclude(containers => containers.CurrentItems)
-                .Include(location => location.DefaultContainers
-                    .Where(container => container.CurrentStorageLocationId != locationId)
-                    .Where(container => container.DefaultParentContainerId == null ||
-                                            (container.DefaultParentContainer != null && container.DefaultParentContainer.CurrentStorageLocationId == locationId)))
-                        .ThenInclude(containers => containers.CurrentChildContainers)
-                .Include(location => location.DefaultItems
-                    .Where(item => item.CurrentStorageLocationId != locationId)
-                    .Where(item => item.DefaultContainerId == null ||
-                                   (item.DefaultContainer != null && item.DefaultContainer.CurrentStorageLocationId == locationId)))
-                .FirstOrDefaultAsync()
-                .ConfigureAwait(false);
-        }
-
-        public async Task<bool> HasAnyContentAsync(int locationId)
-        {
-            return await context.StorageLocations
-                .AnyAsync(location => location.Id == locationId && (
-                    location.CurrentContainers.Any() ||
-                    location.DefaultContainers.Any() ||
-                    location.CurrentItems.Any() ||
-                    location.DefaultItems.Any()
-                ))
-                .ConfigureAwait(false);
-        }
     }
 }
