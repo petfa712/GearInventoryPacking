@@ -25,7 +25,7 @@
 
     <!-- Brand -->
     <Color x:Key="PrimaryColor">#00695C</Color>
-    <Color x:Key="SceondaryColor">#3F51B5</Color>
+    <Color x:Key="SecondaryColor">#3F51B5</Color>
     <!-- Deep Teal -->
     <Color x:Key="AccentColor">#FFC107</Color>
     <Color x:Key="TertiaryColor">#673AB7</Color>

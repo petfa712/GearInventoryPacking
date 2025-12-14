@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Infrastructure;
+﻿using GearInventoryPacking.Core.Interfaces.Repos;
+using GearInventoryPacking.Infrastructure;
 using GearInventoryPacking.UI.Resources.Styles;
 
 namespace GearInventoryPacking.UI
@@ -6,13 +7,15 @@ namespace GearInventoryPacking.UI
     public partial class App : Microsoft.Maui.Controls.Application
     {
         private readonly DatabaseMigrationService migrationService;
+        private readonly IInventoryRepository repository;
 
         // Inject the migration service
-        public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService)
+        public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService, IInventoryRepository inventoryRepository)
         {
             InitializeComponent(); // If this errors, check App.xaml for typos!
 
             this.migrationService = migrationService;
+            this.repository = inventoryRepository;
 
             // Theme Setup
             var requestedTheme = AppInfo.RequestedTheme;
@@ -28,6 +31,23 @@ namespace GearInventoryPacking.UI
         {
             base.OnStart();
             migrationService.Initialize();
+            Task.Run(async () =>
+            {
+                try
+                {
+                    // This forces EF Core to build its model and open the connection.
+                    // We don't care about the result, we just want the "work" to happen now.
+                    await repository.GetAllStorageLocationsAsync();
+
+                    Console.WriteLine("DEBUG: Database warmed up successfully.");
+                }
+                catch (Exception ex)
+                {
+                    // Swallow errors here. If the DB is broken, 
+                    // the user will find out when they actually try to use a feature.
+                    Console.WriteLine($"DEBUG: Warm-up failed: {ex.Message}");
+                }
+            });
         }
 
         private void UpdateTheme(AppTheme theme)

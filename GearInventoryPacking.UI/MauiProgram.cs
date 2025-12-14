@@ -85,6 +85,9 @@ public static class MauiProgram
 
     private static void RegisterServices(IServiceCollection services)
     {
+        services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<INotificationService, NotificationService>();
+
         services.AddTransient<IStorageLocationsService, StorageLocationService>();
         services.AddTransient<IInventoryRepository, InventoryRepository>();
         services.AddTransient<AppShell>();

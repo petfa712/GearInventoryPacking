@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace GearInventoryPacking.Application
 {
     public class StorageLocationService : IStorageLocationsService
-    {   
+    {
         private readonly ILogger<StorageLocationService> logger;
         private readonly IInventoryRepository inventoryRepository;
 
@@ -18,27 +18,39 @@ namespace GearInventoryPacking.Application
             this.logger = logger;
             this.inventoryRepository = inventoryRepository;
         }
+
         public async Task<List<StorageLocation>> GetLocationListAsync()
         {
             logger.LogInformation("Retrieving all storage locations.");
-
-            return await inventoryRepository.GetAllStorageLocationsAsync();
+            return await inventoryRepository
+                .GetAllStorageLocationsAsync()
+                .ConfigureAwait(false);
         }
+
         public async Task<bool> IsLocationNameDuplicateAsync(string locationName, int id)
         {
-            return await inventoryRepository.IsLocationNameDuplicate(locationName, id);
+            return await inventoryRepository
+                .IsLocationNameDuplicate(locationName, id)
+                .ConfigureAwait(false);
         }
-        public async Task SaveOrUpdateLocationAsync(StorageLocation location)
-        {
-            if( string.IsNullOrWhiteSpace(location.Name) ) throw new ArgumentNullException("Location name cannot be empty.");
 
-            else if (await inventoryRepository.IsLocationNameDuplicate(location.Name, location.Id))
+        public async Task<StorageLocation> SaveOrUpdateLocationAsync(StorageLocation location)
+        {
+            if (string.IsNullOrWhiteSpace(location.Name))
+                throw new ArgumentNullException("Location name cannot be empty.");
+
+            else if (await IsLocationNameDuplicateAsync(location.Name, location.Id))
             {
                 throw new DuplicateLocationNameException($"A location named {location.Name} already exsist.");
             }
 
-            await inventoryRepository.SaveLocationAsync(location);
+            var updatedLocation = await inventoryRepository
+                .SaveLocationAsync(location)
+                .ConfigureAwait(false);
+
             logger.LogInformation($"Location {location.Name} ID: {location.Id} saved/updated.");
+
+            return updatedLocation;
         }
 
         public StorageLocation CreateLocation(string name, string description = "")
@@ -48,7 +60,9 @@ namespace GearInventoryPacking.Application
 
         public async Task<StorageLocation> GetStorageLocationByIdAsync(int id)
         {
-            return await inventoryRepository.GetStorageLocationById(id);
+            return await inventoryRepository
+                .GetStorageLocationWithAllContentIncludedById(id)
+                .ConfigureAwait(false);
         }
 
         public StorageLocation GetStorageLocationByName(string name)
@@ -60,7 +74,10 @@ namespace GearInventoryPacking.Application
         {
             try
             {
-                var locationName = await inventoryRepository.DeleteLocationAsync(locationId);
+                var locationName = await inventoryRepository
+                    .DeleteLocationAsync(locationId)
+                    .ConfigureAwait(false);
+
                 logger.LogWarning($"Location {locationName} with ID: {locationId} successfully deleted.");
             }
             catch (StorageLocationNotFoundException e)
@@ -75,15 +92,28 @@ namespace GearInventoryPacking.Application
             }
         }
 
+        public async Task<bool> DoesLocationHaveContentAsync(int locationId)
+        {
+            return await inventoryRepository
+                .HasAnyContentAsync(locationId)
+                .ConfigureAwait(false);
+        }
+
         public async Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInLocationAsync(int locationId)
         {
             List<StorageContentDTO> currentContent = [];
             if (locationId == 0) return currentContent;
 
-            var locationWithCurrentContent = await inventoryRepository.GetLocationWithContentsAsync(locationId);
+            var locationWithCurrentContent = await inventoryRepository
+                .GetLocationWithContentsAsync(locationId)
+                .ConfigureAwait(false);
+
             if (locationWithCurrentContent == null) return currentContent;
 
-            currentContent = StorageContentFactory.CreateCombinedList(locationWithCurrentContent.CurrentContainers, locationWithCurrentContent.CurrentItems).ToList();
+            currentContent = StorageContentFactory
+                .CreateCombinedList(locationWithCurrentContent.CurrentContainers, locationWithCurrentContent.CurrentItems)
+                .ToList();
+
             return currentContent;
         }
 
@@ -92,10 +122,15 @@ namespace GearInventoryPacking.Application
             List<StorageContentDTO> missingContent = [];
             if (locationId == 0) return missingContent;
 
-            var locationWithMissingContent = await inventoryRepository.GetLocationWithMissingContentAsync(locationId);
-            if (locationWithMissingContent == null) return missingContent; 
-            
-            missingContent = StorageContentFactory.CreateCombinedList(locationWithMissingContent.DefaultContainers, locationWithMissingContent.DefaultItems).ToList();
+            var locationWithMissingContent = await inventoryRepository
+                .GetLocationWithMissingContentAsync(locationId)
+                .ConfigureAwait(false);
+
+            if (locationWithMissingContent == null) return missingContent;
+
+            missingContent = StorageContentFactory
+                .CreateCombinedList(locationWithMissingContent.DefaultContainers, locationWithMissingContent.DefaultItems)
+                .ToList();
             return missingContent;
         }
     }

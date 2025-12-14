@@ -20,8 +20,7 @@
             <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
                 <SearchBar Placeholder="Search locations..."
                            Style="{StaticResource SearchBarStyle}"
-                           Text="{Binding SearchText}"
-                           CancelButtonColor="{DynamicResource PrimaryColor}"/>
+                           Text="{Binding SearchText}"/>
             </Border>
         </VerticalStackLayout>
 

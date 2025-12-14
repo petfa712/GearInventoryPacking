@@ -13,6 +13,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<List<StorageContainer>> GetContainerListAsync();
         Task<StorageContainer> GetStorageContainerByIdAsync(int id);
         StorageContainer GetStorageContainerByName(string name);
-        Task<int> GetContainerContentCount(int containerId);
+        Task<bool> DoesContainerHaveContentAsync(int containerId);
     }
 }

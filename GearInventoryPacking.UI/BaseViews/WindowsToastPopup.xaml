@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="GearInventoryPacking.UI.BaseViews.WindowsToastPopup">
+
+    <Border StrokeShape="RoundRectangle 10"
+            BackgroundColor="{DynamicResource PrimaryColor}"
+            Padding="15, 10"
+            Margin="0, 0, 0, 50">
+        <Label x:Name="MessageLabel"
+               Text="Saved!"
+               TextColor="{DynamicResource TextInverseColor}"
+               FontSize="14"
+               HorizontalOptions="Center" />
+    </Border>
+
+</toolkit:Popup>

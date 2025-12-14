@@ -27,7 +27,7 @@ namespace GearInventoryPacking.Application
             int todo;
         }
 
-        public Task<int> GetContainerContentCount(int containerId)
+        public Task<bool> DoesContainerHaveContentAsync(int containerId)
         {
             throw new NotImplementedException();
             int todo;
