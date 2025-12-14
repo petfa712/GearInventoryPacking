@@ -88,7 +88,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             // 1. Check Content (If rule exists)
             if (hasContentCheck != null && hasContentCheck(entity))
             {
-                await DialogService.ShowAlertAsync("Cannot Delete", $"{name} has content.");
+                await DialogService.ShowAlertAsync("Can not Delete", $"{name} has content and can not be deleted.");
                 return;
             }
 

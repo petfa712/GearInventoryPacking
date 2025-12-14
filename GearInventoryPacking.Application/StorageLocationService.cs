@@ -39,11 +39,6 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(location.Name))
                 throw new ArgumentNullException("Location name cannot be empty.");
 
-            else if (await IsLocationNameDuplicateAsync(location.Name, location.Id))
-            {
-                throw new DuplicateLocationNameException($"A location named {location.Name} already exsist.");
-            }
-
             var updatedLocation = await inventoryRepository
                 .SaveLocationAsync(location)
                 .ConfigureAwait(false);

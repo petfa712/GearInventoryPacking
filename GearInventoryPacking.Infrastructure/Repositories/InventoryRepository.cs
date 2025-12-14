@@ -100,7 +100,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             try
             {
                 var existingLocation = await context.StorageLocations
-                    .FirstOrDefaultAsync(location => location.Id == location.Id);
+                    .FirstOrDefaultAsync(location => location.Id == locationToSave.Id);
 
                 if (existingLocation == null)
                     throw new KeyNotFoundException($"Location with ID {locationToSave.Id} not found.");
