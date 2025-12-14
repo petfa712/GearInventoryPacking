@@ -124,32 +124,40 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         // =================================================================
         // LOCATIONS
         // =================================================================
-        public async Task<StorageLocation> SaveLocationAsync(StorageLocation location)
+        public async Task<StorageLocation> SaveLocationAsync(StorageLocation locationToSave)
         {
-            if (string.IsNullOrWhiteSpace(location.Name))
-                throw new ArgumentException("Name cannot be empty");
+            var newLocationId = 0;
+
+            if (locationToSave.Id == newLocationId)
+            {
+                context.StorageLocations.Add(locationToSave);
+                await context
+                    .SaveChangesAsync()
+                    .ConfigureAwait(false);
+                return locationToSave;
+            }
 
             try
             {
-                if (location.Id == 0)
-                {
-                    context.StorageLocations.Add(location);
-                }
-                else
-                {
-                    context.StorageLocations.Update(location);
-                }
+                var existingLocation = await context.StorageLocations
+                    .FirstOrDefaultAsync(location => location.Id == location.Id);
+
+                if (existingLocation == null)
+                    throw new KeyNotFoundException($"Location with ID {locationToSave.Id} not found.");
+
+                existingLocation.SetLocationName( locationToSave.Name);
+                existingLocation.SetLocationDescription( locationToSave.Description );
 
                 await context.SaveChangesAsync().ConfigureAwait(false);
-                return location;
+
+                return existingLocation;
             }
             catch (DbUpdateException ex)
             {
                 if (ex.InnerException?.Message.Contains("UNIQUE constraint failed") == true)
                 {
-                    throw new DuplicateLocationNameException(location.Name, ex);
+                    throw new DuplicateLocationNameException(locationToSave.Name, ex);
                 }
-
                 throw;
             }
             catch (Exception ex)
@@ -177,11 +185,18 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<StorageLocation> GetStorageLocationWithAllContentIncludedById(int id)
         {
             var location = await context.StorageLocations
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(location => location.Id == id)
                 .Include(location => location.CurrentContainers)
+                    .ThenInclude(container => container.CurrentParentContainer)
                 .Include(location => location.CurrentItems)
+                    .ThenInclude(item => item.CurrentContainer)
                 .Include(location => location.DefaultContainers)
+                    .ThenInclude(container => container.DefaultParentContainer)
                 .Include(location => location.DefaultItems)
-                .FirstOrDefaultAsync(location => location.Id == id)
+                    .ThenInclude(item => item.DefaultContainer)
+                .FirstOrDefaultAsync()
                 .ConfigureAwait(false);
 
             if (location == null)

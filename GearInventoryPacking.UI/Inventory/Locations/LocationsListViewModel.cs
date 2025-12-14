@@ -77,7 +77,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             await DeleteEntityAsync(location,
                 location.Name,
                 location.Id,
-                async (loc) => await locationService.DoesLocationHaveContentAsync(loc.Id),
+                locationService.DoesLocationHaveContent,
                 async (loc) => await locationService.DeleteLocationAsync(loc.Id),
                 onSuccess: () =>
                 {

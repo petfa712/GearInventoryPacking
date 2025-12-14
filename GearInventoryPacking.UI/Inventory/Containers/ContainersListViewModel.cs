@@ -58,7 +58,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 container,
                 container.Name,
                 container.Id,
-                async (container) => await containerService.DoesContainerHaveContentAsync(container.Id),
+                containerService.DoesContainerHaveContent,
                 async (container) => await containerService.DeleteContainerAsync(container.Id),
                 onSuccess: () =>
                 {

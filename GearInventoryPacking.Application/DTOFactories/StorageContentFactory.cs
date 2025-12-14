@@ -10,9 +10,6 @@ namespace GearInventoryPacking.Application.DTOFactories
         {
             if (container == null) throw new ArgumentNullException(nameof(container));
 
-            int count = container.CurrentItems?.Count ?? 0;
-            count += container.CurrentChildContainers?.Count ?? 0;
-
             var subtitle = container.Description ?? string.Empty;
 
             return new StorageContentDTO
@@ -21,8 +18,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Name = container.Name ?? "Unnamed Container",
                 Subtitle = subtitle,
                 IconDisplay = "📦",
-                IsContainer = true,
-                Count = count
+                IsContainer = true
             };
         }
 
@@ -35,8 +31,6 @@ namespace GearInventoryPacking.Application.DTOFactories
                 ? item.Description
                 : item.WeightGrams > 0 ? $"{item.WeightGrams}g" : "No description";
 
-            int count = (int)(item.Amount ?? 1);
-
             return new StorageContentDTO
             {
                 Id = item.Id,
@@ -44,7 +38,6 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Subtitle = subtitle,
                 IconDisplay = "🛠️",
                 IsContainer = false,
-                Count = count
             };
         }
 

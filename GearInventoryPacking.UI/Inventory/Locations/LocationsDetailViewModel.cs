@@ -11,7 +11,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace GearInventoryPacking.UI.Inventory.Locations
 {
-    public partial class LocationsDetailViewModel : BaseContentDetailViewModel, IDisposable
+    public partial class LocationsDetailViewModel : BaseContentDetailViewModel<StorageLocation>, IDisposable
     {
         private StorageLocation? currentLocation;
         private readonly IDispatcherTimer? debounceTimer;
@@ -22,6 +22,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
         public string LocationNameError => GetErrors(nameof(LocationName))?.FirstOrDefault()?.ToString() ?? string.Empty;
 
+        protected override StorageLocation? Entity => currentLocation;
         protected override int EntityId
         {
             get => LocationId;
@@ -93,29 +94,30 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             return null;
         }
 
-        protected override async Task<IEnumerable<StorageContentDTO>> GetCurrentContentAsync(int id)
+        protected override IEnumerable<StorageContentDTO> GetVisibleContent(StorageLocation location)
         {
-            return await locationService.GetItemsAndContainersCurrentlyInLocationAsync(id);
+            return locationService.GetContentVisibleInLocation(location);
         }
 
-        protected override async Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(int id)
+        protected override IEnumerable<StorageContentDTO> GetMissingContent(StorageLocation location)
         {
-            return await locationService.GetItemsAndContainersMissingFromLocationAsync(id);
+            return locationService.GetContentMissingFromLocationAsync(location);
         }
 
         protected override async Task LoadDataAsync(int id)
         {
-            var location = await locationService.GetStorageLocationByIdAsync(id);
-            if (location == null) throw new StorageLocationNotFoundException($"Location {id} not found");
+            var location = await locationService.GetStorageLocationByIdAsync(id) ?? 
+                throw new StorageLocationNotFoundException($"Location {id} not found");
+             
+            currentLocation = location;
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                currentLocation = location;
                 LocationName = currentLocation.Name;
                 LocationDescription = currentLocation.Description;
             });
 
-            await RefreshContentListsAsync();
+            LoadContentLists();
         }
 
         protected override void OnEditingModeSet(bool value)
@@ -173,8 +175,8 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 currentLocation,
                 currentLocation.Name,
                 currentLocation.Id,
-                async (location) => await locationService.DoesLocationHaveContentAsync(currentLocation.Id),
-                async (location) => await locationService.DeleteLocationAsync(currentLocation.Id),
+                (location) => locationService.DoesLocationHaveContent(location),
+                async (location) => await locationService.DeleteLocationAsync(location.Id),
                 onSuccess: async () => await GoBack());
         }
 

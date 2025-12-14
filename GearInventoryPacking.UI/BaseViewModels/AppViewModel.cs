@@ -74,7 +74,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             T entity,
             string name,
             int id,
-            Func<T, Task<bool>>? hasContentCheck, // Optional Rule
+            Func<T, bool>? hasContentCheck, // Optional Rule
             Func<T, Task> deleteAction,           // The API Call
             Action? onSuccess = null)             // UI Refresh
         {
@@ -86,7 +86,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             }
 
             // 1. Check Content (If rule exists)
-            if (hasContentCheck != null && await hasContentCheck(entity))
+            if (hasContentCheck != null && hasContentCheck(entity))
             {
                 await DialogService.ShowAlertAsync("Cannot Delete", $"{name} has content.");
                 return;

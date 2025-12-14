@@ -8,9 +8,9 @@ namespace GearInventoryPacking.Core.Interfaces.Services
     {
         StorageLocation CreateLocation(string name, string description = "");
         Task DeleteLocationAsync(int locationId);
-        Task<bool> DoesLocationHaveContentAsync(int locationId);
-        Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInLocationAsync(int locationId);
-        Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersMissingFromLocationAsync(int locationId);
+        bool DoesLocationHaveContent(StorageLocation locationId);
+        IEnumerable<StorageContentDTO> GetContentVisibleInLocation(StorageLocation location);
+        IEnumerable<StorageContentDTO> GetContentMissingFromLocationAsync(StorageLocation location);
         Task<List<StorageLocation>> GetLocationListAsync();
         Task<StorageLocation> GetStorageLocationByIdAsync(int id);
         StorageLocation GetStorageLocationByName(string name);

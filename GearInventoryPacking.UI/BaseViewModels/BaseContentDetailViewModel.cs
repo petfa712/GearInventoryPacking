@@ -8,9 +8,12 @@ using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
-    public abstract partial class BaseContentDetailViewModel : BaseDetailViewModel
+    public abstract partial class BaseContentDetailViewModel<TEntity> : BaseDetailViewModel
+        where TEntity : class
     {
-        private List<StorageContentDTO> currentContentList = [];
+        protected abstract TEntity? Entity { get; }
+
+        private List<StorageContentDTO> visibleContentList = [];
         private List<StorageContentDTO> missingContentList = [];
 
         [ObservableProperty]
@@ -22,8 +25,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
         protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
             : base(logger, dialogService, notificationService) { }
 
-        protected abstract Task<IEnumerable<StorageContentDTO>> GetCurrentContentAsync(int id);
-        protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(int id);
+        protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
+        protected abstract IEnumerable<StorageContentDTO> GetMissingContent(TEntity entity);
 
         [RelayCommand]
         protected void SwitchTab(string tabName)
@@ -31,29 +34,29 @@ namespace GearInventoryPacking.UI.BaseViewModels
             IsMissingTabActive = tabName == "Missing";
         }
 
-        protected async Task RefreshContentListsAsync()
+        protected void LoadContentLists()
         {
-            if (IsNewItem) return;
+            if (IsNewItem || Entity == null) return;
 
             Logger.LogInformation($"Loading content for {EntityTypeName} {EntityId}.");
 
-            var currentRaw = await GetCurrentContentAsync(EntityId);
-            var missingRaw = await GetMissingContentAsync(EntityId);
+            var visibleRaw = GetVisibleContent(Entity);
+            var missingRaw = GetMissingContent(Entity);
 
             var naturalSort = new NaturalStringComparer();
 
-            var sortedCurrent = currentRaw.OrderBy(x => x.Name, naturalSort).ToList();
+            var sortedVisible = visibleRaw.OrderBy(x => x.Name, naturalSort).ToList();
             var sortedMissing = missingRaw.OrderBy(x => x.Name, naturalSort).ToList();
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                currentContentList = sortedCurrent;
+                visibleContentList = sortedVisible;
                 missingContentList = sortedMissing;
 
-                UpdateContentList(); // This touches the ObservableCollection!
+                UpdateContentList();
             });
 
-            Logger.LogInformation($"Loaded {currentContentList.Count} items.");
+            Logger.LogInformation($"Loaded {visibleContentList.Count} items.");
         }
 
         partial void OnIsMissingTabActiveChanged(bool value) => UpdateContentList();
@@ -73,7 +76,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             DisplayContentList = IsMissingTabActive
                 ? new ObservableCollection<StorageContentDTO>(missingContentList)
-                : new ObservableCollection<StorageContentDTO>(currentContentList);
+                : new ObservableCollection<StorageContentDTO>(visibleContentList);
         }
     }
 }

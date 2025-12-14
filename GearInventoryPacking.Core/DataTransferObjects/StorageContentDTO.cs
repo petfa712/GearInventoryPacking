@@ -10,6 +10,5 @@
         public string IconDisplay { get; set; } = "❓"; // Default icon
 
         public bool IsContainer { get; set; }
-        public int Count { get; set; }
     }
 }

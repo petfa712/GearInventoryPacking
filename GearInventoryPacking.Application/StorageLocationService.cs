@@ -92,45 +92,45 @@ namespace GearInventoryPacking.Application
             }
         }
 
-        public async Task<bool> DoesLocationHaveContentAsync(int locationId)
+        public bool DoesLocationHaveContent(StorageLocation location)
         {
-            return await inventoryRepository
-                .HasAnyContentAsync(locationId)
-                .ConfigureAwait(false);
+            return location.CurrentContainers.Any() ||
+                   location.DefaultContainers.Any() ||
+                   location.CurrentItems.Any() ||
+                   location.DefaultItems.Any();
         }
 
-        public async Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInLocationAsync(int locationId)
+        public IEnumerable<StorageContentDTO> GetContentVisibleInLocation(StorageLocation location)
         {
-            List<StorageContentDTO> currentContent = [];
-            if (locationId == 0) return currentContent;
+            if (location == null) throw new ArgumentNullException("Cannot get visible content, location is null.");
 
-            var locationWithCurrentContent = await inventoryRepository
-                .GetLocationWithContentsAsync(locationId)
-                .ConfigureAwait(false);
+            var visibleContainers = location.GetVisibleContainers();
+            var visibleItems = location.GetVisibleItems();
 
-            if (locationWithCurrentContent == null) return currentContent;
+            List<StorageContentDTO> visibleContent = [];
+            if (location.Id == 0) return visibleContent;
 
-            currentContent = StorageContentFactory
-                .CreateCombinedList(locationWithCurrentContent.CurrentContainers, locationWithCurrentContent.CurrentItems)
+            visibleContent = StorageContentFactory
+                .CreateCombinedList(visibleContainers, visibleItems)
                 .ToList();
 
-            return currentContent;
+            return visibleContent;
         }
 
-        public async Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersMissingFromLocationAsync(int locationId)
+        public IEnumerable<StorageContentDTO> GetContentMissingFromLocationAsync(StorageLocation location)
         {
+            if (location == null) throw new ArgumentNullException("Cannot get missing content, location is null.");
+
+            var missingContainers = location.GetMissingContainers();
+            var missingItems = location.GetMissingItems();
+
             List<StorageContentDTO> missingContent = [];
-            if (locationId == 0) return missingContent;
-
-            var locationWithMissingContent = await inventoryRepository
-                .GetLocationWithMissingContentAsync(locationId)
-                .ConfigureAwait(false);
-
-            if (locationWithMissingContent == null) return missingContent;
+            if (location.Id == 0) return missingContent;
 
             missingContent = StorageContentFactory
-                .CreateCombinedList(locationWithMissingContent.DefaultContainers, locationWithMissingContent.DefaultItems)
+                .CreateCombinedList(missingContainers, missingItems)
                 .ToList();
+
             return missingContent;
         }
     }
