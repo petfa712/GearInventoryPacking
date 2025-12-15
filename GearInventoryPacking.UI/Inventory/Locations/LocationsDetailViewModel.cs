@@ -6,6 +6,7 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 
@@ -217,11 +218,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
         private void UpdatePageTitle(bool isEditing)
         {
-            if (currentLocation == null) PageTitle = "Add new location";
-            else
-            {
-                PageTitle = isEditing ? $"Edit {currentLocation.Name}" : string.Empty;
-            }
+            PageTitle = UserMessages.GetPageTitle(currentLocation, "location", isEditing, currentLocation?.Name);
         }
 
         private void ValidateName(bool fromDuplicateName)
