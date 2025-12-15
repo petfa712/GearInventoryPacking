@@ -3,7 +3,7 @@
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices">
+    xmlns:helper="clr-namespace:GearInventoryPacking.UI.Helpers">
 
     <!-- ============================================================= -->
     <!-- GLOBAL SEMANTIC STYLES (Material Design)                      -->
@@ -69,10 +69,13 @@
         <Setter Property="Stroke" Value="Transparent" />
         <Setter Property="StrokeThickness" Value="2" />
         <Style.Triggers>
-            <Trigger TargetType="Border" Property="services:ValidationHelper.IsFocused" Value="True">
+            <Trigger TargetType="Border" Property="helper:ValidationHelper.IsFocused" Value="True">
                 <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}"/>
             </Trigger>
-            <Trigger TargetType="Border" Property="services:ValidationHelper.HasError" Value="True">
+            <Trigger TargetType="Border" Property="helper:ValidationHelper.HasWarning" Value="True">
+                <Setter Property="Stroke" Value="{DynamicResource WarningColor}" />
+            </Trigger>
+            <Trigger TargetType="Border" Property="helper:ValidationHelper.HasError" Value="True">
                 <Setter Property="Stroke" Value="{DynamicResource DangerColor}"/>
             </Trigger>
         </Style.Triggers>
@@ -81,6 +84,14 @@
     <!-- ERROR LABEL -->
     <Style x:Key="ValidationErrorLabelStyle" TargetType="Label">
         <Setter Property="TextColor" Value="{DynamicResource DangerColor}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Margin" Value="5,2,0,0" />
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    
+    <!-- WARNING LABEL -->
+    <Style x:Key="WarningLabelStyle" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource WarningColor}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Margin" Value="5,2,0,0" />
         <Setter Property="IsVisible" Value="False" />

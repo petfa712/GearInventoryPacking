@@ -21,5 +21,6 @@
     <Color x:Key="AccentColor">#FFD54F</Color>
     <Color x:Key="TertiaryColor">#B39DDB</Color>
     <Color x:Key="DangerColor">#CF6679</Color>
+    <Color x:Key="WarningColor">#FFB74D</Color>
 
 </ResourceDictionary>

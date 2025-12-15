@@ -32,5 +32,6 @@
     <!-- Warm Amber -->
     <Color x:Key="DangerColor">#B00020</Color>
     <!-- Bright Red -->
+    <Color x:Key="WarningColor">#F57C00</Color>
 
 </ResourceDictionary>
