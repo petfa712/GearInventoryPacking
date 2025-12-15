@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -38,12 +39,13 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             var success = await SafeExecuteAsync(async () =>
             {
                 Logger.LogInformation("Loading locations...");
-                var locationsList = await locationService.GetLocationListAsync();
+                var locationList = await locationService.GetLocationListAsync();
+                EmptyStateMessage = UserMessages.GetEmptyStateMessage("locations", locationList.Count);
 
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    SetData(locationsList, sortSelector: x => x.Name);
-                    Logger.LogInformation($"Loaded {locationsList.Count} locations.");
+                    SetData(locationList, sortSelector: x => x.Name);
+                    Logger.LogInformation($"Loaded {locationList.Count} locations.");
                 });
 
             }, 

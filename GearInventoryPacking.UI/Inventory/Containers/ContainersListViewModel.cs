@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -37,13 +38,15 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             await SafeExecuteAsync( async() =>
             {
                 Logger.LogInformation("Loading containers...");
-                var containersList = await containerService.GetContainerListAsync();
+                var containerList = await containerService.GetContainerListAsync();
+                EmptyStateMessage = UserMessages.GetEmptyStateMessage("containers", containerList.Count);
+
 
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    SetData(containersList, sortSelector: x => x.Name);
+                    SetData(containerList, sortSelector: x => x.Name);
 
-                    Logger.LogInformation($"Loaded {containersList.Count} locations.");
+                    Logger.LogInformation($"Loaded {containerList.Count} locations.");
                 });
 
             }, "Failed to load containers.");

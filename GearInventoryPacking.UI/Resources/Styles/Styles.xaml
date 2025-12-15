@@ -139,7 +139,18 @@
         <Setter Property="Color" Value="{DynamicResource PageBackgroundColor}" />
     </Style>
 
-        <!-- LIST ITEM -->
+    <Style x:Key="EmptyListLayout" TargetType="VerticalStackLayout">
+        <Setter Property="Padding" Value="0,50,0,20" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <!-- Empty list label -->
+    <Style x:Key="EmptyListLabel"  TargetType="Label">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <!-- LIST ITEM -->
     <Style x:Key="ListItemWrapperStyle" TargetType="Grid">
         <Setter Property="Padding" Value="20,5" />
     </Style>

@@ -33,6 +33,17 @@
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
             </CollectionView.ItemsLayout>
 
+            <CollectionView.EmptyView>
+                <ContentView>
+                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
+                                     Style="{StaticResource EmptyListLayout}">
+
+                        <Label Text="{Binding EmptyStateMessage}"
+                           Style="{StaticResource EmptyListLabel}"/>
+                    </VerticalStackLayout>
+                </ContentView>
+            </CollectionView.EmptyView>
+
             <CollectionView.Header>
                 <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
             </CollectionView.Header>

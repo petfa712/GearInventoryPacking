@@ -102,6 +102,14 @@
                         </Grid>
                     </Border>
 
+                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
+                                         Style="{StaticResource EmptyListLayout}">
+
+                        <Label Text="{Binding EmptyStateMessage}" 
+                               Style="{StaticResource EmptyListLabel}"/>
+
+                    </VerticalStackLayout>
+
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
@@ -130,6 +138,7 @@
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
+                    
 
                 </VerticalStackLayout>
             </CollectionView.Header>

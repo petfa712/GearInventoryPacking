@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -18,9 +19,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> displayContentList = [];
-
+        [ObservableProperty]
+        private string emptyStateMessage = string.Empty;
         [ObservableProperty]
         private bool isMissingTabActive = false;
+        [ObservableProperty]
+        private bool isListEmpty;
 
         protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
             : base(logger, dialogService, notificationService) { }
@@ -71,12 +75,21 @@ namespace GearInventoryPacking.UI.BaseViewModels
             if (IsEditing)
             {
                 DisplayContentList.Clear();
+                IsListEmpty = false;
                 return;
             }
 
-            DisplayContentList = IsMissingTabActive
-                ? new ObservableCollection<StorageContentDTO>(missingContentList)
-                : new ObservableCollection<StorageContentDTO>(visibleContentList);
+            if(IsMissingTabActive)
+            {
+                DisplayContentList = new ObservableCollection<StorageContentDTO>(missingContentList);
+            }
+            else
+            {
+                DisplayContentList = new ObservableCollection<StorageContentDTO>(visibleContentList);
+            }
+
+            EmptyStateMessage = UserMessages.GetEmptyStateMessage("contents", IsMissingTab: IsMissingTabActive);
+            IsListEmpty = DisplayContentList.Count == 0;
         }
     }
 }

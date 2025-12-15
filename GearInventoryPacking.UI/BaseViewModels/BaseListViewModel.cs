@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.UI.Extensions;
@@ -13,9 +12,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
         protected abstract List<T> AllItemsTarget { get;  }
 
         [ObservableProperty]
+        private string emptyStateMessage = string.Empty;
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotBusy))]
         private bool isBusy;
-
+        [ObservableProperty]
+        private bool isListEmpty;
         [ObservableProperty]
         private string searchText = string.Empty;
 
@@ -57,6 +59,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 FilteredItemsTarget.SyncExact(matches);
+                IsListEmpty = FilteredItemsTarget.Count == 0;
             });
         }
 
