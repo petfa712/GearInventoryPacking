@@ -95,6 +95,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Inventory\Containers\ContainersDetailPage.xaml.cs">
+	    <DependentUpon>ContainersDetailPage.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="Inventory\Locations\LocationsListPage.xaml.cs">
 	    <DependentUpon>LocationsListPage.xaml</DependentUpon>
 	  </Compile>
@@ -104,6 +107,9 @@
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Inventory\Containers\ContainersListPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Inventory\Containers\ContainersDetailPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Inventory\Locations\LocationsDetailPage.xaml">
