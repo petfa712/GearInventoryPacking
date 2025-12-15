@@ -103,11 +103,13 @@ public static class MauiProgram
         services.AddTransient<LocationsListViewModel>();
         services.AddTransient<LocationsDetailViewModel>();
         services.AddTransient<ContainersListViewModel>();
+        services.AddTransient<ContainersDetailViewModel>();
 
         // Pages
         services.AddTransient<InventoryMenuView>();
         services.AddTransient<LocationsListPage>();
         services.AddTransient<LocationsDetailPage>();
+        services.AddTransient<ContainersListPage>();
         services.AddTransient<ContainersListPage>();
     }
 

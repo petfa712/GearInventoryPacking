@@ -113,7 +113,6 @@
                             <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}"
                                     helpers:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}"
-                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
                                     helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
                                 <Entry x:Name="NameEntry" 
                                        Text="{Binding LocationName}" 
@@ -122,20 +121,16 @@
                             </Border>
                             <Label Text="{Binding LocationNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
                                    IsVisible="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}"/>
-                            <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
-                                   IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
+                            
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10"
-                                    services:ValidationHelper.IsFocused="{Binding Source={x:Reference DescriptionEditor}, Path=IsFocused}">
+                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference DescriptionEditor}, Path=IsFocused}">
                                 <Editor x:Name="DescriptionEditor" 
                                         Text="{Binding LocationDescription}" 
-                                        AutoSize="TextChanges"
-                                        MinimumHeightRequest="150" 
-                                        MaximumHeightRequest="300" 
-                                        TextColor="{DynamicResource TextPrimaryColor}"/>
+                                        Style="{StaticResource DescriptionEditorStyle}"/>
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>

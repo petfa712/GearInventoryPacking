@@ -33,6 +33,10 @@
 
             return string.Empty;
         }
-
+        public static string EntityNotFound(string EntityTypeName)
+        {
+            return $"{EntityTypeName} not found.";
+        }
     }
+
 }

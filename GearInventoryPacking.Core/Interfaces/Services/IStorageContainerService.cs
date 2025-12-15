@@ -8,11 +8,13 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         StorageContainer CreateContainer(string name, string description = "");
         Task SaveOrUpdateContainerAsync(StorageLocation location);
         Task DeleteContainerAsync(int containerId);
-        Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInContainerAsync(int containerId);
-        Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersMissingFromContainerAsync(int containerId);
+        IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container);
+        IEnumerable<StorageContentDTO> GetContentMissingFromContainer(StorageContainer container);
         Task<List<StorageContainer>> GetContainerListAsync();
         Task<StorageContainer> GetStorageContainerByIdAsync(int id);
         StorageContainer GetStorageContainerByName(string name);
         bool DoesContainerHaveContent(StorageContainer container);
+
+        Task<bool> IsContainerNameDuplicateAsync(string name, int id);
     }
 }

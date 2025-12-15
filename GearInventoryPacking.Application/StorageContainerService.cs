@@ -38,13 +38,13 @@ namespace GearInventoryPacking.Application
             return repository.GetAllContainersAsync();
         }
 
-        public Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersCurrentlyInContainerAsync(int containerId)
+        public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
         {
             throw new NotImplementedException();
             int todo;
         }
 
-        public Task<IEnumerable<StorageContentDTO>> GetItemsAndContainersMissingFromContainerAsync(int containerId)
+        public IEnumerable<StorageContentDTO> GetContentMissingFromContainer(StorageContainer container)
         {
             throw new NotImplementedException();
             int todo;
@@ -66,6 +66,12 @@ namespace GearInventoryPacking.Application
         {
             throw new NotImplementedException();
             int todo;
+        }
+
+        public async Task<bool> IsContainerNameDuplicateAsync(string name, int id)
+        {
+            throw new NotImplementedException();
+#warning IsContainerNameDuplicate not implemented
         }
     }
 }

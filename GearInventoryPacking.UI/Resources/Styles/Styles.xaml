@@ -97,6 +97,12 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
+    <Style x:Key="DescriptionEditorStyle" TargetType="Editor">
+        <Setter Property="AutoSize" Value="TextChanges" />
+        <Setter Property="MinimumHeightRequest" Value="150" />
+        <Setter Property="MaximumHeightRequest" Value="300" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+    </Style>
     <!-- TAB CONTAINER -->
     <Style x:Key="TabContainerStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>

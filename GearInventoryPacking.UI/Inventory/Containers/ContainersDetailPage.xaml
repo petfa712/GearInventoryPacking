@@ -5,6 +5,7 @@
              xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
              x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainersDetailPage"
              x:DataType="vm:ContainersDetailViewModel"
              Title="{Binding PageTitle}"
@@ -87,23 +88,25 @@
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}"
-                                    services:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}">
+                                    helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"                                    
+                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
+                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
+
                                 <Entry Text="{Binding ContainerName}" 
                                        Placeholder="e.g. Ski Bag or Box 12" 
                                        TextColor="{DynamicResource TextPrimaryColor}"/>
                             </Border>
                             <Label Text="{Binding ContainerNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
                                    IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
+                            <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
+                                   IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10">
                                 <Editor Text="{Binding ContainerDescription}" 
-                                        AutoSize="TextChanges"
-                                        MinimumHeightRequest="100" 
-                                        MaximumHeightRequest="300" 
-                                        TextColor="{DynamicResource TextPrimaryColor}"/>
+                                        Style="{StaticResource DescriptionEditorStyle}"/>
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>

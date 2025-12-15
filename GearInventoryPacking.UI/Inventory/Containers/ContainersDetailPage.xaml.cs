@@ -1,9 +1,23 @@
 namespace GearInventoryPacking.UI.Inventory.Containers;
 
-public partial class LocationsDetailPage : ContentPage
+public partial class ContainersDetailPage : ContentPage
 {
-	public LocationsDetailPage()
+    private readonly ContainersDetailViewModel viewModel;
+	public ContainersDetailPage(ContainersDetailViewModel viewModel)
 	{
-		InitializeComponent();
-	}
+        InitializeComponent();
+        BindingContext = viewModel;
+        this.viewModel = viewModel;
+    }
+    protected override bool OnBackButtonPressed()
+    {
+        if (viewModel != null && viewModel.IsEditing)
+        {
+            MainThread.BeginInvokeOnMainThread(() => viewModel.CancelEditCommand.Execute(null));
+
+            return true;
+        }
+
+        return base.OnBackButtonPressed();
+    }
 }

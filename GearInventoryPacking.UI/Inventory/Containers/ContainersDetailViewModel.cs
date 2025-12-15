@@ -113,7 +113,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Data Loading ---
         protected override async Task LoadDataAsync(int id)
         {
-            var container = await containerService.GetContainerByIdAsync(id) ??
+            var container = await containerService.GetStorageContainerByIdAsync(id) ??
                 throw new StorageContainerNotFoundException($"Container {id} not found");
 
             currentContainer = container;
@@ -181,31 +181,32 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         protected override async Task SaveAsync()
         {
             // 1. Snapshot
-            var snapshot = currentContainer ?? new StorageContainer(ContainerName.Trim(), ContainerDescription.Trim());
+#warning Save Container not implemented
+            //var snapshot = currentContainer ?? new StorageContainer(ContainerName.Trim(), ContainerDescription.Trim());
 
             // 2. SOFT VALIDATION: Check for duplicates before saving
-            bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
+            //bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
-            if (isDuplicate)
-            {
-                // Ask for permission instead of blocking
-                bool confirm = await DialogService.ConfirmAsync(
-                    UserMessages.ConfirmTitle,
-                    $"'{ContainerName}' is already in use. Save anyway?");
+            //if (isDuplicate)
+            //{
+            //    // Ask for permission instead of blocking
+            //    bool confirm = await DialogService.ConfirmAsync(
+            //        UserMessages.ConfirmTitle,
+            //        $"'{ContainerName}' is already in use. Save anyway?");
 
-                if (!confirm) return; // User cancelled
-            }
+            //    if (!confirm) return; // User cancelled
+            //}
 
-            // 3. Continue with Save
-            snapshot.Id = ContainerId;
-            snapshot.Name = ContainerName.Trim();
-            snapshot.Description = ContainerDescription.Trim();
+            //// 3. Continue with Save
+            //snapshot.Id = ContainerId;
+            //snapshot.Name = ContainerName.Trim();
+            //snapshot.Description = ContainerDescription.Trim();
 
-            var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
+            //var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
 
-            currentContainer = savedContainer;
-            ContainerId = savedContainer.Id;
-            DuplicateNameWarning = string.Empty; // Clear warning on success
+            //currentContainer = savedContainer;
+            //ContainerId = savedContainer.Id;
+            //DuplicateNameWarning = string.Empty; // Clear warning on success
         }
 
         // --- Commands ---
@@ -215,7 +216,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (currentContainer == null)
             {
-                await DialogService.ShowAlertAsync(UserMessages.ErrorTitle, UserMessages.EntityNotFound("Container"));
+                await DialogService.ShowAlertAsync("Error", UserMessages.EntityNotFound("Container"));
                 await GoBack();
                 return;
             }
@@ -266,7 +267,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         private void UpdatePageTitle(bool isEditing)
         {
-            PageTitle = UserMessages.GetPageTitle(currentContainer, "Container", isEditing, c => c.Name);
+            PageTitle = UserMessages.GetPageTitle(currentContainer, "Container", isEditing, currentContainer?.Name);
         }
     }
 }
