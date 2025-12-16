@@ -54,6 +54,13 @@
     
     <!-- ######  2.FORM STYLES  ##### -->
 
+    <!-- INPUT LABEL STYLE -->
+    <Style x:Key="InputLabelStyle" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="5,0,0,0" />
+    </Style>
+    
     <!-- INPUT WRAPPER (Fixed: Removed Height restriction) -->
     <Style x:Key="InputWrapperStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>
@@ -97,20 +104,51 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
-    <!-- SMALL + BUTTON -->
-    <Style x:Key="SmallAddButtonStyle" TargetType="Button">
-        <Setter Property="Text" Value="+" />
-        <Setter Property="FontSize" Value="30" />
-        <Setter Property="WidthRequest" Value="45" />
-        <Setter Property="HeightRequest" Value="45" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryColor}" />
-        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
     
+    <!-- REQUIRED * SYMBOL LABEL -->
+    <Style x:Key="RequiredIconLabelStyle" TargetType="Label">
+        <Setter Property="Text" Value="*" />
+        <Setter Property="TextColor" Value="{DynamicResource DangerColor}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <!-- PARENT CONTAINER PICKER ENTRY -->
+    <Style x:Key="ParentContainerPicker" TargetType="Entry">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="InputTransparent" Value="true" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}"/>
+    </Style>
+
+    <!-- PICKER BUTTONS BASE -->
+    <Style x:Key="PickerButtonBaseStyle" TargetType="Button">
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="24" />
+    </Style>
+        
+    <!-- CLEAR PICKER BUTTON STYLE -->
+    <Style x:Key="ClearPickerStyle" TargetType="Button" BasedOn="{StaticResource PickerButtonBaseStyle}" >
+        <Setter Property="Text" Value="✕" />
+        <Setter Property="TextColor" Value="{DynamicResource DangerColor}" />
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- ADD PICKER BUTTON STYLE -->
+    <Style x:Key="AddPickerStyle" TargetType="Button" BasedOn="{StaticResource PickerButtonBaseStyle}">
+        <Setter Property="Text" Value="+" />
+        <Setter Property="TextColor" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <!-- SEARCH PICKER BUTTON STYLE -->
+        <Style x:Key="SearchPickerStyle" TargetType="Button" BasedOn="{StaticResource PickerButtonBaseStyle}" >
+        <Setter Property="Text" Value="🔍" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
     <!-- DESCRIPTION EDIT -->
     <Style x:Key="DescriptionEditorStyle" TargetType="Editor">
         <Setter Property="AutoSize" Value="TextChanges" />

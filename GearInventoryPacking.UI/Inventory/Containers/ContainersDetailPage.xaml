@@ -92,22 +92,22 @@
                                 <Label Text="*" TextColor="{DynamicResource DangerColor}" FontAttributes="Bold" />
                             </HorizontalStackLayout>
                             <Border Style="{StaticResource ValidatedInputStyle}"
-                helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"
-                helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
-                helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
+                                    helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"
+                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
+                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
 
                                 <Entry x:Name="NameEntry" Text="{Binding ContainerName}"
-                    Placeholder="e.g. Ski Bag or Box 12"
-                    TextColor="{DynamicResource TextPrimaryColor}">
+                                        Placeholder="e.g. Ski Bag or Box 12"
+                                        TextColor="{DynamicResource TextPrimaryColor}">
                                     <Entry.Behaviors>
                                         <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CheckNameOnBlurCommand}"/>
                                     </Entry.Behaviors>
                                 </Entry>
                             </Border>
                             <Label Text="{Binding ContainerNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
-                IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
+                                    IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
                             <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
-                IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
+                                    IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
@@ -122,25 +122,19 @@
                                 <Grid ColumnDefinitions="*, Auto, Auto">
 
                                     <Entry Text="{Binding ParentContainerPicker.DisplayText}"
-                   IsReadOnly="True"
-                   InputTransparent="True"
-                   Placeholder="None (Top Level)"
-                   TextColor="{DynamicResource TextPrimaryColor}"/>
+                                       Style="{StaticResource ParentContainerPicker}"
+                                       Placeholder="None (Top Level)"/>
 
                                     <Button Grid.Column="1" 
-                    Text="✕"
-                    Command="{Binding ParentContainerPicker.ClearSelectionCommand}"
-                    IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
-                    BackgroundColor="Transparent"
-                    TextColor="{StaticResource DangerColor}"
-                    WidthRequest="40" HeightRequest="40" Padding="0"/>
+                                        Style="{StaticResource ClearPickerStyle}"
+                                        Command="{Binding ParentContainerPicker.ClearSelectionCommand}"
+                                        IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
+                                        BackgroundColor="Transparent" />
 
                                     <Button Grid.Column="2" 
-                    Text="🔍"
-                    InputTransparent="True"
-                    BackgroundColor="Transparent"
-                    TextColor="{DynamicResource TextSecondaryColor}"
-                    WidthRequest="40" HeightRequest="40" Padding="0"/>
+                                        Style="{StaticResource SearchPickerStyle}"
+                                        InputTransparent="True"
+                                        BackgroundColor="Transparent"/>
                                 </Grid>
                             </Border>
                         </VerticalStackLayout>
@@ -153,18 +147,16 @@
 
                                     <Grid Grid.Column="0">
                                         <Label Text="Select Home Location"
-                       TextColor="{DynamicResource TextSecondaryColor}"
-                       VerticalOptions="Center"
-                       Margin="5,0,0,0">
+                                               Style="{StaticResource InputLabelStyle}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" 
-                                     Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
-                                     Value="True">
+                                                             Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
+                                                             Value="True">
                                                     <Setter Property="IsVisible" Value="False" />
                                                 </DataTrigger>
                                                 <DataTrigger TargetType="Label" 
-                                     Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" 
-                                     Value="True">
+                                                             Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" 
+                                                             Value="True">
                                                     <Setter Property="Text" Value="Inherited (Floating)" />
                                                     <Setter Property="Opacity" Value="0.6" />
                                                 </DataTrigger>
@@ -172,12 +164,12 @@
                                         </Label>
 
                                         <Picker Title="" 
-                        BackgroundColor="Transparent"
-                        ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
-                        ItemDisplayBinding="{Binding Name}"
-                        SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
-                        TextColor="{DynamicResource TextPrimaryColor}"
-                        IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}">
+                                                BackgroundColor="Transparent"
+                                                ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
+                                                ItemDisplayBinding="{Binding Name}"
+                                                SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
+                                                TextColor="{DynamicResource TextPrimaryColor}"
+                                                IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}">
                                             <VisualStateManager.VisualStateGroups>
                                                 <VisualStateGroup x:Name="CommonStates">
                                                     <VisualState x:Name="Disabled">
@@ -197,14 +189,9 @@
 
                                     <Grid Grid.Column="1">
 
-                                        <Button Text="✕"
-                                                IsVisible="False"
-                        TextColor="{StaticResource DangerColor}"
-                        BackgroundColor="Transparent"
-                        WidthRequest="40"
-                        HeightRequest="40"
-                        Padding="0"
-                        Command="{Binding ClearLocationCommand}">
+                                        <Button Style="{StaticResource ClearPickerStyle}"
+                                                BackgroundColor="Transparent"
+                                                Command="{Binding ClearLocationCommand}">
                                             <Button.Triggers>
                                                 <MultiTrigger TargetType="Button">
                                                     <MultiTrigger.Conditions>
@@ -223,15 +210,10 @@
                                             </Button.Triggers>
                                         </Button>
 
-                                        <Button Text="+"
-                                                IsVisible="True"
-                        FontSize="24"
-                        TextColor="{StaticResource SecondaryColor}"
-                        BackgroundColor="Transparent"
-                        WidthRequest="40"
-                        HeightRequest="40"
-                        Padding="0,0,0,2" 
-                        Command="{Binding HomeLocationPicker.QuickAddCommand}">
+                                        <Button Style="{StaticResource AddPickerStyle}"
+                                                TextColor="{StaticResource SecondaryColor}"
+                                                BackgroundColor="Transparent"
+                                                Command="{Binding HomeLocationPicker.QuickAddCommand}">
                                             <Button.Triggers>
                                                 <MultiTrigger TargetType="Button">
                                                     <MultiTrigger.Conditions>
@@ -263,34 +245,29 @@
 
                                     <Grid Grid.Column="0">
                                         <Label Text="Select Size"
-                       TextColor="{DynamicResource TextSecondaryColor}"
-                       VerticalOptions="Center"
-                       Margin="5,0,0,0">
+                                               Style="{StaticResource InputLabelStyle}"
+                                               TextColor="{DynamicResource TextSecondaryColor}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" 
-                                     Binding="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}" 
-                                     Value="True">
+                                                             Binding="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}" 
+                                                             Value="True">
                                                     <Setter Property="IsVisible" Value="False" />
                                                 </DataTrigger>
                                             </Label.Triggers>
                                         </Label>
 
                                         <Picker Title="" 
-                        BackgroundColor="Transparent"
-                        ItemsSource="{Binding AvailableSizes}"
-                        SelectedItem="{Binding ContainerSize}"
-                        TextColor="{DynamicResource TextPrimaryColor}" />
+                                                BackgroundColor="Transparent"
+                                                ItemsSource="{Binding AvailableSizes}"
+                                                SelectedItem="{Binding ContainerSize}"
+                                                TextColor="{DynamicResource TextPrimaryColor}" />
                                     </Grid>
 
                                     <Button Grid.Column="1"
-                    Text="✕"
-                    TextColor="{StaticResource DangerColor}"
-                    BackgroundColor="Transparent"
-                    WidthRequest="40"
-                    HeightRequest="40"
-                    Padding="0"
-                    Command="{Binding ClearSizeCommand}"
-                    IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}"/>
+                                            Style="{StaticResource ClearPickerStyle}"
+                                            BackgroundColor="Transparent"
+                                            Command="{Binding ClearSizeCommand}"
+                                            IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}"/>
                                 </Grid>
                             </Border>
                         </VerticalStackLayout>
@@ -299,7 +276,7 @@
                             <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10">
                                 <Editor Text="{Binding ContainerDescription}"
-                    Style="{StaticResource DescriptionEditorStyle}"/>
+                                        Style="{StaticResource DescriptionEditorStyle}"/>
                             </Border>
                         </VerticalStackLayout>
 
