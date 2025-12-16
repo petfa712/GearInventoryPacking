@@ -79,8 +79,8 @@
                             <Border Style="{StaticResource CardStyle}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer 
-                            Command="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=GoToEditContainerCommand}"
-                            CommandParameter="{Binding .}" />
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=GoToViewContainerCommand}"
+                                        CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
 
                                 <Grid ColumnDefinitions="*, Auto, Auto">

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel;
 
@@ -11,6 +12,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
     {
         protected readonly ILogger Logger;
         protected readonly IDialogService DialogService;
+        protected readonly INavigationService NavigationService;
         protected readonly INotificationService NotificationService;
 
         [ObservableProperty]
@@ -19,10 +21,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         public bool IsNotBusy => !IsBusy;
 
-        protected AppViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
+        protected AppViewModel(ILogger logger,
+            IDialogService dialogService,
+            INavigationService navigationService,
+            INotificationService notificationService)
         {
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
             DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             NotificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
 
         }
@@ -119,6 +125,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         // Shared Navigation Helper
         [RelayCommand]
-        protected virtual async Task GoBack() => await Shell.Current.GoToAsync("..");
+        protected virtual async Task GoBack() => await NavigationService.GoBackAsync();
     }
 }

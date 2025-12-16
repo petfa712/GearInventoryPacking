@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
@@ -27,8 +28,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         public LocationsListViewModel(IStorageLocationsService locationService,
             ILogger<LocationsListViewModel> logger,
             IDialogService dialogService,
+            INavigationService navigationService,
             INotificationService notificationService)
-        : base(logger, dialogService, notificationService)
+        : base(logger, dialogService, navigationService, notificationService)
         {
             this.locationService = locationService;
         }
@@ -92,27 +94,21 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         [RelayCommand]
         private async Task GoToAddLocation()
         {
-            var newLocationId = 0;
-            await NavigateToLocation(newLocationId, forceEdit: true);
+            await NavigationService.GoToAddNewLocationAsync();
         }
 
         [RelayCommand]
         private async Task GoToLocationDetails(StorageLocation location)
         {
             if (location == null) return;
-            await NavigateToLocation(location.Id, forceEdit: false);
+            await NavigationService.GoToViewLocationAsync(location.Id);
         }
 
         [RelayCommand]
         private async Task GoToEditLocation(StorageLocation location)
         {
             if (location == null) return;
-            await NavigateToLocation(location.Id, forceEdit: true);
-        }
-
-        private async Task NavigateToLocation(int id, bool forceEdit)
-        {
-            await Shell.Current.GoToAsync($"{nameof(LocationsDetailPage)}?id={id}&edit={forceEdit}");
+            await NavigationService.GoToEditLocationAsync(location.Id);
         }
     }
 }

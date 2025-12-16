@@ -68,10 +68,10 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         public ContainersDetailViewModel(
             IStorageContainerService containerService,
             ILogger<ContainersDetailViewModel> logger,
-            // REMOVED: IDebounceService (not needed for blur/save checks)
             IDialogService dialogService,
+            INavigationService navigationService,
             INotificationService notificationService)
-            : base(logger, dialogService, notificationService)
+            : base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
         }

@@ -87,6 +87,7 @@ public static class MauiProgram
     {
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<INavigationService, NavigationService>();
 
         services.AddTransient<IStorageLocationsService, StorageLocationService>();
         services.AddTransient<IInventoryRepository, InventoryRepository>();
@@ -110,7 +111,7 @@ public static class MauiProgram
         services.AddTransient<LocationsListPage>();
         services.AddTransient<LocationsDetailPage>();
         services.AddTransient<ContainersListPage>();
-        services.AddTransient<ContainersListPage>();
+        services.AddTransient<ContainersDetailPage>();
     }
 
     private static void ConfigureHandlers()

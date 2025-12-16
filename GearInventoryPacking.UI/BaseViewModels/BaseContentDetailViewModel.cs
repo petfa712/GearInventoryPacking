@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
@@ -26,8 +27,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [ObservableProperty]
         private bool isListEmpty;
 
-        protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
-            : base(logger, dialogService, notificationService) { }
+        protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService,
+            INavigationService navigationService, INotificationService notificationService)
+            : base(logger, dialogService, navigationService, notificationService) { }
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
         protected abstract IEnumerable<StorageContentDTO> GetMissingContent(TEntity entity);

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.UI.Extensions;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -22,8 +23,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private string searchText = string.Empty;
 
 
-        protected BaseListViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
-            : base(logger, dialogService, notificationService) { }
+        protected BaseListViewModel(ILogger logger, IDialogService dialogService,
+            INavigationService navigationService, INotificationService notificationService)
+            : base(logger, dialogService, navigationService, notificationService) { }
 
         /// <summary>
         /// Defines the logic for matching an item against the search text.

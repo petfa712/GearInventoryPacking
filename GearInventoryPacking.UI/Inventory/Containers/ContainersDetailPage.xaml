@@ -92,7 +92,7 @@
                                     helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
                                     helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
 
-                                <Entry Text="{Binding ContainerName}" 
+                                <Entry x:Name="NameEntry" Text="{Binding ContainerName}" 
                                        Placeholder="e.g. Ski Bag or Box 12" 
                                        TextColor="{DynamicResource TextPrimaryColor}"/>
                             </Border>

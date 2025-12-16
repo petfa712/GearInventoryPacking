@@ -54,8 +54,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             ILogger<LocationsDetailViewModel> logger,
             IDebounceService debouncerService,
             IDialogService dialogService,
+            INavigationService navigationService,
             INotificationService notificationService)
-            : base(logger, dialogService, notificationService)
+            : base(logger, dialogService, navigationService, notificationService)
         {
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);

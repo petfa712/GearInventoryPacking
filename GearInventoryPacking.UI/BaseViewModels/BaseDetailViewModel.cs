@@ -4,6 +4,7 @@ using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui.Alerts;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.GUIServices;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -30,8 +31,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [NotifyPropertyChangedFor(nameof(CanSave))]
         protected bool isEditing;
 
-        protected BaseDetailViewModel(ILogger logger, IDialogService dialogService, INotificationService notificationService)
-            : base(logger, dialogService, notificationService) { }
+        protected BaseDetailViewModel(ILogger logger, IDialogService dialogService,
+            INavigationService navigationService, INotificationService notificationService)
+            : base(logger, dialogService, navigationService, notificationService) { }
 
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {

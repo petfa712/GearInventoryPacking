@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
@@ -26,8 +27,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         protected override List<StorageContainer> AllItemsTarget => allContainers;
 
         public ContainersListViewModel(IStorageContainerService containerService,
-            ILogger<ContainersListViewModel> logger, IDialogService dialogService, INotificationService notificationService):
-            base(logger, dialogService, notificationService)
+            ILogger<ContainersListViewModel> logger, 
+            IDialogService dialogService,
+            INavigationService navigationService,
+            INotificationService notificationService):
+            base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
         }
@@ -86,15 +90,20 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         }
 
         [RelayCommand]
-        private void GoToAddContainer()
+        private async Task GoToAddContainer()
         {
-            //await Shell.Current.GoToAsync($"{nameof(ContainersDetailPage)}?id={0}");
-            int todo;
+            await NavigationService.GoToAddNewContainerAsync();
         }
         [RelayCommand]
-        private void GoToEditContainer()
+        private async Task GoToEditContainer(StorageContainer container)
         {
-            int todo;
+            await NavigationService.GoToEditContainerAsync(container.Id);
+        }
+
+        [RelayCommand]
+        private async Task GoToViewContainer(StorageContainer container)
+        {
+            await NavigationService.GoToViewContainerAsync(container.Id);
         }
 
     }
