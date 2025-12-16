@@ -18,6 +18,9 @@
             <converters:BoolToIntConverter x:Key="BoolToIntConverter" />
             <converters:BoolColorConverter x:Key="BoolColorConverter" />
             <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
+            <converters:IsNotNullConverter x:Key="IsNotNullConverter" />
+            <converters:IsNullConverter x:Key="IsNullConverter" />
+
         </ResourceDictionary>
     </Application.Resources>
 </Application>

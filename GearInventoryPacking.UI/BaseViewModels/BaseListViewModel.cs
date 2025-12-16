@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.UI.Extensions;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.UI.GUIServices;
+using GearInventoryPacking.Core.Services;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -14,9 +14,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         [ObservableProperty]
         private string emptyStateMessage = string.Empty;
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsNotBusy))]
-        private bool isBusy;
         [ObservableProperty]
         private bool isListEmpty;
         [ObservableProperty]
@@ -64,27 +61,30 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 IsListEmpty = FilteredItemsTarget.Count == 0;
             });
         }
+        protected void SetData(IEnumerable<T> items)
+        {
+            UpdateDataInternal(items);
+        }
 
-        /// <summary>
-        /// Helper to populate the master list and refresh the UI.
-        /// Call this at the end of your LoadDataAsync method.
-        /// </summary>
-        /// <param name="items">The fresh list from the database.</param>
-        /// <param name="sortSelector">Optional: How to sort the list (e.g., x => x.Name).</param>
-        protected void SetData<TKey>(IEnumerable<T> items, Func<T, TKey>? sortSelector = null)
+        protected void SetData<TKey>(IEnumerable<T> items, Func<T, TKey> keySelector)
+        {
+            var sorted = items.OrderBy(keySelector);
+            UpdateDataInternal(sorted);
+        }
+        protected void SetData<TKey>(IEnumerable<T> items, Func<T, TKey> keySelector, IComparer<TKey> comparer)
+        {
+            var sorted = items.OrderBy(keySelector, comparer);
+            UpdateDataInternal(sorted);
+        }
+        private void UpdateDataInternal(IEnumerable<T> sortedItems)
         {
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 AllItemsTarget.Clear();
-
-                var source = sortSelector != null
-                    ? items.OrderBy(sortSelector)
-                    : items;
-
-                AllItemsTarget.AddRange(source);
-
+                AllItemsTarget.AddRange(sortedItems);
                 ApplyFilter();
             });
         }
+
     }
 }

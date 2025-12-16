@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Containers"
+             xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
+             x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainerSelectionPage"
+             x:DataType="vm:ContainerSelectionViewModel"
+             Title="Select Container"
+             Style="{StaticResource BasePageStyle}"
+             Shell.PresentationMode="ModalAnimated"
+             Shell.NavBarIsVisible="False">
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior Command="{Binding CancelCommand}"/>
+    </Shell.BackButtonBehavior>
+
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
+
+            <Label Text="Select Container" 
+                   Style="{StaticResource PageTitleStyle}" 
+                   VerticalOptions="Center"/>
+
+            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
+                <SearchBar Placeholder="Search containers..."
+                           Style="{StaticResource SearchBarStyle}"
+                           Text="{Binding SearchText}"/>
+            </Border>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding FilteredContainers}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <ContentView>
+                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
+                                         Style="{StaticResource EmptyListLayout}">
+                        <Label Text="{Binding EmptyStateMessage}"
+                               Style="{StaticResource EmptyListLabel}"/>
+                    </VerticalStackLayout>
+                </ContentView>
+            </CollectionView.EmptyView>
+
+            <CollectionView.Header>
+                <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
+            </CollectionView.Header>
+
+            <CollectionView.Footer>
+                <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+            </CollectionView.Footer>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:StorageContainer">
+                    <Grid Style="{StaticResource ListItemWrapperStyle}">
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainerSelectionViewModel}}, Path=SelectContainerCommand}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="*, Auto, Auto">
+
+                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+                                    <Label Text="{Binding Name}" Style="{StaticResource ListTitleStyle}"/>
+
+                                    <Label Text="{Binding Description}"
+                                           Style="{StaticResource ListSubtitleStyle}"
+                                           MaxLines="2"
+                                           IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+
+                                    <HorizontalStackLayout Spacing="4" Margin="0,4,0,0">
+                                        <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
+                                        <Label Text="{Binding CurrentStorageLocation.Name, TargetNullValue='Unknown'}" 
+                                               Style="{StaticResource ListLocationTextStyle}"/>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <Label Grid.Column="2" 
+                                       Text="Select" 
+                                       FontSize="14" 
+                                       FontAttributes="Bold"
+                                       TextColor="{DynamicResource PrimaryColor}" 
+                                       VerticalOptions="Center"
+                                       Margin="10,0,0,0"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
+            <Grid Padding="15,0">
+                <Button Text="Cancel"
+                        Style="{StaticResource CancelActionStyle}"
+                        Command="{Binding CancelCommand}"
+                        HorizontalOptions="Fill" 
+                        VerticalOptions="Center"/>
+            </Grid>
+        </Grid>
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Style="{StaticResource PageBusyIndicatorStyle}"/>
+    </Grid>
+</ContentPage>

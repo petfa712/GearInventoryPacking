@@ -7,9 +7,12 @@ using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
+using GearInventoryPacking.UI.Components;
 using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Graphics;
+using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
+using GearInventoryPacking.Core.Services;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -21,7 +24,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string originalName = string.Empty;
 
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
-
+        public ContainerPickerViewModel ParentContainerPicker { get; }
+        public LocationPickerViewModel HomeLocationPicker { get; }
         protected override StorageContainer? Entity => currentContainer;
         protected override int EntityId
         {
@@ -41,11 +45,15 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         [ObservableProperty]
         [Required(ErrorMessage = "Container name is required.")]
-        // REMOVED: [CustomValidation] for duplicates. We now handle this softly.
         private string containerName = string.Empty;
 
         [ObservableProperty]
         private string containerDescription = string.Empty;
+
+        [ObservableProperty]
+        private string containerSize = string.Empty;
+        [ObservableProperty]
+        private StorageLocation? selectedDefaultLocation;
 
         [ObservableProperty]
         private string pageTitle = string.Empty;
@@ -67,6 +75,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Constructor ---
         public ContainersDetailViewModel(
             IStorageContainerService containerService,
+            IStorageLocationsService locationService,
             ILogger<ContainersDetailViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
@@ -74,11 +83,36 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             : base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
+
+            ParentContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
+            HomeLocationPicker = new LocationPickerViewModel(locationService, navigationService);
+
+            ParentContainerPicker.PropertyChanged += ParentContainerPicker_PropertyChanged;
+        }
+
+        public override void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            base.ApplyQueryAttributes(query);
+            if (query.ContainsKey("SelectedContainerId"))
+            {
+                int id = int.Parse(query["SelectedContainerId"].ToString());
+
+                _ = ParentContainerPicker.HandleSelectionReturnAsync(id);
+            }
         }
 
         public void Dispose()
         {
             GC.SuppressFinalize(this);
+            ParentContainerPicker.PropertyChanged -= ParentContainerPicker_PropertyChanged;
+        }
+        public override async Task OnAppearingAsync()
+        {
+            await base.OnAppearingAsync();
+            if (IsEditing)
+            {
+                await HomeLocationPicker.RefreshOnAppearingAsync();
+            }
         }
 
         // --- Lifecycle Overrides ---
@@ -93,13 +127,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             ContainerName = originalName;
             ContainerDescription = originalDescription;
-            DuplicateNameWarning = string.Empty; // Clear warning on undo
+            DuplicateNameWarning = string.Empty;
         }
 
         protected override string? EvaluateException(Exception ex)
         {
-            // We no longer catch duplicate exceptions as errors here, 
-            // since we allow saving them with confirmation.
             return null;
         }
 
@@ -107,7 +139,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             base.OnEditingModeSet(value);
             UpdatePageTitle(IsEditing);
-            if (!value) DuplicateNameWarning = string.Empty; // Clear warning when leaving edit mode
+            if (!value) DuplicateNameWarning = string.Empty;
         }
 
         // --- Data Loading ---
@@ -126,6 +158,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             });
 
             LoadContentLists();
+            await HomeLocationPicker.InitializeAsync(currentContainer?.DefaultStorageLocationId);
+            await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId);
         }
 
         private void UpdateStatusDisplay()
@@ -163,13 +197,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         // --- CRUD Operations ---
 
-        // NEW: Check for duplicate when the user leaves the text field
         [RelayCommand]
         private async Task CheckNameOnBlur()
         {
             if (string.IsNullOrWhiteSpace(ContainerName)) return;
 
-            // The user left the field. Check DB now.
             bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
             if (isDuplicate)
@@ -201,6 +233,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             //snapshot.Id = ContainerId;
             //snapshot.Name = ContainerName.Trim();
             //snapshot.Description = ContainerDescription.Trim();
+            //snapshot.DefaultLocationId = LocationPicker.SelectedLocation?.Id ?? 0;
 
             //var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
 
@@ -252,22 +285,47 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         // --- Helpers ---
         partial void OnContainerNameChanged(string value)
-        { // 1. Clear the warning immediately on any keystroke.
-            // The user is changing the name, so the old warning is no longer relevant.
+        {
             if (!string.IsNullOrEmpty(DuplicateNameWarning))
             {
                 DuplicateNameWarning = string.Empty;
             }
 
-            // 2. Validate [Required] rule
             ValidateProperty(value, nameof(ContainerName));
             OnPropertyChanged(nameof(ContainerNameError));
             OnPropertyChanged(nameof(CanSave));
+        }
+
+        private void OnParentContainerChanged()
+        {
+            var parent = ParentContainerPicker.SelectedContainer;
+
+            if (parent != null)
+            {
+#warning replace with non-nullabel
+                int parentLocationId = (int) parent.DefaultStorageLocationId;
+
+                var location = HomeLocationPicker.AvailableLocations
+                                .FirstOrDefault(l => l.Id == parentLocationId);
+
+                if (location != null)
+                {
+                    HomeLocationPicker.SelectedLocation = location;
+                }
+            }
+        }
+        private void ParentContainerPicker_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ContainerPickerViewModel.SelectedContainer))
+            {
+                OnParentContainerChanged();
+            }
         }
 
         private void UpdatePageTitle(bool isEditing)
         {
             PageTitle = UserMessages.GetPageTitle(currentContainer, "Container", isEditing, currentContainer?.Name);
         }
+
     }
 }

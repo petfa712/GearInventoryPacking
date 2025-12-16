@@ -1,10 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
-using CommunityToolkit.Maui.Alerts;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.UI.GUIServices;
+using GearInventoryPacking.Core.Services;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -35,7 +33,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             INavigationService navigationService, INotificationService notificationService)
             : base(logger, dialogService, navigationService, notificationService) { }
 
-        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        public virtual void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             bool startEditing = false;
             if (query.ContainsKey("edit") && bool.TryParse(query["edit"].ToString(), out bool editMode))

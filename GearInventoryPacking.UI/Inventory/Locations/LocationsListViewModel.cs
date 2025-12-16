@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
@@ -46,7 +47,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    SetData(locationList, sortSelector: x => x.Name);
+                    SetData(locationList, x => x.Name);
                     Logger.LogInformation($"Loaded {locationList.Count} locations.");
                 });
 

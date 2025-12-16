@@ -1,5 +1,7 @@
 ﻿using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Containers;
+using GearInventoryPacking.Core.Services;
+using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.GUIServices
 {
@@ -12,6 +14,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteContainersDetail = "ContainersDetailPage";
         private const string RouteLocationsList = "LocationsListPage";
         private const string RouteContainersList = "ContainersListPage";
+        private const string RouteContainerSelection = "ContainerSelectionPage";
         private const string KeyId = "id";
         private const string KeyIsEditing = "edit";
 
@@ -58,13 +61,35 @@ namespace GearInventoryPacking.UI.GUIServices
         {
             throw new NotImplementedException();
         }
-
+        public async Task GoToContainerSelectionAsync()
+        {
+            await NavigateInternalAsync(RouteContainerSelection);
+        }
         public async Task GoBackAsync()
         {
-            await Shell.Current.GoToAsync("..");
+            await GoBackInternalAsync();
+        }
+        public async Task GoBackWithSelectedContainerAsync(int containerId)
+        {
+            var navigationParams = new Dictionary<string, object>
+            {
+                { "SelectedContainerId", containerId }
+            };
+
+            await GoBackInternalAsync(navigationParams);
         }
 
-
+        private async Task GoBackInternalAsync(Dictionary<string, object>? navigationParams = null)
+        {
+            if (navigationParams == null)
+            {
+                await Shell.Current.GoToAsync("..");
+            }
+            else
+            {
+                await Shell.Current.GoToAsync("..", navigationParams);
+            }
+        }
         private async Task NavigateInternalAsync(string route, int? entityId = null, bool forceEdit = false)
         {
             if (entityId == null)
@@ -79,8 +104,6 @@ namespace GearInventoryPacking.UI.GUIServices
             { KeyIsEditing, forceEdit }
         };
             await Shell.Current.GoToAsync(route, parameters);
-
-            //await Shell.Current.GoToAsync($"{route}?id={id}&edit={startInEditMode}");
         }
     }
 }

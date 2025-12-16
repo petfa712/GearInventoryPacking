@@ -1,10 +1,8 @@
-﻿using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.UI.GUIServices;
+using GearInventoryPacking.Core.Services;
 using Microsoft.Extensions.Logging;
-using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -31,6 +29,11 @@ namespace GearInventoryPacking.UI.BaseViewModels
             NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             NotificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
 
+        }
+
+        public virtual Task OnAppearingAsync()
+        {
+            return Task.CompletedTask;
         }
 
         // --- The "Plumbing" (Shared by Lists and Details) ---

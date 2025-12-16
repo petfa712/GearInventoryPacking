@@ -97,6 +97,22 @@
         <Setter Property="IsVisible" Value="False" />
     </Style>
 
+    <!-- SMALL + BUTTON -->
+    <Style x:Key="SmallAddButtonStyle" TargetType="Button">
+        <Setter Property="Text" Value="+" />
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="WidthRequest" Value="45" />
+        <Setter Property="HeightRequest" Value="45" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    
+    <!-- DESCRIPTION EDIT -->
     <Style x:Key="DescriptionEditorStyle" TargetType="Editor">
         <Setter Property="AutoSize" Value="TextChanges" />
         <Setter Property="MinimumHeightRequest" Value="150" />

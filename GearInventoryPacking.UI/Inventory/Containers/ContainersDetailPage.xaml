@@ -85,30 +85,115 @@
                     </Border>
 
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
+
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}"
-                                    helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"                                    
-                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
-                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
+                helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"
+                helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
+                helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
 
-                                <Entry x:Name="NameEntry" Text="{Binding ContainerName}" 
-                                       Placeholder="e.g. Ski Bag or Box 12" 
-                                       TextColor="{DynamicResource TextPrimaryColor}"/>
+                                <Entry x:Name="NameEntry" Text="{Binding ContainerName}"
+                    Placeholder="e.g. Ski Bag or Box 12"
+                    TextColor="{DynamicResource TextPrimaryColor}">
+                                    <Entry.Behaviors>
+                                        <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CheckNameOnBlurCommand}"/>
+                                    </Entry.Behaviors>
+                                </Entry>
                             </Border>
                             <Label Text="{Binding ContainerNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
-                                   IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
+                IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
                             <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
-                                   IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
+                IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Parent Container" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                            <Border Style="{StaticResource ValidatedInputStyle}">
+                                <Grid ColumnDefinitions="*, Auto, Auto">
+                                    <Entry Text="{Binding ParentContainerPicker.DisplayText}"
+                        IsReadOnly="True"
+                        Placeholder="None (Top Level)"
+                        TextColor="{DynamicResource TextPrimaryColor}"/>
+
+                                    <Button Grid.Column="1" Text="✕"
+                        Command="{Binding ParentContainerPicker.ClearSelectionCommand}"
+                        IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
+                        BackgroundColor="Transparent"
+                        TextColor="{StaticResource DangerColor}"
+                        WidthRequest="40" HeightRequest="40" Padding="0"/>
+
+                                    <Button Grid.Column="2" Text="🔍"
+                        Command="{Binding ParentContainerPicker.PickContainerCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{DynamicResource TextSecondaryColor}"
+                        WidthRequest="40" HeightRequest="40" Padding="0"/>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <Label Grid.Column="0" Text="Home Location" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold" VerticalOptions="Center"/>
+
+                                <Label Grid.Column="1" 
+                   Text="(Inherited from Parent)" 
+                   FontSize="12" 
+                   TextColor="{DynamicResource TextSecondaryColor}" 
+                   VerticalOptions="Center"
+                   IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"/>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
+                                <Border Grid.Column="0" Style="{StaticResource ValidatedInputStyle}">
+
+                                    <Picker 
+                                        ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
+                                        ItemDisplayBinding="{Binding Name}"
+                                        SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
+                                        TextColor="{DynamicResource TextPrimaryColor}"
+                                        IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}">
+                                        <Picker.Triggers>
+                                            <DataTrigger TargetType="Picker" Binding="{Binding IsEnabled, Source={RelativeSource Self}}" Value="False">
+                                                <Setter Property="Opacity" Value="0.6" />
+                                            </DataTrigger>
+                                        </Picker.Triggers>
+                                    </Picker>
+                                </Border>
+
+                                <Button Grid.Column="1"
+                                        Command="{Binding HomeLocationPicker.QuickAddCommand}"
+                                        IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}"
+                                        Style="{StaticResource SmallAddButtonStyle}"/>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Size" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                            <Border Style="{StaticResource ValidatedInputStyle}">
+                                <Picker 
+                                    SelectedItem="{Binding ContainerSize}"
+                                    TextColor="{DynamicResource TextPrimaryColor}">
+                                    <Picker.ItemsSource>
+                                        <x:Array Type="{x:Type x:String}">
+                                            <x:String>Small</x:String>
+                                            <x:String>Medium</x:String>
+                                            <x:String>Large</x:String>
+                                            <x:String>Extra Large</x:String>
+                                        </x:Array>
+                                    </Picker.ItemsSource>
+                                </Picker>
+                            </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
                             <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                             <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10">
-                                <Editor Text="{Binding ContainerDescription}" 
-                                        Style="{StaticResource DescriptionEditorStyle}"/>
+                                <Editor Text="{Binding ContainerDescription}"
+                    Style="{StaticResource DescriptionEditorStyle}"/>
                             </Border>
                         </VerticalStackLayout>
+
                     </VerticalStackLayout>
 
                     <Border IsVisible="{Binding IsNotEditing}"

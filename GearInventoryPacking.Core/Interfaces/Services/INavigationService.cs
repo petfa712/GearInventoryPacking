@@ -1,5 +1,5 @@
 ﻿
-namespace GearInventoryPacking.UI.GUIServices
+namespace GearInventoryPacking.Core.Services
 {
     public interface INavigationService
     {
@@ -14,8 +14,11 @@ namespace GearInventoryPacking.UI.GUIServices
         Task GoToViewContainerAsync(int containerId);
         Task GoToEditContainerAsync(int containerId);
         Task GoToMoveContainerAsync(int containerId);
+        Task GoToContainerSelectionAsync();
+
 
         // --- Universal Back ---
         Task GoBackAsync();
+        Task GoBackWithSelectedContainerAsync(int containerId);
     }
 }
