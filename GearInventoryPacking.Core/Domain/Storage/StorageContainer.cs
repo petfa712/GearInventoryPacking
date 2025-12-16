@@ -7,7 +7,7 @@ public class StorageContainer
     public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string? Description { get; set; }
-
+    //Add size
     public int? DefaultStorageLocationId { get; set; }
     public StorageLocation? DefaultStorageLocation { get; set; }
 

@@ -110,7 +110,10 @@
 
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
                         <VerticalStackLayout Spacing="5">
-                            <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                            <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                                <Label Text="*" TextColor="{DynamicResource DangerColor}" FontAttributes="Bold" />
+                            </HorizontalStackLayout>
                             <Border Style="{StaticResource ValidatedInputStyle}"
                                     helpers:ValidationHelper.HasError="{Binding LocationNameError, Converter={StaticResource StringHasContentConverter}}"
                                     helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">

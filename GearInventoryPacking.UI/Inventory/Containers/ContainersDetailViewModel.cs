@@ -23,6 +23,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
 
+        public List<string> AvailableSizes { get; } = new List<string>{"Small", "Medium", "Large", "Extra Large"};
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public ContainerPickerViewModel ParentContainerPicker { get; }
         public LocationPickerViewModel HomeLocationPicker { get; }
@@ -51,7 +52,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string containerDescription = string.Empty;
 
         [ObservableProperty]
-        private string containerSize = string.Empty;
+        private string? containerSize;
         [ObservableProperty]
         private StorageLocation? selectedDefaultLocation;
 
@@ -158,7 +159,19 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             });
 
             LoadContentLists();
+            await InitializePickers();
+        }
+
+        private async Task InitializePickers()
+        {
             await HomeLocationPicker.InitializeAsync(currentContainer?.DefaultStorageLocationId);
+            HomeLocationPicker.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(LocationPickerViewModel.SelectedLocation))
+                {
+                    OnPropertyChanged(nameof(CanSave));
+                }
+            };
             await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId);
         }
 
@@ -216,6 +229,12 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 #warning Save Container not implemented
             //var snapshot = currentContainer ?? new StorageContainer(ContainerName.Trim(), ContainerDescription.Trim());
 
+            //if (HomeLocationPicker.SelectedLocation == null)
+            //{
+            //    await DialogService.ShowAlertAsync("Validation Error", "A Home Location is required.");
+            //    return;
+            //}
+
             // 2. SOFT VALIDATION: Check for duplicates before saving
             //bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
@@ -233,7 +252,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             //snapshot.Id = ContainerId;
             //snapshot.Name = ContainerName.Trim();
             //snapshot.Description = ContainerDescription.Trim();
-            //snapshot.DefaultLocationId = LocationPicker.SelectedLocation?.Id ?? 0;
+            //snapshot.DefaultLocationId = HomeLocationPicker.SelectedLocation.Id;
 
             //var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
 
@@ -243,6 +262,12 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         }
 
         // --- Commands ---
+
+        [RelayCommand]
+        private void ClearSize() => ContainerSize = null;
+
+        [RelayCommand]
+        private void ClearLocation() => HomeLocationPicker.SelectedLocation = null;
 
         [RelayCommand]
         private async Task DeleteContainer()
@@ -270,6 +295,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             await Shell.Current.DisplayAlert("Move", $"Moving {ContainerName}...", "OK");
         }
 
+
         // --- Placeholder Commands ---
         [RelayCommand]
         private async Task AddNewItem() => await Shell.Current.DisplayAlert("Error", "Not implemented yet", "OK");
@@ -295,25 +321,27 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             OnPropertyChanged(nameof(ContainerNameError));
             OnPropertyChanged(nameof(CanSave));
         }
-
         private void OnParentContainerChanged()
         {
             var parent = ParentContainerPicker.SelectedContainer;
 
             if (parent != null)
             {
-#warning replace with non-nullabel
-                int parentLocationId = (int) parent.DefaultStorageLocationId;
+                int? parentLocationId = parent.DefaultStorageLocationId;
 
-                var location = HomeLocationPicker.AvailableLocations
-                                .FirstOrDefault(l => l.Id == parentLocationId);
-
-                if (location != null)
+                if (parentLocationId.HasValue && parentLocationId.Value > 0)
                 {
+                    var location = HomeLocationPicker.AvailableLocations
+                                    .FirstOrDefault(l => l.Id == parentLocationId);
                     HomeLocationPicker.SelectedLocation = location;
+                }
+                else
+                {
+                    HomeLocationPicker.SelectedLocation = null;
                 }
             }
         }
+
         private void ParentContainerPicker_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(ContainerPickerViewModel.SelectedContainer))
