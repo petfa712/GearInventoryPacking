@@ -9,7 +9,9 @@
              Title="Select Container"
              Style="{StaticResource BasePageStyle}"
              Shell.PresentationMode="ModalAnimated"
+             BackgroundColor="{DynamicResource PageBackgroundColor}"
              Shell.NavBarIsVisible="False">
+    
 
     <Shell.BackButtonBehavior>
         <BackButtonBehavior Command="{Binding CancelCommand}"/>
@@ -70,6 +72,7 @@
                             <Grid ColumnDefinitions="*, Auto, Auto">
 
                                 <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
+
                                     <Label Text="{Binding Name}" Style="{StaticResource ListTitleStyle}"/>
 
                                     <Label Text="{Binding Description}"
@@ -85,10 +88,9 @@
                                 </VerticalStackLayout>
 
                                 <Label Grid.Column="2" 
-                                       Text="Select" 
-                                       FontSize="14" 
-                                       FontAttributes="Bold"
-                                       TextColor="{DynamicResource PrimaryColor}" 
+                                       Text="›" 
+                                       FontSize="24" 
+                                       TextColor="{DynamicResource TextSecondaryColor}" 
                                        VerticalOptions="Center"
                                        Margin="10,0,0,0"/>
                             </Grid>
@@ -99,12 +101,15 @@
         </CollectionView>
 
         <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
-            <Grid Padding="15,0">
-                <Button Text="Cancel"
+            <Grid ColumnDefinitions="*, *, *" Padding="15,0">
+
+                <Button Grid.Column="0" 
+                        Text="Cancel"
                         Style="{StaticResource CancelActionStyle}"
                         Command="{Binding CancelCommand}"
-                        HorizontalOptions="Fill" 
+                        HorizontalOptions="Start" 
                         VerticalOptions="Center"/>
+
             </Grid>
         </Grid>
 

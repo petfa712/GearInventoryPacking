@@ -125,7 +125,6 @@
         <Setter Property="HeightRequest" Value="40" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="FontSize" Value="24" />
     </Style>
         
     <!-- CLEAR PICKER BUTTON STYLE -->
@@ -140,6 +139,7 @@
         <Setter Property="Text" Value="+" />
         <Setter Property="TextColor" Value="{DynamicResource SecondaryColor}" />
         <Setter Property="IsVisible" Value="True" />
+        <Setter Property="FontSize" Value="24" />
     </Style>
 
     <!-- SEARCH PICKER BUTTON STYLE -->
