@@ -80,6 +80,14 @@ namespace GearInventoryPacking.Application
             return container;
         }
 
+        public async Task<StorageContainer> GetContainerWithContentAsync(int id)
+        {
+            return await repository
+                .GetStorageContainerWithAllContentIncludedById(id)
+                .ConfigureAwait(false) 
+                ?? throw new KeyNotFoundException($"Container with ID {id} not found.");
+        }
+
         public async Task<bool> IsContainerNameDuplicateAsync(string name, int id)
         {
             if (string.IsNullOrWhiteSpace(name))

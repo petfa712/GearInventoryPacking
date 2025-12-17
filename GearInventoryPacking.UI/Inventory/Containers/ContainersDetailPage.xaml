@@ -30,311 +30,311 @@
                 <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
             </CollectionView.Footer>
 
-            <CollectionView.Header>
-                <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
+                <CollectionView.Header>
+                    <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
 
-                    <Grid ColumnDefinitions="*, Auto">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
-                            <Label Style="{StaticResource PageTitleStyle}"
-                                   Text="{Binding ContainerName}" 
-                                   IsVisible="{Binding IsNotEditing}"/>
-                            <Label Text="{Binding PageTitle}" 
-                                   Style="{StaticResource PageTitleStyle}"
-                                   IsVisible="{Binding IsEditing}"/>
-                        </VerticalStackLayout>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                                <Label Style="{StaticResource PageTitleStyle}"
+                                       Text="{Binding ContainerName}" 
+                                       IsVisible="{Binding IsNotEditing}"/>
+                                <Label Text="{Binding PageTitle}" 
+                                       Style="{StaticResource PageTitleStyle}"
+                                       IsVisible="{Binding IsEditing}"/>
+                            </VerticalStackLayout>
 
-                        <Border Grid.Column="1"
-                                Style="{StaticResource DeleteContainerStyle}"
-                                IsVisible="{Binding IsEditing}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding DeleteContainerCommand}" />
-                            </Border.GestureRecognizers>
-                            <Path Style="{StaticResource DeleteTrashPathStyle}" />
-                        </Border>
-                    </Grid>
-
-                    <Label Text="{Binding ContainerDescription}" 
-                           IsVisible="{Binding IsNotEditing}"
-                           Style="{StaticResource DetailsDescription}"
-                           MaxLines="{Binding DescriptionMaxLines}">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}" />
-                        </Label.GestureRecognizers>
-                    </Label>
-
-                    <Border StrokeThickness="0"
-                            BackgroundColor="{Binding StatusBackgroundColor}" 
-                            Padding="15"
-                            Margin="0,15,0,10"
-                            StrokeShape="RoundRectangle 10"
-                            IsVisible="{Binding IsNotEditing}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label>
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="{Binding StatusIcon}" FontSize="18"/> 
-                                        <Span Text=" "/>
-                                        <Span Text="{Binding StatusText}" FontAttributes="Bold" FontSize="16" TextColor="{DynamicResource TextPrimaryColor}"/>
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
-                            
-                            <Label Text="{Binding CurrentLocationPathDisplay}" 
-                                   FontSize="14"
-                                   TextColor="{DynamicResource TextSecondaryColor}"/>
-                        </VerticalStackLayout>
-                    </Border>
-
-                    <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
-
-                        <VerticalStackLayout Spacing="5">
-                            <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
-                                <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
-                                <Label Text="*" TextColor="{DynamicResource DangerColor}" FontAttributes="Bold" />
-                            </HorizontalStackLayout>
-                            <Border Style="{StaticResource ValidatedInputStyle}"
-                                    helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"
-                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
-                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
-
-                                <Entry x:Name="NameEntry" Text="{Binding ContainerName}"
-                                        Placeholder="e.g. Ski Bag or Box 12"
-                                        TextColor="{DynamicResource TextPrimaryColor}">
-                                    <Entry.Behaviors>
-                                        <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CheckNameOnBlurCommand}"/>
-                                    </Entry.Behaviors>
-                                </Entry>
-                            </Border>
-                            <Label Text="{Binding ContainerNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
-                                    IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
-                            <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
-                                    IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Parent Container" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
-
-                            <Border Style="{StaticResource ValidatedInputStyle}">
-
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource DeleteContainerStyle}"
+                                    IsVisible="{Binding IsEditing}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding ParentContainerPicker.PickContainerCommand}"/>
+                                    <TapGestureRecognizer Command="{Binding DeleteContainerCommand}" />
                                 </Border.GestureRecognizers>
-
-                                <Grid ColumnDefinitions="*, Auto, Auto">
-
-                                    <Entry Text="{Binding ParentContainerPicker.DisplayText}"
-                                       Style="{StaticResource ParentContainerPicker}"
-                                       Placeholder="None (Top Level)"/>
-
-                                    <Button Grid.Column="1" 
-                                        Style="{StaticResource ClearPickerStyle}"
-                                        Command="{Binding ParentContainerPicker.ClearSelectionCommand}"
-                                        IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
-                                        BackgroundColor="Transparent" />
-
-                                    <Button Grid.Column="2" 
-                                        Style="{StaticResource SearchPickerStyle}"
-                                        InputTransparent="True"
-                                        BackgroundColor="Transparent"/>
-                                </Grid>
+                                <Path Style="{StaticResource DeleteTrashPathStyle}" />
                             </Border>
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Home location" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
-
-                            <Border Style="{StaticResource ValidatedInputStyle}">
-                                <Grid ColumnDefinitions="*, Auto">
-
-                                    <Grid Grid.Column="0">
-                                        <Label Text="Select Home Location"
-                                               Style="{StaticResource InputLabelStyle}">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" 
-                                                             Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
-                                                             Value="True">
-                                                    <Setter Property="IsVisible" Value="False" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" 
-                                                             Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" 
-                                                             Value="True">
-                                                    <Setter Property="Text" Value="Inherited (Floating)" />
-                                                    <Setter Property="Opacity" Value="0.6" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-
-                                        <Picker Title="" 
-                                                BackgroundColor="Transparent"
-                                                ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
-                                                ItemDisplayBinding="{Binding Name}"
-                                                SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
-                                                TextColor="{DynamicResource TextPrimaryColor}"
-                                                IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}">
-                                            <VisualStateManager.VisualStateGroups>
-                                                <VisualStateGroup x:Name="CommonStates">
-                                                    <VisualState x:Name="Disabled">
-                                                        <VisualState.Setters>
-                                                            <Setter Property="Opacity" Value="0.6"/>
-                                                        </VisualState.Setters>
-                                                    </VisualState>
-                                                    <VisualState x:Name="Normal">
-                                                        <VisualState.Setters>
-                                                            <Setter Property="Opacity" Value="1.0"/>
-                                                        </VisualState.Setters>
-                                                    </VisualState>
-                                                </VisualStateGroup>
-                                            </VisualStateManager.VisualStateGroups>
-                                        </Picker>
-                                    </Grid>
-
-                                    <Grid Grid.Column="1">
-
-                                        <Button Style="{StaticResource ClearPickerStyle}"
-                                                BackgroundColor="Transparent"
-                                                Command="{Binding ClearLocationCommand}">
-                                            <Button.Triggers>
-                                                <MultiTrigger TargetType="Button">
-                                                    <MultiTrigger.Conditions>
-                                                        <BindingCondition Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True" />
-                                                        <BindingCondition Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
-                                                    </MultiTrigger.Conditions>
-                                                    <Setter Property="IsVisible" Value="True" />
-                                                </MultiTrigger>
-
-                                                <DataTrigger TargetType="Button" Binding="{Binding HomeLocationPicker.SelectedLocation}" Value="{x:Null}">
-                                                    <Setter Property="IsVisible" Value="False"/>
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Button" Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
-                                                    <Setter Property="IsVisible" Value="False"/>
-                                                </DataTrigger>
-                                            </Button.Triggers>
-                                        </Button>
-
-                                        <Button Style="{StaticResource AddPickerStyle}"
-                                                TextColor="{StaticResource SecondaryColor}"
-                                                BackgroundColor="Transparent"
-                                                Command="{Binding HomeLocationPicker.QuickAddCommand}">
-                                            <Button.Triggers>
-                                                <MultiTrigger TargetType="Button">
-                                                    <MultiTrigger.Conditions>
-                                                        <BindingCondition Binding="{Binding HomeLocationPicker.SelectedLocation}" Value="{x:Null}" />
-                                                        <BindingCondition Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
-                                                    </MultiTrigger.Conditions>
-                                                    <Setter Property="IsVisible" Value="True" />
-                                                </MultiTrigger>
-
-                                                <DataTrigger TargetType="Button" Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True">
-                                                    <Setter Property="IsVisible" Value="False"/>
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Button" Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
-                                                    <Setter Property="IsVisible" Value="False"/>
-                                                </DataTrigger>
-                                            </Button.Triggers>
-                                        </Button>
-
-                                    </Grid>
-                                </Grid>
-                            </Border>
-
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Size" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
-                            <Border Style="{StaticResource ValidatedInputStyle}">
-                                <Grid ColumnDefinitions="*, Auto">
-
-                                    <Grid Grid.Column="0">
-                                        <Label Text="Select Size"
-                                               Style="{StaticResource InputLabelStyle}"
-                                               TextColor="{DynamicResource TextSecondaryColor}">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" 
-                                                             Binding="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}" 
-                                                             Value="True">
-                                                    <Setter Property="IsVisible" Value="False" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-
-                                        <Picker Title="" 
-                                                BackgroundColor="Transparent"
-                                                SelectedItem="{Binding ContainerSize}"
-                                                TextColor="{DynamicResource TextPrimaryColor}">
-                                        <Picker.ItemsSource>
-                                                <helpers:EnumCollectionExtension EnumType="{x:Type enum:ObjectSize}" />
-                                        </Picker.ItemsSource>
-                                        <Picker.ItemDisplayBinding>
-                                            <Binding Path="." Converter="{StaticResource EnumDescriptionConverter}"/>
-                                        </Picker.ItemDisplayBinding>
-                                        </Picker>
-                                    </Grid>
-
-                                    <Button Grid.Column="1"
-                                            Style="{StaticResource ClearPickerStyle}"
-                                            BackgroundColor="Transparent"
-                                            Command="{Binding ClearSizeCommand}"
-                                            IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}"/>
-                                </Grid>
-                            </Border>
-                        </VerticalStackLayout>
-
-                        <VerticalStackLayout Spacing="5">
-                            <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
-                            <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10">
-                                <Editor Text="{Binding ContainerDescription}"
-                                        Style="{StaticResource DescriptionEditorStyle}"/>
-                            </Border>
-                        </VerticalStackLayout>
-
-                    </VerticalStackLayout>
-
-                    <Border IsVisible="{Binding IsNotEditing}"
-                            Style="{StaticResource TabContainerStyle}">
-                        <Grid ColumnDefinitions="*,*">
-                            <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
-                                    Style="{StaticResource TabPillStyle}"/>
-
-                            <Label Grid.Column="0" Text="Contents" Style="{StaticResource TabLabelStyle}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
-                                </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-
-                            <Label Grid.Column="1" Text="Missing" Style="{StaticResource TabLabelStyle}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
-                                </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
                         </Grid>
-                    </Border>
 
-                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
-                                         Padding="0, 50, 0, 20" 
-                                         HorizontalOptions="Center">
-                        <Label Text="{Binding EmptyStateMessage}" 
-                               Style="{StaticResource EmptyListLabel}"
-                               HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding ContainerDescription}" 
+                               IsVisible="{Binding IsNotEditing}"
+                               Style="{StaticResource DetailsDescription}"
+                               MaxLines="{Binding DescriptionMaxLines}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+
+                        <Border StrokeThickness="0"
+                                BackgroundColor="{Binding StatusBackgroundColor}" 
+                                Padding="15"
+                                Margin="0,15,0,10"
+                                StrokeShape="RoundRectangle 10"
+                                IsVisible="{Binding IsNotEditing}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding StatusIcon}" FontSize="18"/> 
+                                            <Span Text=" "/>
+                                            <Span Text="{Binding StatusText}" FontAttributes="Bold" FontSize="16" TextColor="{DynamicResource TextPrimaryColor}"/>
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            
+                                <Label Text="{Binding CurrentLocationPathDisplay}" 
+                                       FontSize="14"
+                                       TextColor="{DynamicResource TextSecondaryColor}"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
+
+                            <VerticalStackLayout Spacing="5">
+                                <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                                    <Label Text="*" TextColor="{DynamicResource DangerColor}" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                                <Border Style="{StaticResource ValidatedInputStyle}"
+                                        helpers:ValidationHelper.HasError="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"
+                                        helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
+                                        helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
+
+                                    <Entry x:Name="NameEntry" Text="{Binding ContainerName}"
+                                            Placeholder="e.g. Ski Bag or Box 12"
+                                            TextColor="{DynamicResource TextPrimaryColor}">
+                                        <Entry.Behaviors>
+                                            <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CheckNameOnBlurCommand}"/>
+                                        </Entry.Behaviors>
+                                    </Entry>
+                                </Border>
+                                <Label Text="{Binding ContainerNameError}" Style="{StaticResource ValidationErrorLabelStyle}"
+                                        IsVisible="{Binding ContainerNameError, Converter={StaticResource StringHasContentConverter}}"/>
+                                <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
+                                        IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Parent Container" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+
+                                <Border Style="{StaticResource ValidatedInputStyle}">
+
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ParentContainerPicker.PickContainerCommand}"/>
+                                    </Border.GestureRecognizers>
+
+                                    <Grid ColumnDefinitions="*, Auto, Auto">
+
+                                        <Entry Text="{Binding ParentContainerPicker.DisplayText}"
+                                           Style="{StaticResource ParentContainerPicker}"
+                                           Placeholder="None (Top Level)"/>
+
+                                        <Button Grid.Column="1" 
+                                            Style="{StaticResource ClearPickerStyle}"
+                                            Command="{Binding ParentContainerPicker.ClearSelectionCommand}"
+                                            IsVisible="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
+                                            BackgroundColor="Transparent" />
+
+                                        <Button Grid.Column="2" 
+                                            Style="{StaticResource SearchPickerStyle}"
+                                            InputTransparent="True"
+                                            BackgroundColor="Transparent"/>
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Home location" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+
+                                <Border Style="{StaticResource ValidatedInputStyle}">
+                                    <Grid ColumnDefinitions="*, Auto">
+
+                                        <Grid Grid.Column="0">
+                                            <Label Text="Select Home Location"
+                                                   Style="{StaticResource InputLabelStyle}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" 
+                                                                 Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
+                                                                 Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" 
+                                                                 Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" 
+                                                                 Value="True">
+                                                        <Setter Property="Text" Value="Inherited (Floating)" />
+                                                        <Setter Property="Opacity" Value="0.6" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+
+                                            <Picker Title="" 
+                                                    BackgroundColor="Transparent"
+                                                    ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
+                                                    ItemDisplayBinding="{Binding Name}"
+                                                    SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
+                                                    TextColor="{DynamicResource TextPrimaryColor}"
+                                                    IsEnabled="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}">
+                                                <VisualStateManager.VisualStateGroups>
+                                                    <VisualStateGroup x:Name="CommonStates">
+                                                        <VisualState x:Name="Disabled">
+                                                            <VisualState.Setters>
+                                                                <Setter Property="Opacity" Value="0.6"/>
+                                                            </VisualState.Setters>
+                                                        </VisualState>
+                                                        <VisualState x:Name="Normal">
+                                                            <VisualState.Setters>
+                                                                <Setter Property="Opacity" Value="1.0"/>
+                                                            </VisualState.Setters>
+                                                        </VisualState>
+                                                    </VisualStateGroup>
+                                                </VisualStateManager.VisualStateGroups>
+                                            </Picker>
+                                        </Grid>
+
+                                        <Grid Grid.Column="1">
+
+                                            <Button Style="{StaticResource ClearPickerStyle}"
+                                                    BackgroundColor="Transparent"
+                                                    Command="{Binding ClearLocationCommand}">
+                                                <Button.Triggers>
+                                                    <MultiTrigger TargetType="Button">
+                                                        <MultiTrigger.Conditions>
+                                                            <BindingCondition Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True" />
+                                                            <BindingCondition Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter Property="IsVisible" Value="True" />
+                                                    </MultiTrigger>
+
+                                                    <DataTrigger TargetType="Button" Binding="{Binding HomeLocationPicker.SelectedLocation}" Value="{x:Null}">
+                                                        <Setter Property="IsVisible" Value="False"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False"/>
+                                                    </DataTrigger>
+                                                </Button.Triggers>
+                                            </Button>
+
+                                            <Button Style="{StaticResource AddPickerStyle}"
+                                                    TextColor="{StaticResource SecondaryColor}"
+                                                    BackgroundColor="Transparent"
+                                                    Command="{Binding HomeLocationPicker.QuickAddCommand}">
+                                                <Button.Triggers>
+                                                    <MultiTrigger TargetType="Button">
+                                                        <MultiTrigger.Conditions>
+                                                            <BindingCondition Binding="{Binding HomeLocationPicker.SelectedLocation}" Value="{x:Null}" />
+                                                            <BindingCondition Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter Property="IsVisible" Value="True" />
+                                                    </MultiTrigger>
+
+                                                    <DataTrigger TargetType="Button" Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding ParentContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                                        <Setter Property="IsVisible" Value="False"/>
+                                                    </DataTrigger>
+                                                </Button.Triggers>
+                                            </Button>
+
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Size" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                                <Border Style="{StaticResource ValidatedInputStyle}">
+                                    <Grid ColumnDefinitions="*, Auto">
+
+                                        <Grid Grid.Column="0">
+                                            <Label Text="Select Size"
+                                                   Style="{StaticResource InputLabelStyle}"
+                                                   TextColor="{DynamicResource TextSecondaryColor}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" 
+                                                                 Binding="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}" 
+                                                                 Value="True">
+                                                        <Setter Property="IsVisible" Value="False" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+
+                                            <Picker Title="" 
+                                                    BackgroundColor="Transparent"
+                                                    SelectedItem="{Binding ContainerSize}"
+                                                    TextColor="{DynamicResource TextPrimaryColor}">
+                                            <Picker.ItemsSource>
+                                                    <helpers:EnumCollectionExtension EnumType="{x:Type enum:ObjectSize}" />
+                                            </Picker.ItemsSource>
+                                            <Picker.ItemDisplayBinding>
+                                                <Binding Path="." Converter="{StaticResource EnumDescriptionConverter}"/>
+                                            </Picker.ItemDisplayBinding>
+                                            </Picker>
+                                        </Grid>
+
+                                        <Button Grid.Column="1"
+                                                Style="{StaticResource ClearPickerStyle}"
+                                                BackgroundColor="Transparent"
+                                                Command="{Binding ClearSizeCommand}"
+                                                IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}"/>
+                                    </Grid>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="5">
+                                <Label Text="Description" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+                                <Border Style="{StaticResource ValidatedInputStyle}" HeightRequest="-1" Padding="15,10">
+                                    <Editor Text="{Binding ContainerDescription}"
+                                            Style="{StaticResource DescriptionEditorStyle}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                        </VerticalStackLayout>
+
+                        <Border IsVisible="{Binding IsNotEditing}"
+                                Style="{StaticResource TabContainerStyle}">
+                            <Grid ColumnDefinitions="*,*">
+                                <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
+                                        Style="{StaticResource TabPillStyle}"/>
+
+                                <Label Grid.Column="0" Text="Contents" Style="{StaticResource TabLabelStyle}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
+                                    </Label.GestureRecognizers>
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
+                                            <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <Label Grid.Column="1" Text="Missing" Style="{StaticResource TabLabelStyle}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
+                                    </Label.GestureRecognizers>
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
+                                            <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
+                                            <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
+                                             Padding="0, 50, 0, 20" 
+                                             HorizontalOptions="Center">
+                            <Label Text="{Binding EmptyStateMessage}" 
+                                   Style="{StaticResource EmptyListLabel}"
+                                   HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+
                     </VerticalStackLayout>
-
-                </VerticalStackLayout>
-            </CollectionView.Header>
+                </CollectionView.Header>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="dto:StorageContentDTO">

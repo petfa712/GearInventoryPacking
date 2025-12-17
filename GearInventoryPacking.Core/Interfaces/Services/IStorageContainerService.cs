@@ -16,5 +16,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         bool DoesContainerHaveContent(StorageContainer container);
 
         Task<bool> IsContainerNameDuplicateAsync(string name, int id);
+        Task<StorageContainer> GetContainerWithContentAsync(int id);
     }
 }

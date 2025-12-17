@@ -59,9 +59,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         // =================================================================
         // CONTAINERS
         // =================================================================
-        // =================================================================
-        // CONTAINERS
-        // =================================================================
 
         public async Task AddContainerAsync(StorageContainer container)
         {
@@ -193,6 +190,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
+        public async Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix)
+        { 
+            return await context.Items
+                .Where(i => i.DefaultPath.StartsWith(containerPathPrefix)
+                         && !i.CurrentPath.StartsWith(containerPathPrefix))
+                .Include(i => i.CurrentStorageLocation) // Include where it actually is (for the UI)
+                .Include(i => i.CurrentContainer)
+                .ToListAsync();
+        }
 
         // =================================================================
         // LOCATIONS

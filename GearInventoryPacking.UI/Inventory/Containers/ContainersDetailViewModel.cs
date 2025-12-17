@@ -158,7 +158,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Data Loading ---
         protected override async Task LoadDataAsync(int id)
         {
-            var container = await containerService.GetStorageContainerByIdAsync(id) ??
+            var container = await containerService.GetContainerWithContentAsync(id) ??
                 throw new StorageContainerNotFoundException($"Container {id} not found");
 
             currentContainer = container;
@@ -167,10 +167,12 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 ContainerName = currentContainer.Name;
                 ContainerDescription = currentContainer.Description;
+                ContainerSize = currentContainer.ContainerSize;
                 UpdateStatusDisplay();
             });
 
-            LoadContentLists();
+#warning ToDo: [2:2:1]-3
+            //LoadContentLists();
             await InitializePickers();
         }
 
@@ -190,7 +192,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private void UpdateStatusDisplay()
         {
             if (currentContainer == null) return;
-
+#warning TODO: [2:2:1]-2
             // Placeholder logic for In Place / Misplaced
             bool isInPlace = true;
             CurrentLocationPathDisplay = "Garage › Top Shelf";

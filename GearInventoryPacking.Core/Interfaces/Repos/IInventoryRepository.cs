@@ -26,5 +26,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<bool> IsContainerNameDuplicate(string containerName, int id);
         Task AddContainerAsync(StorageContainer container);
         Task UpdateContainerAsync(StorageContainer container);
+        Task<StorageContainer> GetStorageContainerWithAllContentIncludedById(int id);
     }
 }
