@@ -59,18 +59,48 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         // =================================================================
         // CONTAINERS
         // =================================================================
-        public async Task SaveContainerAsync(StorageContainer container)
-        {
-            if (container.Id == 0)
-            {
-                context.Containers.Add(container);
-            }
-            else
-            {
-                context.Containers.Update(container);
-            }
+        // =================================================================
+        // CONTAINERS
+        // =================================================================
 
-            await context.SaveChangesAsync().ConfigureAwait(false);
+        public async Task AddContainerAsync(StorageContainer container)
+        {
+            try
+            {
+                context.Containers
+                    .Add(container);
+
+                await context
+                    .SaveChangesAsync()
+                    .ConfigureAwait(false);
+
+                logger.LogInformation($"Successfully added new container with ID {container.Id}");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Database error adding container: {container.Name}");
+                throw new Exception($"Database error adding container: {ex.Message}", ex);
+            }
+        }
+
+        public async Task UpdateContainerAsync(StorageContainer container)
+        {
+            try
+            {
+                context.Containers
+                    .Update(container);
+
+                await context
+                    .SaveChangesAsync()
+                    .ConfigureAwait(false);
+
+                logger.LogInformation($"Successfully updated container {container.Id} ({container.Name})");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Database error updating container {container.Id} ({container.Name})");
+                throw new Exception($"Database error updating container: {ex.Message}", ex);
+            }
         }
 
         public async Task<List<StorageContainer>> GetAllContainersAsync()
@@ -80,6 +110,89 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
+
+        public async Task<StorageContainer> GetStorageContainerWithAllContentIncludedById(int id)
+        {
+            var container = await context.Containers
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(container => container.Id == id)
+                .Include(container => container.CurrentChildContainers)
+                .Include(container => container.CurrentItems)
+                .Include(container => container.DefaultChildContainers)
+                .Include(container => container.DefaultItems)
+                .FirstOrDefaultAsync()
+                .ConfigureAwait(false);
+
+            if (container == null)
+            {
+                logger.LogError($"Failed to find storageContainer with ID {id}.");
+                throw new StorageLocationNotFoundException($"Storage container with ID {id} not found.");
+            }
+            return container;
+        }
+
+        public async Task<StorageContainer?> GetContainerByIdAsync(int id)
+        {
+            return await context.Containers
+                .AsNoTracking()
+                .Include(c => c.DefaultParentContainer)
+                .Include(c => c.CurrentParentContainer)
+                .FirstOrDefaultAsync(c => c.Id == id)
+                .ConfigureAwait(false);
+        }
+
+        public async Task<List<StorageContainer>> GetContainerDescendantsByPathAsync(string pathPrefix, bool isDefaultPath)
+        {
+            if (isDefaultPath)
+            {
+                return await context.Containers
+                    .Where(c => c.DefaultPath.StartsWith(pathPrefix))
+                    .ToListAsync()
+                    .ConfigureAwait(false);
+            }
+
+            return await context.Containers
+                .Where(c => c.CurrentPath.StartsWith(pathPrefix))
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
+
+        public async Task<List<Item>> GetItemDescendantsByPathAsync(string pathPrefix, bool isDefaultPath)
+        {
+            if (isDefaultPath)
+            {
+                return await context.Items
+                    .Where(i => i.DefaultPath.StartsWith(pathPrefix))
+                    .ToListAsync()
+                    .ConfigureAwait(false);
+            }
+
+            return await context.Items
+                .Where(i => i.CurrentPath.StartsWith(pathPrefix))
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
+
+        public async Task UpdateContainersRangeAsync(IEnumerable<StorageContainer> containers)
+        {
+            context.Containers.UpdateRange(containers);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        public async Task UpdateItemsRangeAsync(IEnumerable<Item> items)
+        {
+            context.Items.UpdateRange(items);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        public async Task<bool> IsContainerNameDuplicate(string containerName, int id)
+        {
+            return await context.Containers
+                .AnyAsync(container => container.Name.ToLower() == containerName.ToLower() && container.Id != id)
+                .ConfigureAwait(false);
+        }
+
 
         // =================================================================
         // LOCATIONS

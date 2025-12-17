@@ -6,6 +6,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:services="clr-namespace:GearInventoryPacking.UI.GUIServices"
              xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
+             xmlns:enum="clr-namespace:GearInventoryPacking.Core.Domain.Enums;assembly=GearInventoryPacking.Core"
              x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainersDetailPage"
              x:DataType="vm:ContainersDetailViewModel"
              Title="{Binding PageTitle}"
@@ -258,9 +259,15 @@
 
                                         <Picker Title="" 
                                                 BackgroundColor="Transparent"
-                                                ItemsSource="{Binding AvailableSizes}"
                                                 SelectedItem="{Binding ContainerSize}"
-                                                TextColor="{DynamicResource TextPrimaryColor}" />
+                                                TextColor="{DynamicResource TextPrimaryColor}">
+                                        <Picker.ItemsSource>
+                                                <helpers:EnumCollectionExtension EnumType="{x:Type enum:ObjectSize}" />
+                                        </Picker.ItemsSource>
+                                        <Picker.ItemDisplayBinding>
+                                            <Binding Path="." Converter="{StaticResource EnumDescriptionConverter}"/>
+                                        </Picker.ItemDisplayBinding>
+                                        </Picker>
                                     </Grid>
 
                                     <Button Grid.Column="1"

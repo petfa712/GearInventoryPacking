@@ -29,11 +29,19 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Property<int?>("CurrentContainerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CurrentPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("CurrentStorageLocationId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("DefaultContainerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("DefaultPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("DefaultStorageLocationId")
                         .HasColumnType("INTEGER");
@@ -100,14 +108,25 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ContainerSize")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("CurrentParentContainerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("CurrentPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("CurrentStorageLocationId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("DefaultParentContainerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("DefaultPath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("DefaultStorageLocationId")
                         .HasColumnType("INTEGER");

@@ -13,6 +13,7 @@ using Microsoft.Maui.Graphics;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Services;
+using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -23,7 +24,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
 
-        public List<string> AvailableSizes { get; } = new List<string>{"Small", "Medium", "Large", "Extra Large"};
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public ContainerPickerViewModel ParentContainerPicker { get; }
         public LocationPickerViewModel HomeLocationPicker { get; }
@@ -52,7 +52,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string containerDescription = string.Empty;
 
         [ObservableProperty]
-        private string? containerSize;
+        private ObjectSize? containerSize;
         [ObservableProperty]
         private StorageLocation? selectedDefaultLocation;
 

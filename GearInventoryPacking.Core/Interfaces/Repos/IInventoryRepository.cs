@@ -14,10 +14,17 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId);
         Task BulkUpdateDefaultLocationForItemInContainerAsync(int containerId, int newStorageLocationId);
         Task<StorageLocation> SaveLocationAsync(StorageLocation location);
-        Task SaveContainerAsync(StorageContainer container);
         Task<string> DeleteLocationAsync(int locationId);
         Task<bool> IsLocationNameDuplicate(string locationName,int id);
         Task<StorageLocation> GetStorageLocationWithAllContentIncludedById(int id);
         Task<List<StorageContainer>> GetAllContainersAsync();
+        Task UpdateItemsRangeAsync(IEnumerable<Item> items);
+        Task UpdateContainersRangeAsync(IEnumerable<StorageContainer> containers);
+        Task<List<Item>> GetItemDescendantsByPathAsync(string pathPrefix, bool isDefaultPath);
+        Task<List<StorageContainer>> GetContainerDescendantsByPathAsync(string pathPrefix, bool isDefaultPath);
+        Task<StorageContainer?> GetContainerByIdAsync(int id);
+        Task<bool> IsContainerNameDuplicate(string containerName, int id);
+        Task AddContainerAsync(StorageContainer container);
+        Task UpdateContainerAsync(StorageContainer container);
     }
 }

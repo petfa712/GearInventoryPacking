@@ -12,6 +12,9 @@ namespace GearInventoryPacking.Core.Domain.Items
 
         public double WeightGrams { get; set; }
 
+        public string CurrentPath { get; set; } = string.Empty;
+        public string DefaultPath { get; set; } = string.Empty;
+
         public int? DefaultStorageLocationId { get; set; }
         public StorageLocation? DefaultStorageLocation { get; set; }
 

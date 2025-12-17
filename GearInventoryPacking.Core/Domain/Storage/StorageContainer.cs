@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Core.Domain.Items;
+﻿using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Items;
 
 namespace GearInventoryPacking.Core.Domain.Storage;
 
@@ -7,8 +8,10 @@ public class StorageContainer
     public int Id { get; set; }
     public string Name { get; set; } = null!;
     public string? Description { get; set; }
-    //Add size
     public int? DefaultStorageLocationId { get; set; }
+    public ObjectSize? ContainerSize { get; set; } 
+    public string CurrentPath { get; set; } = string.Empty; 
+    public string DefaultPath { get; set; } = string.Empty;
     public StorageLocation? DefaultStorageLocation { get; set; }
 
     public int? CurrentStorageLocationId { get; set; }

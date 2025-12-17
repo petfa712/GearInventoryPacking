@@ -1,7 +1,9 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
@@ -10,18 +12,288 @@ namespace GearInventoryPacking.Application
     {
         private readonly ILogger<StorageContainerService> logger;
         private readonly IInventoryRepository repository;
+
         public StorageContainerService(ILogger<StorageContainerService> logger, IInventoryRepository inventoryRepository)
         {
             this.logger = logger;
-            repository = inventoryRepository;
+            this.repository = inventoryRepository;
         }
-        public StorageContainer CreateContainer(string name, string description = "")
+
+        // =================================================================
+        // PUBLIC API: WRITE OPERATIONS
+        // =================================================================
+
+        public async Task SaveOrUpdateContainerAsync(StorageContainer container)
+        {
+            if (string.IsNullOrWhiteSpace(container.Name))
+                throw new ArgumentException("Container Name is required.");
+
+            try
+            {
+                if (IsNewContainer(container.Id))
+                {
+                    await CreateNewContainerAsync(container).ConfigureAwait(false);
+                }
+                else
+                {
+                    await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
+                }
+            }
+            catch (DbUpdateException)
+            {
+                throw;
+            }
+        }
+
+        public async Task MoveContainerAsync(int containerId, int? newParentContainerId, int? newStorageLocationId)
+        {
+            var container = await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false);
+
+            if (container == null)
+                throw new KeyNotFoundException($"Container {containerId} not found.");
+
+            await ValidateMoveOperationAsync(container, newParentContainerId).ConfigureAwait(false);
+
+            UpdateLocationReferences(container, newParentContainerId, newStorageLocationId);
+
+            await HandlePhysicalMoveAsync(container, newParentContainerId).ConfigureAwait(false);
+
+            await repository.UpdateContainerAsync(container).ConfigureAwait(false);
+        }
+
+        // =================================================================
+        // PUBLIC API: READ OPERATIONS
+        // =================================================================
+
+        public Task<List<StorageContainer>> GetContainerListAsync()
+        {
+            return repository.GetAllContainersAsync();
+        }
+
+        public async Task<StorageContainer> GetStorageContainerByIdAsync(int id)
+        {
+            var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false);
+
+            if (container == null)
+                throw new KeyNotFoundException($"Container with ID {id} not found.");
+
+            return container;
+        }
+
+        public async Task<bool> IsContainerNameDuplicateAsync(string name, int id)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return false;
+
+            return await repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
+        }
+
+        // =================================================================
+        // PRIVATE: CREATE FLOW
+        // =================================================================
+
+        private async Task CreateNewContainerAsync(StorageContainer container)
+        {
+            InitializeCurrentLocations(container);
+
+            await repository.AddContainerAsync(container).ConfigureAwait(false);
+
+            await GenerateAndSaveDefaultPathAsync(container).ConfigureAwait(false);
+        }
+
+        private void InitializeCurrentLocations(StorageContainer container)
+        {
+            container.CurrentStorageLocationId = container.DefaultStorageLocationId;
+            container.CurrentParentContainerId = container.DefaultParentContainerId;
+            container.CurrentPath = string.Empty;
+            container.DefaultPath = string.Empty;
+        }
+
+        private async Task GenerateAndSaveDefaultPathAsync(StorageContainer container)
+        {
+            string newPath = await ConstructPathStringAsync(container.Id, container.DefaultParentContainerId, isDefaultPath: true);
+
+            container.DefaultPath = newPath;
+            container.CurrentPath = newPath;
+
+            await repository.UpdateContainerAsync(container).ConfigureAwait(false);
+        }
+
+        // =================================================================
+        // PRIVATE: UPDATE DEFINITION FLOW (Edit Screen)
+        // =================================================================
+
+        private async Task UpdateContainerDefinitionAsync(StorageContainer container)
+        {
+            var existingContainer = await repository.GetContainerByIdAsync(container.Id).ConfigureAwait(false);
+
+            if (existingContainer == null)
+                throw new KeyNotFoundException($"Container {container.Id} not found.");
+
+            bool homeHasChanged = HasDefaultParentChanged(existingContainer, container);
+
+            UpdateContainerProperties(existingContainer, container);
+
+            if (homeHasChanged)
+            {
+                await HandleDefaultParentChangeAsync(existingContainer, container.DefaultParentContainerId).ConfigureAwait(false);
+            }
+
+            await repository.UpdateContainerAsync(existingContainer).ConfigureAwait(false);
+        }
+
+        private bool HasDefaultParentChanged(StorageContainer existing, StorageContainer updated)
+        {
+            return existing.DefaultParentContainerId != updated.DefaultParentContainerId;
+        }
+
+        private void UpdateContainerProperties(StorageContainer target, StorageContainer source)
+        {
+            target.Name = source.Name;
+            target.Description = source.Description;
+            target.ContainerSize = source.ContainerSize;
+            target.DefaultStorageLocationId = source.DefaultStorageLocationId;
+            target.DefaultParentContainerId = source.DefaultParentContainerId;
+        }
+
+        private async Task HandleDefaultParentChangeAsync(StorageContainer container, int? newDefaultParentId)
+        {
+            string previousDefaultPath = container.DefaultPath;
+
+            string newDefaultPath = await ConstructPathStringAsync(container.Id, newDefaultParentId, isDefaultPath: true);
+            container.DefaultPath = newDefaultPath;
+
+            if (!string.IsNullOrEmpty(previousDefaultPath))
+            {
+                await UpdateDescendantPathsAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true).ConfigureAwait(false);
+            }
+        }
+
+        // =================================================================
+        // PRIVATE: PHYSICAL MOVE LOGIC
+        // =================================================================
+
+        private async Task ValidateMoveOperationAsync(StorageContainer container, int? newParentId)
+        {
+            if (IsSelfReference(container.Id, newParentId))
+                throw new InvalidOperationException("Cannot move a container inside itself.");
+
+            if (newParentId.HasValue)
+            {
+                await ValidateNoCircularReferenceAsync(container, newParentId.Value).ConfigureAwait(false);
+            }
+        }
+
+        private void UpdateLocationReferences(StorageContainer container, int? newParentId, int? newLocationId)
+        {
+            container.CurrentParentContainerId = newParentId;
+            container.CurrentStorageLocationId = newLocationId;
+        }
+
+        private async Task HandlePhysicalMoveAsync(StorageContainer container, int? newParentId)
+        {
+            string previousPathPrefix = container.CurrentPath;
+
+            string newPath = await ConstructPathStringAsync(container.Id, newParentId, isDefaultPath: false);
+            container.CurrentPath = newPath;
+
+            if (!string.IsNullOrEmpty(previousPathPrefix))
+            {
+                await UpdateDescendantPathsAsync(previousPathPrefix, newPath, isDefaultPath: false).ConfigureAwait(false);
+            }
+        }
+
+        private async Task ValidateNoCircularReferenceAsync(StorageContainer containerToMove, int targetParentId)
+        {
+            var targetParent = await repository.GetContainerByIdAsync(targetParentId).ConfigureAwait(false);
+
+            if (targetParent == null)
+                throw new KeyNotFoundException($"Target parent container {targetParentId} not found.");
+
+            if (IsCircularDependency(containerToMove, targetParent))
+            {
+                throw new InvalidOperationException(
+                    $"Circular dependency detected. Container '{targetParent.Name}' is currently inside '{containerToMove.Name}'.");
+            }
+        }
+
+        // =================================================================
+        // PRIVATE: SHARED PATH LOGIC
+        // =================================================================
+
+        private async Task<string> ConstructPathStringAsync(int entityId, int? parentId, bool isDefaultPath)
+        {
+            if (IsRootContainer(parentId))
+                return $"/{entityId}/";
+
+            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
+
+            if (parentContainer == null)
+                throw new InvalidOperationException("Parent container not found.");
+
+            string parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
+
+            return $"{parentPath}{entityId}/";
+        }
+
+        private async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, bool isDefaultPath)
+        {
+            var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
+            var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
+
+            ApplyNewPathPrefix(affectedContainers, affectedItems, oldPrefix, newPrefix, isDefaultPath);
+
+            if (affectedContainers.Any())
+                await repository.UpdateContainersRangeAsync(affectedContainers).ConfigureAwait(false);
+
+            if (affectedItems.Any())
+                await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
+        }
+
+        private void ApplyNewPathPrefix(
+            IEnumerable<StorageContainer> containers,
+            IEnumerable<Item> items,
+            string oldPrefix,
+            string newPrefix,
+            bool isDefaultPath)
+        {
+            foreach (var container in containers)
+            {
+                if (isDefaultPath)
+                    container.DefaultPath = newPrefix + container.DefaultPath.Substring(oldPrefix.Length);
+                else
+                    container.CurrentPath = newPrefix + container.CurrentPath.Substring(oldPrefix.Length);
+            }
+
+            foreach (var item in items)
+            {
+                if (isDefaultPath)
+                    item.DefaultPath = newPrefix + item.DefaultPath.Substring(oldPrefix.Length);
+                else
+                    item.CurrentPath = newPrefix + item.CurrentPath.Substring(oldPrefix.Length);
+            }
+        }
+
+        private bool IsNewContainer(int containerId) => containerId == 0;
+        private bool IsRootContainer(int? parentId) => parentId == null;
+        private bool IsSelfReference(int containerId, int? newParentId) => containerId == newParentId;
+
+        private bool IsCircularDependency(StorageContainer source, StorageContainer target)
+        {
+            return target.CurrentPath.StartsWith(source.CurrentPath);
+        }
+
+        // =================================================================
+        // TODOs / NOT IMPLEMENTED
+        // =================================================================
+
+        public Task DeleteContainerAsync(int containerId)
         {
             throw new NotImplementedException();
             int todo;
         }
 
-        public Task DeleteContainerAsync(int containerId)
+        public StorageContainer CreateContainer(string name, string description = "")
         {
             throw new NotImplementedException();
             int todo;
@@ -33,11 +305,6 @@ namespace GearInventoryPacking.Application
             int todo;
         }
 
-        public Task<List<StorageContainer>> GetContainerListAsync()
-        {
-            return repository.GetAllContainersAsync();
-        }
-
         public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
         {
             throw new NotImplementedException();
@@ -45,12 +312,6 @@ namespace GearInventoryPacking.Application
         }
 
         public IEnumerable<StorageContentDTO> GetContentMissingFromContainer(StorageContainer container)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public Task<StorageContainer> GetStorageContainerByIdAsync(int id)
         {
             throw new NotImplementedException();
             int todo;
@@ -66,12 +327,6 @@ namespace GearInventoryPacking.Application
         {
             throw new NotImplementedException();
             int todo;
-        }
-
-        public async Task<bool> IsContainerNameDuplicateAsync(string name, int id)
-        {
-            throw new NotImplementedException();
-#warning IsContainerNameDuplicate not implemented
         }
     }
 }
