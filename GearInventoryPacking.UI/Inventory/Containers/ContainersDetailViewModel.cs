@@ -94,11 +94,23 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         public override void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             base.ApplyQueryAttributes(query);
-            if (query.ContainsKey("SelectedContainerId"))
-            {
-                int id = int.Parse(query["SelectedContainerId"].ToString());
+            if (query.ContainsKey(NavigationKeys.StartEditing) && bool.TryParse(query[NavigationKeys.StartEditing].ToString(), out bool editMode))
 
-                _ = ParentContainerPicker.HandleSelectionReturnAsync(id);
+
+
+                if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
+                int.TryParse(parentObj?.ToString(), out int parentId))
+            {
+                _ = ParentContainerPicker.HandleSelectionReturnAsync(parentId);
+
+                query.Remove(NavigationKeys.ParentContainerId);
+            }
+
+            if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locObj) &&
+                int.TryParse(locObj?.ToString(), out int locId))
+            {
+                // _ = HomeLocationPicker.HandleSelectionReturnAsync(locId); 
+                query.Remove(NavigationKeys.ParentLocationId);
             }
         }
 

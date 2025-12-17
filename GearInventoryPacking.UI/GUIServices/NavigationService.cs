@@ -2,6 +2,7 @@
 using GearInventoryPacking.UI.Inventory.Containers;
 using GearInventoryPacking.Core.Services;
 using System.ComponentModel;
+using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.GUIServices
 {
@@ -15,8 +16,6 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteLocationsList = "LocationsListPage";
         private const string RouteContainersList = "ContainersListPage";
         private const string RouteContainerSelection = "ContainerSelectionPage";
-        private const string KeyId = "id";
-        private const string KeyIsEditing = "edit";
 
         public async Task GoToLocationListAsync()
         {
@@ -73,7 +72,7 @@ namespace GearInventoryPacking.UI.GUIServices
         {
             var navigationParams = new Dictionary<string, object>
             {
-                { "SelectedContainerId", containerId }
+                { NavigationKeys.ParentContainerId, containerId }
             };
 
             await GoBackInternalAsync(navigationParams);
@@ -100,8 +99,8 @@ namespace GearInventoryPacking.UI.GUIServices
 
             var parameters = new Dictionary<string, object>
         {
-            { KeyId, entityId },
-            { KeyIsEditing, forceEdit }
+            { NavigationKeys.EntityId, entityId },
+            { NavigationKeys.StartEditing, forceEdit }
         };
             await Shell.Current.GoToAsync(route, parameters);
         }

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Services;
+using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -36,12 +37,17 @@ namespace GearInventoryPacking.UI.BaseViewModels
         public virtual void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             bool startEditing = false;
-            if (query.ContainsKey("edit") && bool.TryParse(query["edit"].ToString(), out bool editMode))
+
+            // Use the constant NavigationKeys.StartEditing ("edit")
+            if (query.TryGetValue(NavigationKeys.StartEditing, out var editObj) &&
+                bool.TryParse(editObj?.ToString(), out bool editMode))
             {
                 startEditing = editMode;
             }
 
-            if (query.ContainsKey("id") && int.TryParse(query["id"].ToString(), out int id))
+            // Use the constant NavigationKeys.EntityId ("id")
+            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
+                int.TryParse(idObj?.ToString(), out int id))
             {
                 _ = LoadLifecycleAsync(id, startEditing);
             }
