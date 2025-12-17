@@ -12,7 +12,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 {
     public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>
     {
-        private readonly IStorageContainerService _containerService;
+        private readonly IStorageContainerService containerService;
 
         [ObservableProperty]
         private ObservableCollection<StorageContainer> filteredContainers = new();
@@ -32,23 +32,24 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             INotificationService notificationService)
             : base(logger, dialogService, navigationService, notificationService)
         {
-            _containerService = containerService;
+            this.containerService = containerService;
             EmptyStateMessage = "No containers found matching your search.";
         }
 
-        protected override bool FilterCriterion(StorageContainer item, string normalizedSearchTerm)
+        protected override bool FilterCriterion(StorageContainer container, string normalizedSearchTerm)
         {
             if (string.IsNullOrWhiteSpace(normalizedSearchTerm)) return true;
 
-            return item.Name.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase)
-                   || (item.Description != null && item.Description.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase));
+            return container.Name
+                .Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase)
+                   || (container.Description != null && container.Description.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase));
         }
 
         public override async Task OnAppearingAsync()
         {
             await SafeExecuteAsync(async () =>
             {
-                var containers = await _containerService.GetContainerListAsync();
+                var containers = await containerService.GetContainerListAsync();
 
                 var comparer = new NaturalStringComparer();
 
