@@ -65,22 +65,11 @@
 
                         <VerticalStackLayout Spacing="8" Margin="0,0,0,10">
 
-                            <HorizontalStackLayout Spacing="10" 
-                                                   IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
-                                <Path Style="{StaticResource RulerPathStyle}"
-                                      HeightRequest="14"
-                                      VerticalOptions="Center"/>
-
-                                <Label Text="{Binding ContainerSize}" 
-                                       TextColor="{DynamicResource TextPrimaryColor}" 
-                                       FontAttributes="Bold"
-                                       VerticalOptions="Center"/>
-                            </HorizontalStackLayout>
-
                             <Grid>
                                 <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsInCorrectLocation}">
                                     <Path Style="{StaticResource PinPathStyle}"
                                           HeightRequest="14" 
+                                          WidthRequest="14"
                                           VerticalOptions="Center"/>
 
                                     <Label Text="{Binding CurrentLocationPathDisplay}" 
@@ -93,7 +82,6 @@
 
                                     <HorizontalStackLayout Spacing="10">
                                         <Path Style="{StaticResource WarningPathStyle}"
-                                              HeightRequest="14" 
                                               VerticalOptions="Center"/>
 
                                         <Label Text="Current:" 
@@ -121,6 +109,18 @@
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
                             </Grid>
+
+                            <HorizontalStackLayout Spacing="10" 
+                                                   IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
+                                <Path Style="{StaticResource SizePathStyle}"
+                                      VerticalOptions="Center"/>
+
+                                <Label Text="{Binding ContainerSize, Converter={StaticResource EnumDescriptionConverter}}" 
+                                       TextColor="{DynamicResource TextSecondaryColor}" 
+                                       FontSize="14"
+                                       VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+
                         </VerticalStackLayout>
                     </VerticalStackLayout>
 
@@ -188,7 +188,7 @@
 
                                     <Grid Grid.Column="0">
                                         <Label Text="Select Home Location"
-                                              Style="{StaticResource InputLabelStyle}">
+                                               Style="{StaticResource InputLabelStyle}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" 
                                                              Binding="{Binding HomeLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
@@ -286,8 +286,8 @@
 
                                     <Grid Grid.Column="0">
                                         <Label Text="Select Size"
-                                              Style="{StaticResource InputLabelStyle}"
-                                              TextColor="{DynamicResource TextSecondaryColor}">
+                                               Style="{StaticResource InputLabelStyle}"
+                                               TextColor="{DynamicResource TextSecondaryColor}">
                                             <Label.Triggers>
                                                 <DataTrigger TargetType="Label" 
                                                              Binding="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}" 
