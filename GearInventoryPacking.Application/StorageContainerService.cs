@@ -96,6 +96,26 @@ namespace GearInventoryPacking.Application
             return await repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
         }
 
+        public async Task<string> GetReadablePathAsync(int containerId, bool isDefaultPath)
+        {
+            var container = await repository
+                .GetContainerByIdAsync(containerId)
+                .ConfigureAwait(false);
+
+            if (container == null) return "Unknown";
+
+            var breadcrumbs = new List<string>();
+
+            var locationName = await GetRootLocationNameAsync(container, isDefaultPath).ConfigureAwait(false);
+            breadcrumbs.Add(locationName);
+
+            var containerPath = isDefaultPath ? container.DefaultPath : container.CurrentPath;
+            var parentNames = await GetParentContainerNamesAsync(containerPath, containerId).ConfigureAwait(false);
+            breadcrumbs.AddRange(parentNames);
+
+            return string.Join(" › ", breadcrumbs);
+        }
+
         // =================================================================
         // PRIVATE: CREATE FLOW
         // =================================================================
@@ -282,9 +302,63 @@ namespace GearInventoryPacking.Application
             }
         }
 
-        private bool IsNewContainer(int containerId) => containerId == 0;
-        private bool IsRootContainer(int? parentId) => parentId == null;
-        private bool IsSelfReference(int containerId, int? newParentId) => containerId == newParentId;
+        private async Task<string> GetRootLocationNameAsync(StorageContainer container, bool isDefaultPath)
+        {
+            int? locationId = isDefaultPath ? container.DefaultStorageLocationId : container.CurrentStorageLocationId;
+
+            if (!locationId.HasValue)
+            {
+                return "Unknown Location";
+            }
+
+            var location = await repository
+                .GetStorageLocationLightByIdAsync(locationId.Value)
+                .ConfigureAwait(false);
+
+            return location?.Name ?? "Unknown Location";
+        }
+
+        private async Task<List<string>> GetParentContainerNamesAsync(string pathString, int targetContainerId)
+        {
+            var names = new List<string>();
+
+            if (string.IsNullOrEmpty(pathString)) return names;
+
+            var ids = ParsePathToIds(pathString);
+
+            foreach (var id in ids)
+            {
+                if (id == targetContainerId) continue;
+
+                var name = await GetContainerNameAsync(id).ConfigureAwait(false);
+
+                if (!string.IsNullOrEmpty(name))
+                {
+                    names.Add(name);
+                }
+            }
+
+            return names;
+        }
+
+        private List<int> ParsePathToIds(string pathString)
+        {
+            return pathString
+                .Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Select(id => int.Parse(id))
+                .ToList();
+        }
+
+        private async Task<string?> GetContainerNameAsync(int id)
+        {
+            var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false);
+            return container?.Name;
+        }
+
+
+        private static bool IsNewContainer(int containerId) => containerId == 0;
+        private static bool IsRootContainer(int? parentId) => parentId == null;
+        private static bool IsSelfReference(int containerId, int? newParentId) => containerId == newParentId;
 
         private bool IsCircularDependency(StorageContainer source, StorageContainer target)
         {

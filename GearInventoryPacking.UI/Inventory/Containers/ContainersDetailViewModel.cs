@@ -39,6 +39,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ContainerName != originalName ||
             ContainerDescription != originalDescription;
 
+        public bool IsInCorrectLocation => DefaultLocationPathDisplay == CurrentLocationPathDisplay;
+
+
         // --- Observable Properties ---
 
         [ObservableProperty]
@@ -59,15 +62,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [ObservableProperty]
         private string pageTitle = string.Empty;
 
-        // NEW: Soft Warning Text (Bind this to a Label with TextColor="Orange")
         [ObservableProperty]
         private string duplicateNameWarning = string.Empty;
-
-        // --- Status Card Properties ---
+        
         [ObservableProperty]
-        private string statusIcon = string.Empty;
-        [ObservableProperty]
-        private string statusText = string.Empty;
+        private string defaultLocationPathDisplay = string.Empty;
         [ObservableProperty]
         private string currentLocationPathDisplay = string.Empty;
         [ObservableProperty]
@@ -162,13 +161,16 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 throw new StorageContainerNotFoundException($"Container {id} not found");
 
             currentContainer = container;
+            var currentLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: false);
+            var defaultLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: true);
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 ContainerName = currentContainer.Name;
                 ContainerDescription = currentContainer.Description;
                 ContainerSize = currentContainer.ContainerSize;
-                UpdateStatusDisplay();
+                CurrentLocationPathDisplay = currentLocationPath;
+                DefaultLocationPathDisplay = defaultLocationPath;
             });
 
 #warning ToDo: [2:2:1]-3
@@ -187,28 +189,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 }
             };
             await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId);
-        }
-
-        private void UpdateStatusDisplay()
-        {
-            if (currentContainer == null) return;
-#warning TODO: [2:2:1]-2
-            // Placeholder logic for In Place / Misplaced
-            bool isInPlace = true;
-            CurrentLocationPathDisplay = "Garage › Top Shelf";
-
-            if (isInPlace)
-            {
-                StatusIcon = "✅";
-                StatusText = "In Place";
-                StatusBackgroundColor = Color.FromRgba("#E8F5E9");
-            }
-            else
-            {
-                StatusIcon = "⚠️";
-                StatusText = "Misplaced";
-                StatusBackgroundColor = Color.FromRgba("#FFF3E0");
-            }
         }
 
         // --- Content Lists ---

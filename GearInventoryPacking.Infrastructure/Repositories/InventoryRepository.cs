@@ -260,7 +260,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
-
+        public async Task<StorageLocation?> GetStorageLocationLightByIdAsync(int id)
+        {
+            return await context.StorageLocations
+                .FindAsync(id)
+                .ConfigureAwait(false);
+        }
         public async Task<StorageLocation> GetStorageLocationWithAllContentIncludedById(int id)
         {
             var location = await context.StorageLocations

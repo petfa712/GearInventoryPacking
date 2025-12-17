@@ -7,9 +7,9 @@ namespace GearInventoryPacking.UI.Helpers
     [ContentProperty(nameof(EnumType))]
     public class EnumCollectionExtension : IMarkupExtension
     {
-        public Type EnumType { get; set; }
+        public Type? EnumType { get; set; }
 
-        public object ProvideValue(IServiceProvider serviceProvider)
+        public object? ProvideValue(IServiceProvider serviceProvider)
         {
             if (EnumType == null) return null;
 

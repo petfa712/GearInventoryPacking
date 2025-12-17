@@ -404,6 +404,21 @@
         <Setter Property="Data" Value="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6" />
     </Style>
 
+    <Style x:Key="PinPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="Data" Value="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
+    </Style>
+
+    <Style x:Key="RulerPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="Data" Value="M2 12h20 M2 7h20 M2 17h20 M2 2v20 M22 2v20 M6 2v5 M10 2v5 M14 2v5 M18 2v5" />
+    </Style>
+
+    <Style x:Key="WarningPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource WarningColor}" />
+        <Setter Property="Data" Value="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01" />
+    </Style>
+
     <!-- ============================================================= -->
     <!-- STANDARD CONTROLS (Updated to use DynamicResource)            -->
     <!-- ============================================================= -->

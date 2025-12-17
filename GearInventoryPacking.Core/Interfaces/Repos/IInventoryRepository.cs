@@ -27,5 +27,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task AddContainerAsync(StorageContainer container);
         Task UpdateContainerAsync(StorageContainer container);
         Task<StorageContainer> GetStorageContainerWithAllContentIncludedById(int id);
+        Task<StorageLocation?> GetStorageLocationLightByIdAsync(int id);
     }
 }
