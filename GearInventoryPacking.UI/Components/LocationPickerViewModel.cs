@@ -70,5 +70,8 @@ namespace GearInventoryPacking.UI.Components
                 AvailableLocations = new ObservableCollection<StorageLocation>(locations);
             });
         }
+
+        [RelayCommand]
+        private void ClearLocation() => SelectedLocation = null;
     }
 }

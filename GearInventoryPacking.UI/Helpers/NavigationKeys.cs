@@ -7,5 +7,7 @@
 
         public const string ParentContainerId = "ParentContainerId";
         public const string ParentLocationId = "ParentLocationId";
+
+        public const string ContentType = "ContentType";
     }
 }

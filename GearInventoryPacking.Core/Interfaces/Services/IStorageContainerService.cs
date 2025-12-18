@@ -17,5 +17,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<bool> IsContainerNameDuplicateAsync(string name, int id);
         Task<StorageContainer> GetContainerWithContentAsync(int id);
         Task<string> GetReadablePathAsync(int containerId, bool isDefaultPath);
+        Task MoveContainerAsync(int containerId, int? newParentContainerId, int? newStorageLocationId);
     }
 }

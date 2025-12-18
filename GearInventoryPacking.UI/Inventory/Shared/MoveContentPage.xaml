@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Shared"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
+             x:Class="GearInventoryPacking.UI.Inventory.Shared.MoveContentPage"
+             x:DataType="vm:MoveContentViewModel"
+             Title="{Binding PageTitle}"
+             Style="{StaticResource BasePageStyle}"
+             Shell.PresentationMode="ModalAnimated"
+             BackgroundColor="{DynamicResource PageBackgroundColor}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Cancel" Command="{Binding CancelCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="5" Margin="0,0,0,20">
+            <Label Text="{Binding PageTitle}" 
+                   Style="{StaticResource PageTitleStyle}" 
+                   HorizontalOptions="Center"/>
+            <Label Text="Select a new destination below" 
+                   TextColor="{DynamicResource TextSecondaryColor}"
+                   HorizontalOptions="Center"/>
+        </VerticalStackLayout>
+
+        <!-- Selection Form -->
+        <VerticalStackLayout Grid.Row="1" Spacing="20" VerticalOptions="Center">
+
+            <!-- Container Picker -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Move to Container" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+
+                <Border Style="{StaticResource ValidatedInputStyle}">
+
+                    <Grid ColumnDefinitions="*, Auto, Auto">
+                        <!-- Clickable Area for Picker -->
+                        <Grid Grid.Column="0">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding TargetContainerPicker.PickContainerCommand}"/>
+                            </Grid.GestureRecognizers>
+                            <Entry Text="{Binding TargetContainerPicker.DisplayText}"
+                                   Style="{StaticResource ParentContainerPicker}"
+                                   Placeholder="None (Top Level)"/>
+                        </Grid>
+
+                        <Button Grid.Column="1" 
+                                Style="{StaticResource ClearPickerStyle}"
+                                Command="{Binding TargetContainerPicker.ClearSelectionCommand}"
+                                IsVisible="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"
+                                BackgroundColor="Transparent" />
+
+                        <Button Grid.Column="2" 
+                                Style="{StaticResource SearchPickerStyle}"
+                                BackgroundColor="Transparent"
+                                Command="{Binding TargetContainerPicker.PickContainerCommand}"/>
+                    </Grid>
+                </Border>
+                <Label Text="Selecting a container will automatically set the location." 
+                       FontSize="11" 
+                       TextColor="{DynamicResource TextSecondaryColor}"
+                       IsVisible="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}"/>
+            </VerticalStackLayout>
+
+            <!-- Location Picker -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Move to Location" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
+
+                <Border Style="{StaticResource ValidatedInputStyle}">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <Grid Grid.Column="0">
+                            <Label Text="Select Location"
+                                   Style="{StaticResource InputLabelStyle}">
+                                <Label.Triggers>
+                                    <!-- Hide label if location is selected -->
+                                    <DataTrigger TargetType="Label" 
+                                                 Binding="{Binding TargetLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" 
+                                                 Value="True">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+
+                                    <!-- Gray out and change text if inherited from Container -->
+                                    <DataTrigger TargetType="Label" 
+                                                 Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" 
+                                                 Value="True">
+                                        <Setter Property="Text" Value="Inherited (Floating)" />
+                                        <Setter Property="Opacity" Value="0.6" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Picker Title="" 
+                                    BackgroundColor="Transparent"
+                                    ItemsSource="{Binding TargetLocationPicker.AvailableLocations}"
+                                    ItemDisplayBinding="{Binding Name}"
+                                    SelectedItem="{Binding TargetLocationPicker.SelectedLocation}"
+                                    TextColor="{DynamicResource TextPrimaryColor}">
+                                <!-- Disable manual location picking if a container is selected to enforce inheritance -->
+                                <Picker.IsEnabled>
+                                    <Binding Path="TargetContainerPicker.SelectedContainer" Converter="{StaticResource IsNullConverter}"/>
+                                </Picker.IsEnabled>
+
+                                <!-- Visual State Manager for Picker Opacity -->
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="Opacity" Value="1.0"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Property="Opacity" Value="0.6"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Picker>
+                        </Grid>
+
+                        <Grid Grid.Column="1">
+
+                            <Button Style="{StaticResource ClearPickerStyle}"
+                                    BackgroundColor="Transparent"
+                                    Command="{Binding TargetLocationPicker.ClearLocationCommand}">
+                                <Button.Triggers>
+                                    <MultiTrigger TargetType="Button">
+                                        <MultiTrigger.Conditions>
+                                            <BindingCondition Binding="{Binding TargetLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True" />
+                                            <BindingCondition Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
+                                        </MultiTrigger.Conditions>
+                                        <Setter Property="IsVisible" Value="True" />
+                                    </MultiTrigger>
+                                    <DataTrigger TargetType="Button" Binding="{Binding TargetLocationPicker.SelectedLocation}" Value="{x:Null}">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Button" Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+
+                            <!-- Add Button: Only visible if nothing selected -->
+                            <Button Style="{StaticResource AddPickerStyle}"
+                                    TextColor="{StaticResource SecondaryColor}"
+                                    BackgroundColor="Transparent"
+                                    Command="{Binding TargetLocationPicker.QuickAddCommand}">
+                                <Button.Triggers>
+                                    <MultiTrigger TargetType="Button">
+                                        <MultiTrigger.Conditions>
+                                            <BindingCondition Binding="{Binding TargetLocationPicker.SelectedLocation}" Value="{x:Null}" />
+                                            <BindingCondition Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
+                                        </MultiTrigger.Conditions>
+                                        <Setter Property="IsVisible" Value="True" />
+                                    </MultiTrigger>
+
+                                    <DataTrigger TargetType="Button" Binding="{Binding TargetLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Button" Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
+                                        <Setter Property="IsVisible" Value="False"/>
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+
+        <!-- Actions -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="15" Margin="0,20,0,0">
+            <Button Grid.Column="0" 
+                    Text="Cancel" 
+                    Style="{StaticResource CancelActionStyle}" 
+                    Command="{Binding CancelCommand}"
+                    HorizontalOptions="Fill"/>
+
+            <Button Grid.Column="1" 
+                    Text="Move Here" 
+                    Style="{StaticResource SaveActionStyle}" 
+                    BackgroundColor="{StaticResource SecondaryColor}"
+                    Command="{Binding MoveCommand}"
+                    HorizontalOptions="Fill"/>
+        </Grid>
+
+        <ActivityIndicator Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Style="{StaticResource PageBusyIndicatorStyle}"/>
+    </Grid>
+</ContentPage>

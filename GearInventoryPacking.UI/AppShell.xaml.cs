@@ -1,5 +1,6 @@
 ﻿using GearInventoryPacking.UI.Inventory.Containers;
 using GearInventoryPacking.UI.Inventory.Locations;
+using GearInventoryPacking.UI.Inventory.Shared;
 
 namespace GearInventoryPacking.UI
 {
@@ -13,6 +14,7 @@ namespace GearInventoryPacking.UI
             Routing.RegisterRoute(nameof(ContainersListPage), typeof(ContainersListPage));
             Routing.RegisterRoute(nameof(ContainersDetailPage), typeof(ContainersDetailPage));
             Routing.RegisterRoute(nameof(ContainerSelectionPage), typeof(ContainerSelectionPage));
+            Routing.RegisterRoute(nameof(MoveContentPage), typeof(MoveContentPage));
         }
     }
 }

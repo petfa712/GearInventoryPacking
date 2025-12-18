@@ -259,8 +259,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private void ClearSize() => ContainerSize = null;
 
-        [RelayCommand]
-        private void ClearLocation() => HomeLocationPicker.SelectedLocation = null;
+        //[RelayCommand]
+        //private void ClearLocation() => HomeLocationPicker.SelectedLocation = null;
 
         [RelayCommand]
         private async Task DeleteContainer()
@@ -285,7 +285,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private async Task MoveContainer()
         {
             if (currentContainer == null) return;
-            await Shell.Current.DisplayAlert("Move", $"Moving {ContainerName}...", "OK");
+
+            await NavigationService.GoToMoveContainerAsync(currentContainer.Id);
         }
 
 

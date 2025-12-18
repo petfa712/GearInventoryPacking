@@ -37,14 +37,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             bool startEditing = false;
 
-            // Use the constant NavigationKeys.StartEditing ("edit")
             if (query.TryGetValue(NavigationKeys.StartEditing, out var editObj) &&
                 bool.TryParse(editObj?.ToString(), out bool editMode))
             {
                 startEditing = editMode;
             }
 
-            // Use the constant NavigationKeys.EntityId ("id")
             if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
                 int.TryParse(idObj?.ToString(), out int id))
             {
