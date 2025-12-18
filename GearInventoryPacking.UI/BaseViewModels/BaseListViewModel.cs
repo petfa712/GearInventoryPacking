@@ -40,12 +40,10 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             if (string.IsNullOrEmpty(term))
             {
-                if (FilteredItemsTarget.Count == AllItemsTarget.Count)
-                    return;
-
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    FilteredItemsTarget = new ObservableCollection<T>(AllItemsTarget);
+                    FilteredItemsTarget.SyncExact(AllItemsTarget);
+                    IsListEmpty = FilteredItemsTarget.Count == 0;
                 });
                 return;
             }
@@ -60,6 +58,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 IsListEmpty = FilteredItemsTarget.Count == 0;
             });
         }
+
         protected void SetData(IEnumerable<T> items)
         {
             UpdateDataInternal(items);

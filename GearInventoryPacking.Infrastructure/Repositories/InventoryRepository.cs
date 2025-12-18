@@ -18,6 +18,11 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             logger = _logger;
         }
 
+        public void ClearTracker()
+        {
+            context.ChangeTracker.Clear();
+        }
+
         // =================================================================
         // ITEMS
         // =================================================================
@@ -103,6 +108,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<List<StorageContainer>> GetAllContainersAsync()
         {
             return await context.Containers
+                .AsNoTracking()
                 .Include(container => container.CurrentStorageLocation)
                 .ToListAsync()
                 .ConfigureAwait(false);

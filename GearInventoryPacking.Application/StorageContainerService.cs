@@ -71,9 +71,15 @@ namespace GearInventoryPacking.Application
         // PUBLIC API: READ OPERATIONS
         // =================================================================
 
-        public Task<List<StorageContainer>> GetContainerListAsync()
+        public async Task<List<StorageContainer>> GetContainerListAsync()
         {
-            return repository.GetAllContainersAsync();
+            return await repository.GetAllContainersAsync();
+        }
+
+        public async Task<List<StorageContainer>> GetFreshContainerListAsync()
+        {
+            repository.ClearTracker();
+            return await repository.GetAllContainersAsync();
         }
 
         public async Task<StorageContainer> GetStorageContainerByIdAsync(int id)
@@ -142,10 +148,15 @@ namespace GearInventoryPacking.Application
             return contentHierarchyService.DetermineMissingContent(
                 expectedContainers,
                 expectedItems,
-                isPhysicallyMissingPredicate: node => 
-                    string.IsNullOrEmpty(node.CurrentPath) || 
+                isPhysicallyMissingPredicate: node =>
+                    string.IsNullOrEmpty(node.CurrentPath) ||
                     !node.CurrentPath.StartsWith(container.CurrentPath)
             );
+        }
+
+        public void Clear()
+        {
+            repository.ClearTracker();
         }
 
         // =================================================================
@@ -225,7 +236,7 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(previousDefaultPath))
             {
-                await UpdateDescendantPathsAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true, container.Id).ConfigureAwait(false);
+                await UpdateDescendantAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true, container.Id, container.DefaultStorageLocationId).ConfigureAwait(false);
             }
         }
 
@@ -259,7 +270,7 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(previousPathPrefix))
             {
-                await UpdateDescendantPathsAsync(previousPathPrefix, newPath, isDefaultPath: false, container.Id).ConfigureAwait(false);
+                await UpdateDescendantAsync(previousPathPrefix, newPath, isDefaultPath: false, container.Id, container.CurrentStorageLocationId).ConfigureAwait(false);
             }
         }
 
@@ -285,7 +296,7 @@ namespace GearInventoryPacking.Application
         {
             if (IsRootContainer(parentId)) return $"/{entityId}/";
 
-#pragma warning disable CS8629 
+#pragma warning disable CS8629 // That is what IsRootContainer checks
             var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
 #pragma warning restore CS8629 
 
@@ -297,15 +308,14 @@ namespace GearInventoryPacking.Application
             return $"{parentPath}{entityId}/";
         }
 
-        private async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId)
+        private async Task UpdateDescendantAsync(string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId, int? newLocationId)
         {
             var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
             var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
 
-            // Filter out the container that is currently being moved/updated to prevent EF tracking conflicts
             var descendantsOnly = affectedContainers.Where(c => c.Id != excludedContainerId).ToList();
 
-            ApplyNewPathPrefix(descendantsOnly, affectedItems, oldPrefix, newPrefix, isDefaultPath);
+            ApplyNewPathAndLocation(descendantsOnly, affectedItems, oldPrefix, newPrefix, isDefaultPath, newLocationId);
 
             if (descendantsOnly.Count != 0)
                 await repository.UpdateContainersRangeAsync(descendantsOnly).ConfigureAwait(false);
@@ -314,28 +324,40 @@ namespace GearInventoryPacking.Application
                 await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
-
-        private void ApplyNewPathPrefix(
+        private void ApplyNewPathAndLocation(
             IEnumerable<StorageContainer> containers,
             IEnumerable<Item> items,
             string oldPrefix,
             string newPrefix,
-            bool isDefaultPath)
+            bool isDefaultPath,
+            int? newLocationId)
         {
             foreach (var container in containers)
             {
                 if (isDefaultPath)
+                {
                     container.DefaultPath = newPrefix + container.DefaultPath.Substring(oldPrefix.Length);
+                    container.DefaultStorageLocationId = newLocationId;
+                }
                 else
+                {
                     container.CurrentPath = newPrefix + container.CurrentPath.Substring(oldPrefix.Length);
+                    container.CurrentStorageLocationId = newLocationId;
+                }
             }
 
             foreach (var item in items)
             {
                 if (isDefaultPath)
+                {
                     item.DefaultPath = newPrefix + item.DefaultPath.Substring(oldPrefix.Length);
+                    item.DefaultStorageLocationId = newLocationId;
+                }
                 else
+                {
                     item.CurrentPath = newPrefix + item.CurrentPath.Substring(oldPrefix.Length);
+                    item.CurrentStorageLocationId = newLocationId;
+                }
             }
         }
 
@@ -343,14 +365,9 @@ namespace GearInventoryPacking.Application
         {
             int? locationId = isDefaultPath ? container.DefaultStorageLocationId : container.CurrentStorageLocationId;
 
-            if (!locationId.HasValue)
-            {
-                return "Unknown Location";
-            }
+            if (!locationId.HasValue) return "Unknown Location";
 
-            var location = await repository
-                .GetStorageLocationLightByIdAsync(locationId.Value)
-                .ConfigureAwait(false);
+            var location = await repository.GetStorageLocationLightByIdAsync(locationId.Value).ConfigureAwait(false);
 
             return location?.Name ?? "Unknown Location";
         }
@@ -360,7 +377,6 @@ namespace GearInventoryPacking.Application
 
             //TODO: Refactor why not one db call that gets them all instead of several? Or will they be in the wrong order? Perhaps get both id and name to a dict to be able to sort?
             var names = new List<string>();
-
             if (string.IsNullOrEmpty(pathString)) return names;
 
             var ids = ParsePathToIds(pathString);
@@ -368,13 +384,8 @@ namespace GearInventoryPacking.Application
             foreach (var id in ids)
             {
                 if (id == targetContainerId) continue;
-
                 var name = await GetContainerNameAsync(id).ConfigureAwait(false);
-
-                if (!string.IsNullOrEmpty(name))
-                {
-                    names.Add(name);
-                }
+                if (!string.IsNullOrEmpty(name)) names.Add(name);
             }
 
             return names;
@@ -382,20 +393,15 @@ namespace GearInventoryPacking.Application
 
         private List<int> ParsePathToIds(string pathString)
         {
-            return pathString
-                .Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Select(id => int.Parse(id))
-                .ToList();
+            return pathString.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
         }
 
         private async Task<string?> GetContainerNameAsync(int id)
         {
-
             //TODO: R refactor, add new repo method that only gets the name (see parent method. better to make one repo method that gets a list of names)
             var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false);
             return container?.Name;
         }
-
 
         private static bool IsNewContainer(int containerId) => containerId == 0;
         private static bool IsRootContainer(int? parentId) => parentId == null;
@@ -410,34 +416,7 @@ namespace GearInventoryPacking.Application
         // TODOs / NOT IMPLEMENTED
         // =================================================================
 
-        public Task DeleteContainerAsync(int containerId)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public StorageContainer CreateContainer(string name, string description = "")
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public bool DoesContainerHaveContent(StorageContainer container)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public StorageContainer GetStorageContainerByName(string name)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public Task SaveOrUpdateContainerAsync(StorageLocation location)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
+        public Task DeleteContainerAsync(int containerId) => throw new NotImplementedException();
+        public bool DoesContainerHaveContent(StorageContainer container) => throw new NotImplementedException();
     }
 }

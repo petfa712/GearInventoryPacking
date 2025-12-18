@@ -16,5 +16,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         StorageLocation GetStorageLocationByName(string name);
         Task<bool> IsLocationNameDuplicateAsync(string locationName, int id);
         Task<StorageLocation> SaveOrUpdateLocationAsync(StorageLocation location);
+        Task<List<StorageLocation>> GetFreshLocationListAsync();
     }
 }

@@ -127,6 +127,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         // Shared Navigation Helper
         [RelayCommand]
-        protected virtual async Task GoBack() => await NavigationService.GoBackAsync();
+        protected virtual async Task GoBack()
+        {
+            await NavigationService.GoBackAsync();
+        }
     }
 }

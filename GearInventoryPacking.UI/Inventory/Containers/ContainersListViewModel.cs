@@ -4,8 +4,8 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
-using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
+using GearInventoryPacking.Core.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -27,31 +27,36 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         protected override List<StorageContainer> AllItemsTarget => allContainers;
 
         public ContainersListViewModel(IStorageContainerService containerService,
-            ILogger<ContainersListViewModel> logger, 
+            ILogger<ContainersListViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService):
+            INotificationService notificationService) :
             base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
         }
 
+        public override async Task OnAppearingAsync()
+        {
+            await base.OnAppearingAsync();
+
+            await LoadContainersCommand.ExecuteAsync(null);
+        }
+
         [RelayCommand]
         private async Task LoadContainers()
         {
-            await SafeExecuteAsync( async() =>
+            await SafeExecuteAsync(async () =>
             {
                 Logger.LogInformation("Loading containers...");
-                var containerList = await containerService.GetContainerListAsync();
+
+                var containerList = await containerService.GetFreshContainerListAsync();
+
                 EmptyStateMessage = UserMessages.GetEmptyStateMessage("containers", containerList.Count);
 
+                SetData(containerList, x => x.Name, new NaturalStringComparer());
 
-                MainThread.BeginInvokeOnMainThread(() =>
-                {
-                    SetData(containerList, x => x.Name);
-
-                    Logger.LogInformation($"Loaded {containerList.Count} locations.");
-                });
+                Logger.LogInformation($"Loaded {containerList.Count} containers.");
 
             }, "Failed to load containers.");
         }
@@ -73,10 +78,13 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                     ApplyFilter();
                 });
         }
+
         protected override bool FilterCriterion(StorageContainer container, string searchTerms)
         {
-            return container.Name.ToLower().Contains(searchTerms) ||
-                (container.Description != null && container.Description.ToLower().Contains(searchTerms));
+            if (string.IsNullOrWhiteSpace(searchTerms)) return true;
+
+            return container.Name.Contains(searchTerms, StringComparison.OrdinalIgnoreCase) ||
+                (container.Description != null && container.Description.Contains(searchTerms, StringComparison.OrdinalIgnoreCase));
         }
 
         protected override string? EvaluateException(Exception ex)
@@ -94,17 +102,19 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             await NavigationService.GoToAddNewContainerAsync();
         }
+
         [RelayCommand]
         private async Task GoToEditContainer(StorageContainer container)
         {
+            if (container == null) return;
             await NavigationService.GoToEditContainerAsync(container.Id);
         }
 
         [RelayCommand]
         private async Task GoToViewContainer(StorageContainer container)
         {
+            if (container == null) return;
             await NavigationService.GoToViewContainerAsync(container.Id);
         }
-
     }
 }

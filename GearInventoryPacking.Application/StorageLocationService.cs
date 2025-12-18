@@ -33,6 +33,16 @@ namespace GearInventoryPacking.Application
                 .ConfigureAwait(false);
         }
 
+        public async Task<List<StorageLocation>> GetFreshLocationListAsync()
+        {
+            inventoryRepository.ClearTracker();
+            logger.LogInformation("Retrieving all storage locations.");
+
+            return await inventoryRepository
+                .GetAllStorageLocationsAsync()
+                .ConfigureAwait(false);
+        }
+
         public async Task<bool> IsLocationNameDuplicateAsync(string locationName, int id)
         {
             return await inventoryRepository

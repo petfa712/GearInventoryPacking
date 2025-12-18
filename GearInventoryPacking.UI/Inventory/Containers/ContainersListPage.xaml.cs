@@ -9,12 +9,13 @@ public partial class ContainersListPage : ContentPage
 		BindingContext = viewModel;
 		this.viewModel = viewModel;
 	}
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (viewModel.LoadContainersCommand.CanExecute(null) && !viewModel.IsBusy)
+
+        if (viewModel != null)
         {
-            viewModel.LoadContainersCommand.Execute(null);
+            await viewModel.OnAppearingAsync();
         }
     }
 }

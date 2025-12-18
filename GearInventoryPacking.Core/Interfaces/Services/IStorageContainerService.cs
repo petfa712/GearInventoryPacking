@@ -5,8 +5,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface IStorageContainerService
     {
-        StorageContainer CreateContainer(string name, string description = "");
-        Task SaveOrUpdateContainerAsync(StorageLocation location);
         Task DeleteContainerAsync(int containerId);
         IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container);
         Task<IEnumerable<StorageContentDTO>> GetContentMissingFromContainerAsync(StorageContainer container);
@@ -18,5 +16,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<StorageContainer> GetContainerWithContentAsync(int id);
         Task<string> GetReadablePathAsync(int containerId, bool isDefaultPath);
         Task MoveContainerAsync(int containerId, int? newParentContainerId, int? newStorageLocationId);
+        Task<List<StorageContainer>> GetFreshContainerListAsync();
+        Task SaveOrUpdateContainerAsync(StorageContainer container);
     }
 }
