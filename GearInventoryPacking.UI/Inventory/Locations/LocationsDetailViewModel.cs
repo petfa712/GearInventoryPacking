@@ -4,7 +4,6 @@ using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
@@ -18,7 +17,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         private StorageLocation? currentLocation;
         private readonly IDispatcherTimer? debounceTimer;
         private bool isNameDuplicate = false;
-        private readonly IStorageLocationsService locationService;
+        private readonly IStorageLocationService locationService;
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
 
@@ -51,7 +50,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         private string pageTitle = string.Empty;
 
         public LocationsDetailViewModel(
-            IStorageLocationsService locationService,
+            IStorageLocationService locationService,
             ILogger<LocationsDetailViewModel> logger,
             IDebounceService debouncerService,
             IDialogService dialogService,
@@ -102,9 +101,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             return locationService.GetContentVisibleInLocation(location);
         }
 
-        protected override IEnumerable<StorageContentDTO> GetMissingContent(StorageLocation location)
+        protected override async Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(StorageLocation location)
         {
-            return locationService.GetContentMissingFromLocationAsync(location);
+            return await locationService.GetContentMissingFromLocation(location);
         }
 
         protected override async Task LoadDataAsync(int id)
@@ -120,7 +119,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 LocationDescription = currentLocation.Description;
             });
 
-            LoadContentLists();
+            await LoadContentListsAsync();
         }
 
         protected override void OnEditingModeSet(bool value)

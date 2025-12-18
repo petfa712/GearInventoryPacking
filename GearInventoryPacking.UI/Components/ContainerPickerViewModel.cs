@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 
 namespace GearInventoryPacking.UI.Components
 {

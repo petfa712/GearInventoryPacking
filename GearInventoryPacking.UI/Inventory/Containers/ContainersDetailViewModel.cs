@@ -12,7 +12,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.Graphics;
 using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
@@ -75,7 +74,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Constructor ---
         public ContainersDetailViewModel(
             IStorageContainerService containerService,
-            IStorageLocationsService locationService,
+            IStorageLocationService locationService,
             ILogger<ContainersDetailViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
@@ -174,7 +173,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             });
 
 #warning ToDo: [2:2:1]-3
-            //LoadContentLists();
+            await LoadContentListsAsync();
             await InitializePickers();
         }
 
@@ -197,9 +196,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             return containerService.GetContentVisibleInContainer(container);
         }
 
-        protected override IEnumerable<StorageContentDTO> GetMissingContent(StorageContainer container)
+        protected override async Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(StorageContainer container)
         {
-            return containerService.GetContentMissingFromContainer(container);
+            return await containerService.GetContentMissingFromContainerAsync(container);
         }
 
         // --- CRUD Operations ---

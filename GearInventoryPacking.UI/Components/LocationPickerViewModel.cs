@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.Helpers;
 using System.Collections.ObjectModel;
 
@@ -10,7 +9,7 @@ namespace GearInventoryPacking.UI.Components
 {
     public partial class LocationPickerViewModel : ObservableObject
     {
-        private readonly IStorageLocationsService locationService;
+        private readonly IStorageLocationService locationService;
         private readonly INavigationService navigationService;
         private readonly SmartSelectionTracker<StorageLocation> tracker;
 
@@ -21,7 +20,7 @@ namespace GearInventoryPacking.UI.Components
         private StorageLocation? selectedLocation;
 
         public LocationPickerViewModel(
-            IStorageLocationsService locationService,
+            IStorageLocationService locationService,
             INavigationService navigationService)
         {
             this.locationService = locationService;

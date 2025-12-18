@@ -28,43 +28,5 @@ namespace GearInventoryPacking.Core.Domain.Storage
         {
             this.Description = description;
         }
-
-        public IEnumerable<StorageContainer> GetVisibleContainers()
-        {
-            return CurrentContainers
-                .Where(container =>
-                       container.CurrentParentContainerId == null || (container.CurrentParentContainer != null && 
-                       container.CurrentParentContainer.CurrentStorageLocationId != this.Id)
-            );
-        }
-
-        public IEnumerable<Item> GetVisibleItems()
-        {
-            return CurrentItems
-                .Where(item =>
-                       item.CurrentContainerId == null || (item.CurrentContainer != null && 
-                       item.CurrentContainer.CurrentStorageLocationId != this.Id)
-            );
-        }
-
-        public IEnumerable<StorageContainer> GetMissingContainers()
-        {
-            return DefaultContainers
-                .Where(contianer => 
-                       contianer.CurrentStorageLocationId != this.Id &&
-                      (contianer.DefaultParentContainerId == null || (contianer.DefaultParentContainer != null && 
-                       contianer.DefaultParentContainer.CurrentStorageLocationId == this.Id))
-            );
-        }
-
-        public IEnumerable<Item> GetMissingItems()
-        {
-            return DefaultItems
-                .Where(item => 
-                       item.CurrentStorageLocationId != this.Id &&
-                      (item.DefaultContainerId == null || (item.DefaultContainer != null && 
-                       item.DefaultContainer.CurrentStorageLocationId == this.Id))
-            );
-        }
     }
 }

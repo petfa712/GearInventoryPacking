@@ -2,7 +2,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.BaseViewModels

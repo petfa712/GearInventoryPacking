@@ -1,0 +1,39 @@
+﻿using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Core.Domain.Storage;
+
+namespace GearInventoryPacking.Core.DataTransferObjects
+{
+    public class HierarchyNode
+    {
+        public int Id { get; }
+        public bool IsContainer { get; }
+        public int? DefaultParentId { get; }
+        public int? CurrentLocationId { get; }
+        public string? DefaultPath { get; }
+        public string? CurrentPath { get; }
+
+        public object Entity { get; }
+
+        public HierarchyNode(StorageContainer c)
+        {
+            Id = c.Id;
+            IsContainer = true;
+            DefaultParentId = c.DefaultParentContainerId;
+            CurrentLocationId = c.CurrentStorageLocationId;
+            DefaultPath = c.DefaultPath;
+            CurrentPath = c.CurrentPath;
+            Entity = c;
+        }
+
+        public HierarchyNode(Item i)
+        {
+            Id = i.Id;
+            IsContainer = false;
+            DefaultParentId = i.DefaultContainerId;
+            CurrentLocationId = i.CurrentStorageLocationId;
+            DefaultPath = i.DefaultPath;
+            CurrentPath = i.CurrentPath;
+            Entity = i;
+        }
+    }
+}

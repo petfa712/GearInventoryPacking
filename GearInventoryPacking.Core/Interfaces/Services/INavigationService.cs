@@ -1,5 +1,4 @@
-﻿
-namespace GearInventoryPacking.Core.Services
+﻿namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface INavigationService
     {

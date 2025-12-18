@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Core.DataTransferObjects;
+﻿using GearInventoryPacking.Application.DTOFactories;
+using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -12,11 +13,16 @@ namespace GearInventoryPacking.Application
     {
         private readonly ILogger<StorageContainerService> logger;
         private readonly IInventoryRepository repository;
+        private readonly IContentHierarchyService contentHierarchyService;
 
-        public StorageContainerService(ILogger<StorageContainerService> logger, IInventoryRepository inventoryRepository)
+        public StorageContainerService(
+            ILogger<StorageContainerService> logger,
+            IInventoryRepository inventoryRepository,
+            IContentHierarchyService contentHierarchyService)
         {
             this.logger = logger;
             this.repository = inventoryRepository;
+            this.contentHierarchyService = contentHierarchyService;
         }
 
         // =================================================================
@@ -84,7 +90,7 @@ namespace GearInventoryPacking.Application
         {
             return await repository
                 .GetStorageContainerWithAllContentIncludedById(id)
-                .ConfigureAwait(false) 
+                .ConfigureAwait(false)
                 ?? throw new KeyNotFoundException($"Container with ID {id} not found.");
         }
 
@@ -114,6 +120,32 @@ namespace GearInventoryPacking.Application
             breadcrumbs.AddRange(parentNames);
 
             return string.Join(" › ", breadcrumbs);
+        }
+
+        // =================================================================
+        // PUBLIC API: CONTENT LOGIC
+        // =================================================================
+
+        public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
+        {
+            return StorageContentFactory.CreateCombinedList(
+                container.CurrentChildContainers ?? new List<StorageContainer>(),
+                container.CurrentItems ?? new List<Item>()
+            );
+        }
+
+        public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromContainerAsync(StorageContainer container)
+        {
+            var expectedContainers = await repository.GetContainerDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
+            var expectedItems = await repository.GetItemDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
+
+            return contentHierarchyService.DetermineMissingContent(
+                expectedContainers,
+                expectedItems,
+                isPhysicallyMissingPredicate: node => 
+                    string.IsNullOrEmpty(node.CurrentPath) || 
+                    !node.CurrentPath.StartsWith(container.CurrentPath)
+            );
         }
 
         // =================================================================
@@ -251,10 +283,11 @@ namespace GearInventoryPacking.Application
 
         private async Task<string> ConstructPathStringAsync(int entityId, int? parentId, bool isDefaultPath)
         {
-            if (IsRootContainer(parentId))
-                return $"/{entityId}/";
+            if (IsRootContainer(parentId)) return $"/{entityId}/";
 
+#pragma warning disable CS8629 // That is waht IsRootContainer checks
             var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
+#pragma warning restore CS8629 
 
             if (parentContainer == null)
                 throw new InvalidOperationException("Parent container not found.");
@@ -271,10 +304,10 @@ namespace GearInventoryPacking.Application
 
             ApplyNewPathPrefix(affectedContainers, affectedItems, oldPrefix, newPrefix, isDefaultPath);
 
-            if (affectedContainers.Any())
+            if (affectedContainers.Count != 0)
                 await repository.UpdateContainersRangeAsync(affectedContainers).ConfigureAwait(false);
 
-            if (affectedItems.Any())
+            if (affectedItems.Count != 0)
                 await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
@@ -382,18 +415,6 @@ namespace GearInventoryPacking.Application
         }
 
         public bool DoesContainerHaveContent(StorageContainer container)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
-        {
-            throw new NotImplementedException();
-            int todo;
-        }
-
-        public IEnumerable<StorageContentDTO> GetContentMissingFromContainer(StorageContainer container)
         {
             throw new NotImplementedException();
             int todo;

@@ -1,5 +1,6 @@
 ﻿using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -8,15 +9,20 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class StorageLocationService : IStorageLocationsService
+    public class StorageLocationService : IStorageLocationService
     {
         private readonly ILogger<StorageLocationService> logger;
         private readonly IInventoryRepository inventoryRepository;
+        private readonly IContentHierarchyService contentHierarchyService;
 
-        public StorageLocationService(ILogger<StorageLocationService> logger, IInventoryRepository inventoryRepository)
+        public StorageLocationService(
+            ILogger<StorageLocationService> logger,
+            IInventoryRepository inventoryRepository,
+            IContentHierarchyService contentHierarchyService)
         {
             this.logger = logger;
             this.inventoryRepository = inventoryRepository;
+            this.contentHierarchyService = contentHierarchyService;
         }
 
         public async Task<List<StorageLocation>> GetLocationListAsync()
@@ -99,34 +105,33 @@ namespace GearInventoryPacking.Application
         {
             if (location == null) throw new ArgumentNullException("Cannot get visible content, location is null.");
 
-            var visibleContainers = location.GetVisibleContainers();
-            var visibleItems = location.GetVisibleItems();
+            // Logic: Show items/containers that are physically here AND are not inside another container.
 
-            List<StorageContentDTO> visibleContent = [];
-            if (location.Id == 0) return visibleContent;
+            var visibleContainers = location.CurrentContainers?
+                .Where(c => c.CurrentParentContainerId == null)
+                ?? Enumerable.Empty<StorageContainer>();
 
-            visibleContent = StorageContentFactory
-                .CreateCombinedList(visibleContainers, visibleItems)
-                .ToList();
+            var visibleItems = location.CurrentItems?
+                .Where(i => i.CurrentContainerId == null)
+                ?? Enumerable.Empty<Item>();
 
-            return visibleContent;
+            return StorageContentFactory.CreateCombinedList(visibleContainers, visibleItems);
         }
 
-        public IEnumerable<StorageContentDTO> GetContentMissingFromLocationAsync(StorageLocation location)
+        public Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)
         {
             if (location == null) throw new ArgumentNullException("Cannot get missing content, location is null.");
 
-            var missingContainers = location.GetMissingContainers();
-            var missingItems = location.GetMissingItems();
+            var expectedContainers = location.DefaultContainers ?? new List<StorageContainer>();
+            var expectedItems = location.DefaultItems ?? new List<Item>();
 
-            List<StorageContentDTO> missingContent = [];
-            if (location.Id == 0) return missingContent;
+            var missingContent = contentHierarchyService.DetermineMissingContent(
+                expectedContainers,
+                expectedItems,
+                node => !node.CurrentLocationId.HasValue || node.CurrentLocationId.Value != location.Id
+            );
 
-            missingContent = StorageContentFactory
-                .CreateCombinedList(missingContainers, missingItems)
-                .ToList();
-
-            return missingContent;
+            return Task.FromResult(missingContent );
         }
     }
 }

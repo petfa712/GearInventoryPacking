@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;

@@ -195,9 +195,23 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Items
                 .Where(i => i.DefaultPath.StartsWith(containerPathPrefix)
                          && !i.CurrentPath.StartsWith(containerPathPrefix))
-                .Include(i => i.CurrentStorageLocation) // Include where it actually is (for the UI)
+                .Include(i => i.CurrentStorageLocation)
                 .Include(i => i.CurrentContainer)
+                .Include(i => i.DefaultContainer)
                 .ToListAsync();
+        }
+
+        public async Task<List<StorageContainer>> GetMissingContainersAsync(string containerPathPrefix)
+        {
+            return await context.Containers
+                .AsNoTracking()
+                .Where(c => c.DefaultPath.StartsWith(containerPathPrefix)
+                         && !c.CurrentPath.StartsWith(containerPathPrefix))
+                .Include(c => c.CurrentStorageLocation)
+                .Include(c => c.CurrentParentContainer)
+                .Include(c => c.DefaultParentContainer)
+                .ToListAsync()
+                .ConfigureAwait(false);
         }
 
         // =================================================================

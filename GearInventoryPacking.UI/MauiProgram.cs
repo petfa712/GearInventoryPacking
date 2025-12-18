@@ -2,7 +2,6 @@
 using GearInventoryPacking.Application;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.Infrastructure;
 using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI;
@@ -52,7 +51,6 @@ public static class MauiProgram
         }
         catch (Exception ex)
         {
-            // Fallback logging if startup fails critically
             if (Log.Logger != null)
             {
                 Log.Fatal(ex, "Application failed to build/start.");
@@ -89,8 +87,9 @@ public static class MauiProgram
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<INavigationService, NavigationService>();
+        services.AddSingleton<IContentHierarchyService, ContentHierarchyService>();
 
-        services.AddTransient<IStorageLocationsService, StorageLocationService>();
+        services.AddTransient<IStorageLocationService, StorageLocationService>();
         services.AddTransient<IInventoryRepository, InventoryRepository>();
         services.AddTransient<AppShell>();
         services.AddSingleton<IDebounceService, DebounceService>();

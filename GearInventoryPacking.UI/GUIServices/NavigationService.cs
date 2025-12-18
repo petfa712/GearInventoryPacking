@@ -1,8 +1,8 @@
 ﻿using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Containers;
-using GearInventoryPacking.Core.Services;
 using System.ComponentModel;
 using GearInventoryPacking.UI.Helpers;
+using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.UI.GUIServices
 {

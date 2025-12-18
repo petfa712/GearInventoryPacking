@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.UI.Extensions;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {

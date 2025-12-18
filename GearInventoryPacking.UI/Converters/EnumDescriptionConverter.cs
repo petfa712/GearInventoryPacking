@@ -1,22 +1,40 @@
-﻿using System.Globalization;
-using GearInventoryPacking.UI.Helpers;
+﻿using System.ComponentModel;
+using System.Globalization;
+using System.Reflection;
 
 namespace GearInventoryPacking.UI.Converters
 {
     public class EnumDescriptionConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            if (value is Enum enumValue)
+            if (value == null) return null;
+
+            Type type = value.GetType();
+
+            if (!type.IsEnum) return value.ToString();
+
+            string? name = value.ToString();
+            if (string.IsNullOrEmpty(name))
             {
-                return enumValue.GetDescription();
+                return null;
             }
-            return value?.ToString();
+
+            FieldInfo? field = type.GetField(name);
+            if (field != null)
+            {
+                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attr)
+                {
+                    return attr.Description;
+                }
+            }
+
+            return name;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return null;
+            throw new NotImplementedException();
         }
     }
 }

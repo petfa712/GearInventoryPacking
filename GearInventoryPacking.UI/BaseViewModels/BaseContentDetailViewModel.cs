@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
@@ -32,7 +31,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             : base(logger, dialogService, navigationService, notificationService) { }
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
-        protected abstract IEnumerable<StorageContentDTO> GetMissingContent(TEntity entity);
+        protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
 
         [RelayCommand]
         protected void SwitchTab(string tabName)
@@ -40,14 +39,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
             IsMissingTabActive = tabName == "Missing";
         }
 
-        protected void LoadContentLists()
+        protected async Task LoadContentListsAsync()
         {
             if (IsNewItem || Entity == null) return;
 
             Logger.LogInformation($"Loading content for {EntityTypeName} {EntityId}.");
 
             var visibleRaw = GetVisibleContent(Entity);
-            var missingRaw = GetMissingContent(Entity);
+            var missingRaw = await GetMissingContentAsync(Entity);
 
             var naturalSort = new NaturalStringComparer();
 

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Core.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
@@ -14,7 +13,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 {
     public partial class LocationsListViewModel : BaseListViewModel<StorageLocation>
     {
-        private readonly IStorageLocationsService locationService;
+        private readonly IStorageLocationService locationService;
         [ObservableProperty]
         private ObservableCollection<StorageLocation> filteredLocations = [];
         protected override ObservableCollection<StorageLocation> FilteredItemsTarget
@@ -26,7 +25,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         private List<StorageLocation> allLocations = [];
         protected override List<StorageLocation> AllItemsTarget => allLocations;
 
-        public LocationsListViewModel(IStorageLocationsService locationService,
+        public LocationsListViewModel(IStorageLocationService locationService,
             ILogger<LocationsListViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
