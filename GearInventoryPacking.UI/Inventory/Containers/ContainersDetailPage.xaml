@@ -78,24 +78,50 @@
                                            VerticalOptions="Center"/>
                                 </HorizontalStackLayout>
 
+                                <!-- Misplaced Location: Warning + Return Action -->
                                 <VerticalStackLayout Spacing="4" IsVisible="{Binding IsInCorrectLocation, Converter={StaticResource InvertedBoolConverter}}">
 
-                                    <HorizontalStackLayout Spacing="10">
-                                        <Path Style="{StaticResource WarningPathStyle}"
-                                              VerticalOptions="Center"/>
+                                    <Grid ColumnDefinitions="*, Auto">
 
-                                        <Label Text="Current:" 
-                                               TextColor="{DynamicResource TextSecondaryColor}" 
-                                               FontSize="12" 
-                                               VerticalOptions="Center"/>
+                                        <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                                            <Path Style="{StaticResource WarningPathStyle}"
+                                                  VerticalOptions="Center"/>
 
-                                        <Label Text="{Binding CurrentLocationPathDisplay}" 
-                                               TextColor="{StaticResource WarningColor}" 
-                                               FontAttributes="Bold"
-                                               FontSize="14"
-                                               VerticalOptions="Center"/>
-                                    </HorizontalStackLayout>
+                                            <Label Text="Current:" 
+                                                   TextColor="{DynamicResource TextSecondaryColor}" 
+                                                   FontSize="14" 
+                                                   VerticalOptions="Center"/>
 
+                                            <Label Text="{Binding CurrentLocationPathDisplay}" 
+                                                   TextColor="{StaticResource TextSecondaryColor}" 
+                                                   FontSize="14"
+                                                   VerticalOptions="Center"/>
+                                        </HorizontalStackLayout>
+
+                                        <!-- Quick Return Button -->
+                                        <Border Grid.Column="1" 
+                                                BackgroundColor="{DynamicResource CardBackgroundColor}" 
+                                                StrokeThickness="1"
+                                                Stroke="{DynamicResource PrimaryColor}"
+                                                StrokeShape="RoundRectangle 4"
+                                                Padding="8,4"
+                                                VerticalOptions="Center">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ReturnToHomeCommand}"/>
+                                            </Border.GestureRecognizers>
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Path Style="{StaticResource ReturnPathStyle}"
+                                                      VerticalOptions="Center"/>
+                                                <Label Text="Return" 
+                                                       TextColor="{DynamicResource PrimaryColor}" 
+                                                       FontSize="12" 
+                                                       FontAttributes="Bold"
+                                                       VerticalOptions="Center"/>
+                                            </HorizontalStackLayout>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Expected/Home Location -->
                                     <HorizontalStackLayout Spacing="10" Opacity="0.6" Margin="24,0,0,0">
                                         <Label Text="Home:" 
                                                TextColor="{DynamicResource TextSecondaryColor}" 
@@ -110,6 +136,7 @@
                                 </VerticalStackLayout>
                             </Grid>
 
+                            <!-- Size Block -->
                             <HorizontalStackLayout Spacing="10" 
                                                    IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
                                 <Path Style="{StaticResource SizePathStyle}"

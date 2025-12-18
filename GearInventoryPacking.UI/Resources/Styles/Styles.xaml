@@ -411,6 +411,13 @@
         <Setter Property="WidthRequest" Value="14" />
     </Style>
 
+    <Style x:Key="ReturnPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="Data" Value="M 9 14 L 4 9 L 9 4 M 4 9 H 14 C 18 9 21 11 21 15 C 21 19 18 21 14 21 H 10" />
+        <Setter Property="HeightRequest" Value="14" />
+        <Setter Property="WidthRequest" Value="14" />
+    </Style>
+
     <Style x:Key="SizePathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
         <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
         <Setter Property="Data" Value="M 10 10 L 5 5 M 5 9 L 5 5 L 9 5 M 14 10 L 19 5 M 15 5 L 19 5 L 19 9 M 14 14 L 19 19 M 19 15 L 19 19 L 15 19 M 10 14 L 5 19 M 9 19 L 5 19 L 5 15" />

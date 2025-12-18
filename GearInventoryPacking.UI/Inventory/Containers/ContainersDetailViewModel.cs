@@ -289,6 +289,28 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             await NavigationService.GoToMoveContainerAsync(currentContainer.Id);
         }
 
+        [RelayCommand]
+        private async Task ReturnToHome()
+        {
+            if (currentContainer == null) return;
+
+            if (!await DialogService.ConfirmAsync("Return Home?", $"Move '{ContainerName}' back to its default location?"))
+                return;
+
+            await SafeExecuteAsync(async () =>
+            {
+                await containerService.MoveContainerAsync(
+                    currentContainer.Id,
+                    currentContainer.DefaultParentContainerId,
+                    currentContainer.DefaultStorageLocationId);
+
+                await NotificationService.ShowSnackbarAsync("Returned to Home location.");
+
+                await LoadDataAsync(currentContainer.Id);
+
+            }, "Failed to return container to home.");
+        }
+
 
         // --- Placeholder Commands ---
         [RelayCommand]
