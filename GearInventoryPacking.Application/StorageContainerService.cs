@@ -285,7 +285,7 @@ namespace GearInventoryPacking.Application
         {
             if (IsRootContainer(parentId)) return $"/{entityId}/";
 
-#pragma warning disable CS8629 // That is waht IsRootContainer checks
+#pragma warning disable CS8629 
             var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
 #pragma warning restore CS8629 
 
