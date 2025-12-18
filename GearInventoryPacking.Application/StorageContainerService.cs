@@ -417,6 +417,12 @@ namespace GearInventoryPacking.Application
         // =================================================================
 
         public Task DeleteContainerAsync(int containerId) => throw new NotImplementedException();
-        public bool DoesContainerHaveContent(StorageContainer container) => throw new NotImplementedException();
+        public bool DoesContainerHaveContent(StorageContainer container)
+        {
+            return container.CurrentChildContainers.Count != 0 ||
+                container.CurrentItems.Count != 0 ||
+                container.DefaultChildContainers.Count != 0 ||
+                container.DefaultItems.Count != 0;
+        }
     }
 }

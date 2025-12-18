@@ -105,10 +105,10 @@ namespace GearInventoryPacking.Application
 
         public bool DoesLocationHaveContent(StorageLocation location)
         {
-            return location.CurrentContainers.Any() ||
-                   location.DefaultContainers.Any() ||
-                   location.CurrentItems.Any() ||
-                   location.DefaultItems.Any();
+            return location.CurrentContainers.Count != 0 ||
+                   location.DefaultContainers.Count != 0 ||
+                   location.CurrentItems.Count != 0 ||
+                   location.DefaultItems.Count != 0;
         }
 
         public IEnumerable<StorageContentDTO> GetContentVisibleInLocation(StorageLocation location)
