@@ -53,7 +53,7 @@ namespace GearInventoryPacking.Application
 
         public async Task MoveContainerAsync(int containerId, int? newParentContainerId, int? newStorageLocationId)
         {
-            var container = await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false);
+            var container = await repository.GetContainerWithTrackingByIdAsync(containerId).ConfigureAwait(false);
 
             if (container == null)
                 throw new KeyNotFoundException($"Container {containerId} not found.");
@@ -185,7 +185,7 @@ namespace GearInventoryPacking.Application
 
         private async Task UpdateContainerDefinitionAsync(StorageContainer container)
         {
-            var existingContainer = await repository.GetContainerByIdAsync(container.Id).ConfigureAwait(false);
+            var existingContainer = await repository.GetContainerWithTrackingByIdAsync(container.Id).ConfigureAwait(false);
 
             if (existingContainer == null)
                 throw new KeyNotFoundException($"Container {container.Id} not found.");
@@ -225,7 +225,7 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(previousDefaultPath))
             {
-                await UpdateDescendantPathsAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true).ConfigureAwait(false);
+                await UpdateDescendantPathsAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true, container.Id).ConfigureAwait(false);
             }
         }
 
@@ -259,7 +259,7 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(previousPathPrefix))
             {
-                await UpdateDescendantPathsAsync(previousPathPrefix, newPath, isDefaultPath: false).ConfigureAwait(false);
+                await UpdateDescendantPathsAsync(previousPathPrefix, newPath, isDefaultPath: false, container.Id).ConfigureAwait(false);
             }
         }
 
@@ -297,19 +297,23 @@ namespace GearInventoryPacking.Application
             return $"{parentPath}{entityId}/";
         }
 
-        private async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, bool isDefaultPath)
+        private async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId)
         {
             var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
             var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
 
-            ApplyNewPathPrefix(affectedContainers, affectedItems, oldPrefix, newPrefix, isDefaultPath);
+            // Filter out the container that is currently being moved/updated to prevent EF tracking conflicts
+            var descendantsOnly = affectedContainers.Where(c => c.Id != excludedContainerId).ToList();
 
-            if (affectedContainers.Count != 0)
-                await repository.UpdateContainersRangeAsync(affectedContainers).ConfigureAwait(false);
+            ApplyNewPathPrefix(descendantsOnly, affectedItems, oldPrefix, newPrefix, isDefaultPath);
+
+            if (descendantsOnly.Count != 0)
+                await repository.UpdateContainersRangeAsync(descendantsOnly).ConfigureAwait(false);
 
             if (affectedItems.Count != 0)
                 await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
+
 
         private void ApplyNewPathPrefix(
             IEnumerable<StorageContainer> containers,
@@ -353,6 +357,8 @@ namespace GearInventoryPacking.Application
 
         private async Task<List<string>> GetParentContainerNamesAsync(string pathString, int targetContainerId)
         {
+
+            //TODO: Refactor why not one db call that gets them all instead of several? Or will they be in the wrong order? Perhaps get both id and name to a dict to be able to sort?
             var names = new List<string>();
 
             if (string.IsNullOrEmpty(pathString)) return names;
@@ -384,6 +390,8 @@ namespace GearInventoryPacking.Application
 
         private async Task<string?> GetContainerNameAsync(int id)
         {
+
+            //TODO: R refactor, add new repo method that only gets the name (see parent method. better to make one repo method that gets a list of names)
             var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false);
             return container?.Name;
         }

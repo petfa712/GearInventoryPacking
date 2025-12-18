@@ -138,6 +138,14 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
         }
+        public async Task<StorageContainer?> GetContainerWithTrackingByIdAsync(int id)
+        {
+            return await context.Containers
+                .Include(c => c.DefaultParentContainer)
+                .Include(c => c.CurrentParentContainer)
+                .FirstOrDefaultAsync(c => c.Id == id)
+                .ConfigureAwait(false);
+        }
 
         public async Task<List<StorageContainer>> GetContainerDescendantsByPathAsync(string pathPrefix, bool isDefaultPath)
         {

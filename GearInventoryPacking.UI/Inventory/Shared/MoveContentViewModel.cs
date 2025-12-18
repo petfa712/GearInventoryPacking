@@ -91,8 +91,6 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         [RelayCommand]
         private async Task Move()
         {
-            if (IsBusy) return;
-
             if (TargetContainerPicker.SelectedContainer == null && TargetLocationPicker.SelectedLocation == null)
             {
                 await DialogService.ShowAlertAsync("Selection Required", "Please select a destination Container or Location.");
