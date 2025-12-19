@@ -92,11 +92,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         public override void ApplyQueryAttributes(IDictionary<string, object> query)
         {
             base.ApplyQueryAttributes(query);
-            if (query.ContainsKey(NavigationKeys.StartEditing) && bool.TryParse(query[NavigationKeys.StartEditing].ToString(), out bool editMode))
-
-
-
-                if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
+            if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
                 int.TryParse(parentObj?.ToString(), out int parentId))
             {
                 _ = ParentContainerPicker.HandleSelectionReturnAsync(parentId);
@@ -163,13 +159,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             var currentLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: false);
             var defaultLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: true);
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 ContainerName = currentContainer.Name;
                 ContainerDescription = currentContainer.Description;
                 ContainerSize = currentContainer.ContainerSize;
                 CurrentLocationPathDisplay = currentLocationPath;
                 DefaultLocationPathDisplay = defaultLocationPath;
+                OnPropertyChanged(nameof(IsInCorrectLocation));
             });
 
 #warning ToDo: [2:2:1]-3
