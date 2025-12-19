@@ -65,7 +65,8 @@ namespace GearInventoryPacking.UI.Components
         private async Task LoadDataAsync()
         {
             var locations = await locationService.GetLocationListAsync();
-            MainThread.BeginInvokeOnMainThread(() =>
+
+            await MainThread.InvokeOnMainThreadAsync(() =>
             {
                 AvailableLocations = new ObservableCollection<StorageLocation>(locations);
             });

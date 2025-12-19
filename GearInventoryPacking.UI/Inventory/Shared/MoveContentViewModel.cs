@@ -137,7 +137,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
 
             if (parent != null)
             {
-                int? parentLocationId = parent.CurrentStorageLocationId ?? parent.DefaultStorageLocationId;
+                int? parentLocationId = parent.CurrentStorageLocationId;
 
                 if (parentLocationId.HasValue)
                 {

@@ -5,12 +5,9 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
-using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.UI.Components;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Graphics;
-using System.Collections.ObjectModel;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 
@@ -176,15 +173,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         private async Task InitializePickers()
         {
-            await HomeLocationPicker.InitializeAsync(currentContainer?.DefaultStorageLocationId);
-            HomeLocationPicker.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(LocationPickerViewModel.SelectedLocation))
-                {
-                    OnPropertyChanged(nameof(CanSave));
-                }
-            };
             await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId, currentContainer?.Id);
+            await Task.Delay(1); //Dumb solution to native maui issues. Without this, the IsEnable in the gui will null the homelocation selection. This way it does so before.
+            await HomeLocationPicker.InitializeAsync(currentContainer?.DefaultStorageLocationId);
         }
 
         // --- Content Lists ---
@@ -342,7 +333,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 int? parentLocationId = parent.DefaultStorageLocationId;
 
-                if (parentLocationId.HasValue && parentLocationId.Value > 0)
+                if (parentLocationId.HasValue)
                 {
                     var location = HomeLocationPicker.AvailableLocations
                                     .FirstOrDefault(l => l.Id == parentLocationId);
