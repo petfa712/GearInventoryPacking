@@ -13,6 +13,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const int NewItemId = 0;
         private const bool StartInEditMode = true;
         private const bool StartInViewMode = false;
+        private const string RouteBack = "..";
         private const string RouteLocationsDetail = "LocationsDetailPage";
         private const string RouteContainersDetail = "ContainersDetailPage";
         private const string RouteLocationsList = "LocationsListPage";
@@ -28,17 +29,17 @@ namespace GearInventoryPacking.UI.GUIServices
 
         public async Task GoToAddNewLocationAsync()
         {
-            await NavigateInternalAsync(RouteLocationsDetail, NewItemId, StartInEditMode);
+            await NavigateInternalAsync(RouteLocationsDetail, entityId: NewItemId, startEditing: StartInEditMode);
         }
 
         public async Task GoToViewLocationAsync(int locationId)
         {
-            await NavigateInternalAsync(RouteLocationsDetail, locationId, StartInViewMode);
+            await NavigateInternalAsync(RouteLocationsDetail, entityId: locationId, startEditing: StartInViewMode);
         }
 
         public async Task GoToEditLocationAsync(int locationId)
         {
-            await NavigateInternalAsync(RouteLocationsDetail, locationId, StartInEditMode);
+            await NavigateInternalAsync(RouteLocationsDetail, entityId: locationId, startEditing: StartInEditMode);
         }
         public async Task GoToContainerListAsync()
         {
@@ -47,81 +48,47 @@ namespace GearInventoryPacking.UI.GUIServices
 
         public async Task GoToAddNewContainerAsync(int? parentLocationId = null)
         {
-            await NavigateInternalAsync(RouteContainersDetail, NewItemId, StartInEditMode);
+            await NavigateInternalAsync(RouteContainersDetail, NewItemId, startEditing: StartInEditMode);
         }
 
         public async Task GoToViewContainerAsync(int containerId)
         {
-            await NavigateInternalAsync(RouteContainersDetail, containerId, StartInViewMode);
+            await NavigateInternalAsync(RouteContainersDetail, entityId: containerId, startEditing: StartInViewMode);
         }
 
         public async Task GoToEditContainerAsync(int containerId)
         {
-            await NavigateInternalAsync(RouteContainersDetail, containerId, StartInEditMode);
+            await NavigateInternalAsync(RouteContainersDetail, entityId: containerId, startEditing: StartInEditMode);
         }
 
-        public async Task GoToContainerSelectionAsync()
+        public async Task GoToContainerSelectionAsync(int? excludedContainerId = null)
         {
-            await NavigateInternalAsync(RouteContainerSelection);
+            await NavigateInternalAsync(RouteContainerSelection, entityId: excludedContainerId);
         }
 
         public async Task GoToMoveContainerAsync(int containerId)
         {
-            await NavigateInternalAsync(RouteMoveContentModal, containerId, InventoryContentType.Container);
+            await NavigateInternalAsync(RouteMoveContentModal, entityId: containerId, contentType: InventoryContentType.Container);
         }
         public async Task GoBackAsync()
         {
-            await GoBackInternalAsync();
+            await NavigateInternalAsync(RouteBack);
         }
         public async Task GoBackWithSelectedContainerAsync(int containerId)
         {
-            
-
-            await GoBackInternalAsync(containerId);
+            await NavigateInternalAsync(RouteBack, parentContainerId: containerId, startEditing: true);
         }
 
-        private async Task GoBackInternalAsync()
-        {
-                await Shell.Current.GoToAsync("..");
-        }
 
-        private async Task GoBackInternalAsync(int containerId)
+        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
         {
-            var navigationParams = new Dictionary<string, object>
-            {
-                { NavigationKeys.ParentContainerId, containerId },
-                { NavigationKeys.StartEditing, true }
-                
-            };
+            var parameters = new Dictionary<string, object>();
 
-            await Shell.Current.GoToAsync("..", navigationParams);
-            
-        }
-        private async Task NavigateInternalAsync(string route)
-        {
-                await Shell.Current.GoToAsync(route);
-                return;
-        }
+            if(entityId.HasValue) parameters.Add(NavigationKeys.EntityId, entityId.Value);
+            if(contentType.HasValue) parameters.Add(NavigationKeys.ContentType, contentType.Value);
+            if (startEditing.HasValue) parameters.Add(NavigationKeys.StartEditing, startEditing.Value);
+            if(parentContainerId.HasValue) parameters.Add(NavigationKeys.ParentContainerId, parentContainerId.Value);
 
-        private async Task NavigateInternalAsync(string route, int entityId, bool forceEdit)
-        {
-
-            var parameters = new Dictionary<string, object>
-        {
-            { NavigationKeys.EntityId, entityId },
-            { NavigationKeys.StartEditing, forceEdit }
-        };
-            await Shell.Current.GoToAsync(route, parameters);
-        }
-
-        private async Task NavigateInternalAsync(string route, int entityId, InventoryContentType contentType)
-        {
-
-            var parameters = new Dictionary<string, object>
-        {
-            { NavigationKeys.EntityId, entityId },
-            { NavigationKeys.ContentType, contentType }
-        };
             await Shell.Current.GoToAsync(route, parameters);
         }
     }

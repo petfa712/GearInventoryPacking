@@ -9,6 +9,7 @@ namespace GearInventoryPacking.UI.Components
     {
         private readonly IStorageContainerService containerService;
         private readonly INavigationService navigationService;
+        private int? excludedContainerId;
 
         [ObservableProperty]
         private StorageContainer? selectedContainer;
@@ -24,8 +25,10 @@ namespace GearInventoryPacking.UI.Components
             this.navigationService = navigationService;
         }
 
-        public async Task InitializeAsync(int? initialContainerId)
+        public async Task InitializeAsync(int? initialContainerId, int? excludedId = null)
         {
+            excludedContainerId = excludedId;
+
             if (initialContainerId.HasValue)
             {
                 await LoadContainerAsync(initialContainerId.Value);
@@ -35,7 +38,7 @@ namespace GearInventoryPacking.UI.Components
         [RelayCommand]
         private async Task PickContainer()
         {
-            await navigationService.GoToContainerSelectionAsync();
+            await navigationService.GoToContainerSelectionAsync(excludedContainerId);
         }
 
         [RelayCommand]

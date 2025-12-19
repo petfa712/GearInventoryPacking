@@ -184,7 +184,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                     OnPropertyChanged(nameof(CanSave));
                 }
             };
-            await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId);
+            await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId, currentContainer?.Id);
         }
 
         // --- Content Lists ---

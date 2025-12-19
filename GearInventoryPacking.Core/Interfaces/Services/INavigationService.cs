@@ -13,7 +13,7 @@
         Task GoToViewContainerAsync(int containerId);
         Task GoToEditContainerAsync(int containerId);
         Task GoToMoveContainerAsync(int containerId);
-        Task GoToContainerSelectionAsync();
+        Task GoToContainerSelectionAsync(int? excludedContainerId = null);
 
 
         // --- Universal Back ---

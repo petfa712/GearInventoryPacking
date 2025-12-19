@@ -81,7 +81,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                     ItemName = container.Name;
                     PageTitle = $"Move {container.Name}";
 
-                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId);
+                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId, container.Id);
                     await TargetLocationPicker.InitializeAsync(container.CurrentStorageLocationId);
                 }
                 // else if (ContentType == InventoryContentType.Item) { ... }

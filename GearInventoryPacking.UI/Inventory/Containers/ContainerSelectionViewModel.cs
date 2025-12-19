@@ -4,23 +4,27 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
-    public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>
+    public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>, IQueryAttributable
     {
         private readonly IStorageContainerService containerService;
+        private int? excludedId;
 
         [ObservableProperty]
         private ObservableCollection<StorageContainer> filteredContainers = new();
         private readonly List<StorageContainer> allContainers = new();
+
         protected override ObservableCollection<StorageContainer> FilteredItemsTarget
         {
             get => FilteredContainers;
             set => FilteredContainers = value;
         }
+
         protected override List<StorageContainer> AllItemsTarget => allContainers;
 
         public ContainerSelectionViewModel(
@@ -33,6 +37,15 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             this.containerService = containerService;
             EmptyStateMessage = "No containers found matching your search.";
+        }
+
+        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        {
+            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
+                int.TryParse(idObj?.ToString(), out int id))
+            {
+                excludedId = id;
+            }
         }
 
         protected override bool FilterCriterion(StorageContainer container, string normalizedSearchTerm)
@@ -50,14 +63,21 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 var containers = await containerService.GetContainerListAsync();
 
-                var comparer = new NaturalStringComparer();
+                var filteredList = containers;
 
-                var sortedContainers = containers
-                    .OrderBy(c => c.Name, comparer)
-                    .ToList();
+                if (excludedId.HasValue && excludedId.Value > 0)
+                {
+                    var subject = containers.FirstOrDefault(c => c.Id == excludedId.Value);
+                    string pathPrefix = subject?.CurrentPath ?? string.Empty;
 
-                SetData(containers, container => container.Name, new NaturalStringComparer());
-            }, "Failed to load containers");
+                    filteredList = containers.Where(c =>
+                        c.Id != excludedId.Value &&
+                        (string.IsNullOrEmpty(pathPrefix) || !c.CurrentPath.StartsWith(pathPrefix)))
+                        .ToList();
+                }
+
+                SetData(filteredList, container => container.Name, new NaturalStringComparer());
+            }, "Failed to load container selection");
         }
 
         [RelayCommand]
