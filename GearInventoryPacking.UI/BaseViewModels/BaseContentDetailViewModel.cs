@@ -39,6 +39,13 @@ namespace GearInventoryPacking.UI.BaseViewModels
             IsMissingTabActive = tabName == "Missing";
         }
 
+        [RelayCommand]
+        private async Task MoveContent(StorageContentDTO content)
+        {
+            if (content == null) return;
+            await NavigationService.GoToMoveContentAsync(content.Id, content.ContentType);
+        }
+
         protected async Task LoadContentListsAsync()
         {
             if (IsNewItem || Entity == null) return;

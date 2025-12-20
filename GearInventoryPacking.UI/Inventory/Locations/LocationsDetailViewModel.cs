@@ -189,13 +189,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 #warning add go to content once functionality is implemented
         }
 
-        [RelayCommand]
-        private async Task MoveContent()
-        {
-#warning add move content once functionality is implemented
-            await Shell.Current.DisplayAlert("Move", $"Move ContentName (Not Implemented Yet)", "OK");
-        }
-
         private async Task CheckDuplicateNameAsync()
         {
             isNameDuplicate = false;
