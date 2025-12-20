@@ -116,27 +116,7 @@
                                 </Grid>
 
                                 <Grid Grid.Column="1">
-                                    <Button Style="{StaticResource AddPickerStyle}"
-                                            TextColor="{StaticResource SecondaryColor}"
-                                            BackgroundColor="Transparent"
-                                            Command="{Binding TargetLocationPicker.QuickAddCommand}">
-                                        <Button.Triggers>
-                                            <MultiTrigger TargetType="Button">
-                                                <MultiTrigger.Conditions>
-                                                    <BindingCondition Binding="{Binding TargetLocationPicker.SelectedLocation}" Value="{x:Null}" />
-                                                    <BindingCondition Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNullConverter}}" Value="True" />
-                                                </MultiTrigger.Conditions>
-                                                <Setter Property="IsVisible" Value="True" />
-                                            </MultiTrigger>
-                                            <DataTrigger TargetType="Button" Binding="{Binding TargetLocationPicker.SelectedLocation, Converter={StaticResource IsNotNullConverter}}" Value="True">
-                                                <Setter Property="IsVisible" Value="False"/>
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Button" Binding="{Binding TargetContainerPicker.SelectedContainer, Converter={StaticResource IsNotNullConverter}}" Value="True">
-                                                <Setter Property="IsVisible" Value="False"/>
-                                            </DataTrigger>
-                                        </Button.Triggers>
-                                    </Button>
-
+                                   
                                     <Button Style="{StaticResource ClearPickerStyle}"
                                             BackgroundColor="Transparent"
                                             Command="{Binding TargetLocationPicker.ClearLocationCommand}">

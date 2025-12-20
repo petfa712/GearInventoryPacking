@@ -11,7 +11,6 @@ namespace GearInventoryPacking.UI.Components
     {
         private readonly IStorageLocationService locationService;
         private readonly INavigationService navigationService;
-        private readonly SmartSelectionTracker<StorageLocation> tracker;
 
         [ObservableProperty]
         private ObservableCollection<StorageLocation> availableLocations = [];
@@ -25,8 +24,6 @@ namespace GearInventoryPacking.UI.Components
         {
             this.locationService = locationService;
             this.navigationService = navigationService;
-
-            tracker = new SmartSelectionTracker<StorageLocation>(l => l.Id);
         }
 
         public async Task InitializeAsync(int? initialLocationId)
@@ -42,24 +39,10 @@ namespace GearInventoryPacking.UI.Components
         {
             await LoadDataAsync();
 
-            var bestSelection = tracker.ResolveSelection(AvailableLocations);
-
-            if (bestSelection != null)
-            {
-                SelectedLocation = bestSelection;
-            }
-            else if (SelectedLocation != null)
+            if (SelectedLocation != null)
             {
                 SelectedLocation = AvailableLocations.FirstOrDefault(location => location.Id == SelectedLocation.Id);
             }
-        }
-
-        [RelayCommand]
-        private async Task QuickAdd()
-        {
-            tracker.BeginTracking(AvailableLocations, SelectedLocation);
-
-            await navigationService.GoToAddNewLocationAsync();
         }
 
         private async Task LoadDataAsync()
