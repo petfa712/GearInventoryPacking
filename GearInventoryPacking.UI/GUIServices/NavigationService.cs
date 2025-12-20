@@ -70,6 +70,11 @@ namespace GearInventoryPacking.UI.GUIServices
         {
             await NavigateInternalAsync(RouteMoveContentModal, entityId: containerId, contentType: InventoryContentType.Container);
         }
+        public async Task GoToMoveContentAsync(int entityId,  InventoryContentType contentType)
+        {
+            await NavigateInternalAsync(RouteMoveContentModal, entityId: entityId, contentType: contentType);
+        }
+
         public async Task GoBackAsync()
         {
             await NavigateInternalAsync(RouteBack);

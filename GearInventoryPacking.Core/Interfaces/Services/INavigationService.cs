@@ -1,4 +1,6 @@
-﻿namespace GearInventoryPacking.Core.Interfaces.Services
+﻿using GearInventoryPacking.Core.Domain.Enums;
+
+namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface INavigationService
     {
@@ -19,5 +21,6 @@
         // --- Universal Back ---
         Task GoBackAsync();
         Task GoBackWithSelectedContainerAsync(int containerId);
+        Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
     }
 }

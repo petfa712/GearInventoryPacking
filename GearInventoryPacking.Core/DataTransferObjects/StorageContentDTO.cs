@@ -1,4 +1,6 @@
-﻿namespace GearInventoryPacking.Core.DataTransferObjects
+﻿using GearInventoryPacking.Core.Domain.Enums;
+
+namespace GearInventoryPacking.Core.DataTransferObjects
 {
     public class StorageContentDTO
     {
@@ -9,6 +11,6 @@
         public string LocationPath { get; set; } = string.Empty;
         public string IconDisplay { get; set; } = "❓"; // Default icon
 
-        public bool IsContainer { get; set; }
+        public InventoryContentType ContentType { get; set; }
     }
 }

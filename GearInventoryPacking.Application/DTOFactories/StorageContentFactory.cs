@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using System.ComponentModel;
@@ -18,7 +19,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Subtitle = container.Description ?? string.Empty,
                 LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "📦",
-                IsContainer = true
+                ContentType = InventoryContentType.Container
             };
         }
 
@@ -33,7 +34,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Subtitle = item.Description ?? string.Empty,
                 LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "🛠️",
-                IsContainer = false,
+                ContentType = InventoryContentType.Item
             };
         }
     }
