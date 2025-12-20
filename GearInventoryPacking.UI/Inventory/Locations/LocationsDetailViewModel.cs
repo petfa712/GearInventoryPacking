@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
+using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
@@ -55,8 +56,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             IDebounceService debouncerService,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+            INotificationService notificationService,
+            IInventoryMovementService inventoryMovementService)
+            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService)
         {
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);

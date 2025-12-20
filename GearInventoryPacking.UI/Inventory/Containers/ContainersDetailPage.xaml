@@ -113,7 +113,7 @@
                                             <HorizontalStackLayout Spacing="4">
                                                 <Path Style="{StaticResource ReturnPathStyle}"
                                                       VerticalOptions="Center"/>
-                                                <Label Text="Return" 
+                                                <Label Text="Return home" 
                                                        TextColor="{DynamicResource PrimaryColor}" 
                                                        FontSize="12" 
                                                        FontAttributes="Bold"
@@ -406,9 +406,9 @@
                             <DataTrigger TargetType="components:InventoryCardView" 
                                          Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=IsMissingTabActive}" 
                                          Value="True">
-                                <Setter Property="LeftSwipeText" Value="Bring here" />
+                                <Setter Property="LeftSwipeText" Value="Return home" />
                                 <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
-                                <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=BringContentHereCommand}" />
+                                <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=ReturnContentHomeCommand}" />
                                 <Setter Property="LocationName" Value="{Binding LocationPath}" />
                             </DataTrigger>
                         </components:InventoryCardView.Triggers>

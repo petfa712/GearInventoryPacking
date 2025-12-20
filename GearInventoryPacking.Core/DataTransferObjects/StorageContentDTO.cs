@@ -10,6 +10,8 @@ namespace GearInventoryPacking.Core.DataTransferObjects
         public string Subtitle { get; set; } = string.Empty;
         public string LocationPath { get; set; } = string.Empty;
         public string IconDisplay { get; set; } = "❓"; // Default icon
+        public int? DefaultLocation {  get; set; }
+        public int? DefaultContainer { get; set; }
 
         public InventoryContentType ContentType { get; set; }
     }

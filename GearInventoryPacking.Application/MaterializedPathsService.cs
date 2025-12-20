@@ -17,6 +17,40 @@ namespace GearInventoryPacking.Application
             this.logger = logger;
         }
 
+        public async Task<string> ConstructPathStringAsync(int entityId, int? parentId)
+        {
+            if (!parentId.HasValue) return $"/{entityId}/";
+
+            var parent = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
+            if (parent == null) throw new InvalidOperationException("Parent container not found.");
+
+            return $"{parent.CurrentPath}{entityId}/";
+        }
+
+        public async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
+        {
+            var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, false).ConfigureAwait(false);
+            var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, false).ConfigureAwait(false);
+
+            // Exclude the root container we just moved manually
+            var subContainers = affectedContainers.Where(c => c.Id != rootMovedId).ToList();
+
+            foreach (var c in subContainers)
+            {
+                c.CurrentPath = newPrefix + c.CurrentPath.Substring(oldPrefix.Length);
+                c.CurrentStorageLocationId = newLocationId;
+            }
+
+            foreach (var i in affectedItems)
+            {
+                i.CurrentPath = newPrefix + i.CurrentPath.Substring(oldPrefix.Length);
+                i.CurrentStorageLocationId = newLocationId;
+            }
+
+            if (subContainers.Any()) await repository.UpdateContainersRangeAsync(subContainers).ConfigureAwait(false);
+            if (affectedItems.Any()) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
+        }
+
         public async Task<string> GetReadablePathAsync(int? locationId, string? pathString, int entityId)
         {
             var breadcrumbs = new List<string>();

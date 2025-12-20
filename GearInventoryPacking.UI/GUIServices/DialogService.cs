@@ -11,5 +11,10 @@
         {
             return Shell.Current.DisplayAlert(title, message, accept, cancel);
         }
+
+        public Task<bool> ReturnToHomeAsync(string entityname, string defaultPath)
+        {
+            return Shell.Current.DisplayAlert("Return Home?", $"Move '{entityname}' back to its default location '{defaultPath}'.", "Yes", "No");
+        }
     }
 }

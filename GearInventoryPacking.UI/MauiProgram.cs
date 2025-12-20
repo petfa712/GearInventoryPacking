@@ -98,6 +98,7 @@ public static class MauiProgram
         services.AddTransient<DatabaseMigrationService>();
         services.AddTransient<IStorageContainerService, StorageContainerService>();
         services.AddTransient<IMaterializedPathsService , MaterializedPathsService>();
+        services.AddTransient<IInventoryMovementService, InventoryMovementService>();
     }
 
     private static void RegisterViewModelsAndPages(IServiceCollection services)

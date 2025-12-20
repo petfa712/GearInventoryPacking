@@ -19,7 +19,9 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Subtitle = container.Description ?? string.Empty,
                 LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "📦",
-                ContentType = InventoryContentType.Container
+                ContentType = InventoryContentType.Container,
+                DefaultContainer = container.DefaultParentContainerId,
+                DefaultLocation = container.DefaultStorageLocationId
             };
         }
 
@@ -34,7 +36,9 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Subtitle = item.Description ?? string.Empty,
                 LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "🛠️",
-                ContentType = InventoryContentType.Item
+                ContentType = InventoryContentType.Item,
+                DefaultContainer = item.DefaultContainerId,
+                DefaultLocation = item.DefaultStorageLocationId
             };
         }
     }

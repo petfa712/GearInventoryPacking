@@ -10,6 +10,7 @@ using GearInventoryPacking.UI.Components;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Interfaces;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -17,6 +18,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
     {
         private StorageContainer? currentContainer;
         private readonly IStorageContainerService containerService;
+        private readonly IInventoryMovementService movementService;
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
 
@@ -75,10 +77,12 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ILogger<ContainersDetailViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+            INotificationService notificationService,
+            IInventoryMovementService inventoryMovementService)
+            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
+            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof (inventoryMovementService));
 
             ParentContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
             HomeLocationPicker = new LocationPickerViewModel(locationService, navigationService);
@@ -282,13 +286,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (currentContainer == null) return;
 
-            if (!await DialogService.ConfirmAsync("Return Home?", $"Move '{ContainerName}' back to its default location?"))
+            if (!await DialogService.ReturnToHomeAsync(currentContainer.Name, currentContainer.DefaultPath))
                 return;
 
             await SafeExecuteAsync(async () =>
             {
-                await containerService.MoveContainerAsync(
+                await movementService.MoveContentAsync(
                     currentContainer.Id,
+                    InventoryContentType.Container,
                     currentContainer.DefaultParentContainerId,
                     currentContainer.DefaultStorageLocationId);
 
@@ -312,10 +317,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private async Task GoToContentDetails(StorageContentDTO content) => await Shell.Current.DisplayAlert("Go to", "Not Implemented", "OK");
         
 
-        [RelayCommand]
-        private async Task BringContentHere(StorageContentDTO content) => await Shell.Current.DisplayAlert("Move", "Not Implemented", "OK");
-        //if success add content to list
-        // --- Helpers ---
+        
         partial void OnContainerNameChanged(string value)
         {
             if (!string.IsNullOrEmpty(DuplicateNameWarning))

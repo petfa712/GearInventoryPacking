@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Helpers;
+using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
@@ -12,6 +13,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
     public abstract partial class BaseContentDetailViewModel<TEntity> : BaseDetailViewModel
         where TEntity : class
     {
+        private readonly IInventoryMovementService movementService;
         protected abstract TEntity? Entity { get; }
 
         private List<StorageContentDTO> visibleContentList = [];
@@ -27,8 +29,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private bool isListEmpty;
 
         protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService,
-            INavigationService navigationService, INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService) { }
+            INavigationService navigationService, INotificationService notificationService, 
+            IInventoryMovementService inventoryMovementService)
+            : base(logger, dialogService, navigationService, notificationService) 
+        {
+            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
+        }
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
         protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
@@ -45,6 +51,32 @@ namespace GearInventoryPacking.UI.BaseViewModels
             if (content == null) return;
             await NavigationService.GoToMoveContentAsync(content.Id, content.ContentType);
         }
+
+        [RelayCommand]
+        private async Task ReturnContentHome(StorageContentDTO content)
+        {
+            if (content == null) return;
+
+            if (!await DialogService.ReturnToHomeAsync(content.Name, content.LocationPath))
+                return;
+
+            await SafeExecuteAsync(async () =>
+            {
+                await movementService.MoveContentAsync(
+                    content.Id,
+                    content.ContentType,
+                    content.DefaultContainer,
+                    content.DefaultLocation);
+
+                await NotificationService.ShowSnackbarAsync("Returned to Home location.");
+
+                DisplayContentList.Remove(content);
+                missingContentList.Remove(content);
+                visibleContentList.Add(content);
+
+            }, "Failed to return container to home.");
+        }
+        // --- Helpers ---
 
         protected async Task LoadContentListsAsync()
         {
