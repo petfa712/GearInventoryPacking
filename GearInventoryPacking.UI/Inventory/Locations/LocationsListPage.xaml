@@ -4,6 +4,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:inv="clr-namespace:GearInventoryPacking.UI.Inventory.Locations"
              xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              x:Class="GearInventoryPacking.UI.Inventory.Locations.LocationsListPage"
              x:DataType="inv:LocationsListViewModel"
              Title="Storage Locations"
@@ -13,7 +14,6 @@
     <Grid RowDefinitions="Auto, *, Auto">
 
         <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
-
             <Label Text="Storage Locations" 
                    Style="{StaticResource PageTitleStyle}"/>
 
@@ -36,10 +36,9 @@
             <CollectionView.EmptyView>
                 <ContentView>
                     <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
-                                     Style="{StaticResource EmptyListLayout}">
-
+                                         Style="{StaticResource EmptyListLayout}">
                         <Label Text="{Binding EmptyStateMessage}"
-                           Style="{StaticResource EmptyListLabel}"/>
+                               Style="{StaticResource EmptyListLabel}"/>
                     </VerticalStackLayout>
                 </ContentView>
             </CollectionView.EmptyView>
@@ -54,57 +53,15 @@
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="model:StorageLocation">
-
-                    <Grid Style="{StaticResource ListItemWrapperStyle}">
-
-                        <SwipeView>
-                            <SwipeView.LeftItems>
-                                <SwipeItems>
-                                    <SwipeItem Text="Edit" 
-                                               BackgroundColor="{StaticResource AccentColor}" 
-                                               Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}" 
-                                               CommandParameter="{Binding .}" />
-                                </SwipeItems>
-                            </SwipeView.LeftItems>
-
-                            <SwipeView.RightItems>
-                                <SwipeItems>
-                                    <SwipeItem Text="Delete" 
-                                               BackgroundColor="{StaticResource DangerColor}" 
-                                               Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}" 
-                                               CommandParameter="{Binding .}" />
-                                </SwipeItems>
-                            </SwipeView.RightItems>
-
-                            <Border Style="{StaticResource CardStyle}">
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer 
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToLocationDetailsCommand}"
-                                        CommandParameter="{Binding .}" />
-                                </Border.GestureRecognizers>
-
-                                <Grid ColumnDefinitions="*, Auto">
-
-                                    <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
-                                        <Label Text="{Binding Name}" 
-                                               Style="{StaticResource ListTitleStyle}"/>
-
-                                        <Label Text="{Binding Description}"
-                                               Style="{StaticResource ListSubtitleStyle}"
-                                               MaxLines="2"
-                                               IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
-                                    </VerticalStackLayout>
-
-                                    <Label Grid.Column="1" 
-                                           Text="›" 
-                                           FontSize="24" 
-                                           TextColor="{DynamicResource TextSecondaryColor}" 
-                                           VerticalOptions="Center"
-                                           Margin="10,0,0,0"/>
-                                </Grid>
-                            </Border>
-                        </SwipeView>
-                    </Grid>
+                    <components:InventoryCardView 
+                        Title="{Binding Name}"
+                        Description="{Binding Description}"
+                        ContentMargin="0"
+                        LeftSwipeText="Edit"
+                        LeftSwipeColor="{DynamicResource PrimaryColor}"
+                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToLocationDetailsCommand}"
+                        LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
+                        RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

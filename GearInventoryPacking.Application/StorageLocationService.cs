@@ -115,17 +115,23 @@ namespace GearInventoryPacking.Application
         {
             if (location == null) throw new ArgumentNullException("Cannot get visible content, location is null.");
 
-            // Logic: Show items/containers that are physically here AND are not inside another container.
+            List<StorageContentDTO> visibleContent = [];
 
             var visibleContainers = location.CurrentContainers?
                 .Where(c => c.CurrentParentContainerId == null)
                 ?? Enumerable.Empty<StorageContainer>();
 
+            var childContainers = visibleContainers.Select(StorageContentFactory.Create).ToList();
+            visibleContent.AddRange(childContainers);
+
             var visibleItems = location.CurrentItems?
                 .Where(i => i.CurrentContainerId == null)
                 ?? Enumerable.Empty<Item>();
 
-            return StorageContentFactory.CreateCombinedList(visibleContainers, visibleItems);
+            var childItems = visibleItems.Select(StorageContentFactory.Create).ToList();
+            visibleContent.AddRange(childItems);
+
+            return visibleContent;
         }
 
         public Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)

@@ -171,11 +171,7 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 8" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="Margin" Value="2" />
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="{DynamicResource TextPrimaryColor}" Offset="0,2" Opacity="0.1" Radius="3"/>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Shadow" Value="{DynamicResource PillShadow}" />
     </Style>
 
     <!-- TAB LABEL -->
@@ -194,11 +190,7 @@
         <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
         <Setter Property="Padding" Value="15"/>
         <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}"/>
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="{DynamicResource TextPrimaryColor}" Offset="0,2" Opacity="0.1" Radius="5"/>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Shadow" Value="{DynamicResource CardShadow}" />
     </Style>
 
     <!-- #######  3.LIST RELATED STYLES ######## -->
@@ -297,22 +289,14 @@
         <Setter Property="HorizontalOptions" Value="End" />
         <Setter Property="VerticalOptions" Value="End" />
         <Setter Property="Margin" Value="0,0,20,50" />
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="{DynamicResource PrimaryColor}" Offset="0,4" Opacity="0.4" Radius="8"/>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Shadow" Value="{DynamicResource FabShadow}" />
     </Style>
     <!-- BOTTOM BAR CONTAINER -->
     <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
         <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
         <Setter Property="HeightRequest" Value="40" />
         <Setter Property="VerticalOptions" Value="End" />
-        <Setter Property="Shadow">
-            <Setter.Value>
-                <Shadow Brush="Black" Offset="0,-2" Opacity="0.1" Radius="8"/>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Shadow" Value="{DynamicResource BottomBarShadow}" />
     </Style>
     
     <!-- BOTTOM BAR Actions-->

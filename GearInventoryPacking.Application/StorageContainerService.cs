@@ -134,10 +134,19 @@ namespace GearInventoryPacking.Application
 
         public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
         {
-            return StorageContentFactory.CreateCombinedList(
-                container.CurrentChildContainers ?? new List<StorageContainer>(),
-                container.CurrentItems ?? new List<Item>()
-            );
+            List<StorageContentDTO> visibleContent = [];
+            var childContainers = container.CurrentChildContainers
+                .Select(StorageContentFactory.Create)
+                .ToList();
+
+            var childItems = container.CurrentItems
+                .Select(StorageContentFactory.Create)
+                .ToList();
+
+            visibleContent.AddRange(childContainers);
+            visibleContent.AddRange(childItems);
+
+            return visibleContent;
         }
 
         public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromContainerAsync(StorageContainer container)

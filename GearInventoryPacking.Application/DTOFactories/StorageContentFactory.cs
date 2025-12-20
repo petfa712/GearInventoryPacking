@@ -1,6 +1,7 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
+using System.ComponentModel;
 
 namespace GearInventoryPacking.Application.DTOFactories
 {
@@ -10,13 +11,12 @@ namespace GearInventoryPacking.Application.DTOFactories
         {
             if (container == null) throw new ArgumentNullException(nameof(container));
 
-            var subtitle = container.Description ?? string.Empty;
-
             return new StorageContentDTO
             {
                 Id = container.Id,
                 Name = container.Name ?? "Unnamed Container",
-                Subtitle = subtitle,
+                Subtitle = container.Description ?? string.Empty,
+                LocationPath = container.CurrentStorageLocation?.Name ?? string.Empty,
                 IconDisplay = "📦",
                 IsContainer = true
             };
@@ -24,52 +24,17 @@ namespace GearInventoryPacking.Application.DTOFactories
 
         public static StorageContentDTO Create(Item item)
         {
-            ArgumentNullException.ThrowIfNull(item);
-
-            // Logic: Prioritize Description, fallback to Weight if available
-            string subtitle = !string.IsNullOrWhiteSpace(item.Description)
-                ? item.Description
-                : item.WeightGrams > 0 ? $"{item.WeightGrams}g" : "No description";
+            if (item == null) throw new ArgumentNullException(nameof(item));
 
             return new StorageContentDTO
             {
                 Id = item.Id,
                 Name = item.Name ?? "Unnamed Item",
-                Subtitle = subtitle,
+                Subtitle = item.Description ?? string.Empty,
+                LocationPath = item.CurrentStorageLocation?.Name ?? string.Empty,
                 IconDisplay = "🛠️",
                 IsContainer = false,
             };
-        }
-
-        public static IEnumerable<StorageContentDTO> CreateList(IEnumerable<StorageContainer> containers)
-        {
-            if (containers == null) return new List<StorageContentDTO>();
-            return containers.Select(Create).ToList();
-        }
-
-        public static IEnumerable<StorageContentDTO> CreateList(IEnumerable<Item> items)
-        {
-            if (items == null) return new List<StorageContentDTO>();
-            return items.Select(Create).ToList();
-        }
-
-        public static IEnumerable<StorageContentDTO> CreateCombinedList(
-            IEnumerable<StorageContainer> containers,
-            IEnumerable<Item> items)
-        {
-            var result = new List<StorageContentDTO>();
-
-            if (containers != null)
-            {
-                result.AddRange(CreateList(containers));
-            }
-
-            if (items != null)
-            {
-                result.AddRange(CreateList(items));
-            }
-
-            return result;
         }
     }
 }

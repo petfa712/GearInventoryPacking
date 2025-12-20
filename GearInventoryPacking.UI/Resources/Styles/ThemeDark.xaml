@@ -22,5 +22,13 @@
     <Color x:Key="TertiaryColor">#B39DDB</Color>
     <Color x:Key="DangerColor">#CF6679</Color>
     <Color x:Key="WarningColor">#FFB74D</Color>
+    
+    <!-- SHADOWS -->
+    <!-- Dark Mode: Shadows removed for sharpness -->
+    <Shadow x:Key="CardShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
+    <Shadow x:Key="FabShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
+    <Shadow x:Key="BottomBarShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
+    <Shadow x:Key="PillShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
+
 
 </ResourceDictionary>

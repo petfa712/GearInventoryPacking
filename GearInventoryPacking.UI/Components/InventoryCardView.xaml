@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.InventoryCardView"
+             x:Name="ThisView">
+
+    <Grid Style="{StaticResource ListItemWrapperStyle}">
+
+        <SwipeView IsEnabled="{Binding IsSwipeEnabled, Source={x:Reference ThisView}}"
+                   BackgroundColor="Transparent">
+
+            <SwipeView.LeftItems>
+                <SwipeItems Mode="Reveal">
+                    <SwipeItem Text="{Binding LeftSwipeText, Source={x:Reference ThisView}}" 
+                               BackgroundColor="{Binding LeftSwipeColor, Source={x:Reference ThisView}}" 
+                               Command="{Binding LeftSwipeCommand, Source={x:Reference ThisView}}"
+                               CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}" />
+                </SwipeItems>
+            </SwipeView.LeftItems>
+
+            <SwipeView.RightItems>
+                <SwipeItems Mode="Reveal">
+                    <SwipeItem Text="{Binding RightSwipeText, Source={x:Reference ThisView}}" 
+                               BackgroundColor="{Binding RightSwipeColor, Source={x:Reference ThisView}}" 
+                               Command="{Binding RightSwipeCommand, Source={x:Reference ThisView}}"
+                               CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}"
+                               IsVisible="{Binding IsRightSwipeVisible, Source={x:Reference ThisView}}"/>
+                </SwipeItems>
+            </SwipeView.RightItems>
+
+            <Border Style="{StaticResource CardStyle}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference ThisView}}" 
+                                          CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}" />
+                </Border.GestureRecognizers>
+
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <!-- Icon Box -->
+                    <Border Grid.Column="0" 
+                            Style="{StaticResource ListIconBoxStyle}"
+                            IsVisible="{Binding Icon, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}">
+                        <Label Text="{Binding Icon, Source={x:Reference ThisView}}" 
+                               HorizontalOptions="Center" 
+                               VerticalOptions="Center" 
+                               FontSize="20"/>
+                    </Border>
+
+                    <!-- Text Content -->
+                    <VerticalStackLayout Grid.Column="1" 
+                                         VerticalOptions="Center" 
+                                         Spacing="2"
+                                         Margin="{Binding ContentMargin, Source={x:Reference ThisView}}">
+
+                        <Label Text="{Binding Title, Source={x:Reference ThisView}}" 
+                               Style="{StaticResource ListTitleStyle}"/>
+
+                        <Label Text="{Binding Description, Source={x:Reference ThisView}}" 
+                               Style="{StaticResource ListSubtitleStyle}"
+                               MaxLines="2"
+                               IsVisible="{Binding Description, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}"/>
+
+                        
+                        <HorizontalStackLayout Spacing="4" 
+                                               Margin="0,4,0,0"
+                                               IsVisible="{Binding LocationName, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}">
+                            <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
+                            <Label Text="{Binding LocationName, Source={x:Reference ThisView}}" 
+                                   Style="{StaticResource ListLocationTextStyle}"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2" 
+                           Text="›" 
+                           FontSize="24" 
+                           TextColor="{DynamicResource TextSecondaryColor}" 
+                           VerticalOptions="Center"
+                           IsVisible="{Binding ShowNavigationArrow, Source={x:Reference ThisView}}"/>
+                </Grid>
+            </Border>
+        </SwipeView>
+    </Grid>
+</ContentView>

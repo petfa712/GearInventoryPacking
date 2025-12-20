@@ -116,5 +116,12 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             if (container == null) return;
             await NavigationService.GoToViewContainerAsync(container.Id);
         }
+
+        [RelayCommand]
+        private async Task MoveContainer(StorageContainer container)
+        {
+            if(container  == null) return;
+            await NavigationService.GoToMoveContainerAsync(container.Id);
+        }
     }
 }

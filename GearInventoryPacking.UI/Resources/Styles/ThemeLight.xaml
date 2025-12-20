@@ -33,5 +33,12 @@
     <Color x:Key="DangerColor">#B00020</Color>
     <!-- Bright Red -->
     <Color x:Key="WarningColor">#F57C00</Color>
+    
+    <!-- SHADOWS -->
+    <!-- Light Mode: Soft, visible shadows -->
+    <Shadow x:Key="CardShadow" Brush="Black" Offset="0,2" Radius="5" Opacity="0.15" />
+    <Shadow x:Key="FabShadow" Brush="{DynamicResource PrimaryColor}" Offset="0,4" Radius="10" Opacity="0.3" />
+    <Shadow x:Key="BottomBarShadow" Brush="Black" Offset="0,-2" Radius="5" Opacity="0.1" />
+    <Shadow x:Key="PillShadow" Brush="Black" Offset="0,2" Opacity="0.1" Radius="3" />
 
 </ResourceDictionary>

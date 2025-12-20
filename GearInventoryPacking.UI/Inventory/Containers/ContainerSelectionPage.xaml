@@ -4,6 +4,7 @@
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Containers"
              xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainerSelectionPage"
              x:DataType="vm:ContainerSelectionViewModel"
              Title="Select Container"
@@ -11,7 +12,6 @@
              Shell.PresentationMode="ModalAnimated"
              BackgroundColor="{DynamicResource PageBackgroundColor}"
              Shell.NavBarIsVisible="False">
-    
 
     <Shell.BackButtonBehavior>
         <BackButtonBehavior Command="{Binding CancelCommand}"/>
@@ -20,7 +20,6 @@
     <Grid RowDefinitions="Auto, *, Auto">
 
         <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
-
             <Label Text="Select Container" 
                    Style="{StaticResource PageTitleStyle}" 
                    VerticalOptions="Center"/>
@@ -61,55 +60,27 @@
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="model:StorageContainer">
-                    <Grid Style="{StaticResource ListItemWrapperStyle}">
-
-                        <Border Style="{StaticResource CardStyle}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainerSelectionViewModel}}, Path=SelectContainerCommand}"
-                                                      CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-
-                            <Grid ColumnDefinitions="*, Auto, Auto">
-
-                                <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="4">
-
-                                    <Label Text="{Binding Name}" Style="{StaticResource ListTitleStyle}"/>
-
-                                    <Label Text="{Binding Description}"
-                                           Style="{StaticResource ListSubtitleStyle}"
-                                           MaxLines="2"
-                                           IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
-
-                                    <HorizontalStackLayout Spacing="4" Margin="0,4,0,0">
-                                        <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
-                                        <Label Text="{Binding CurrentStorageLocation.Name, TargetNullValue='Unknown'}" 
-                                               Style="{StaticResource ListLocationTextStyle}"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-
-                                <Label Grid.Column="2" 
-                                       Text="›" 
-                                       FontSize="24" 
-                                       TextColor="{DynamicResource TextSecondaryColor}" 
-                                       VerticalOptions="Center"
-                                       Margin="10,0,0,0"/>
-                            </Grid>
-                        </Border>
-                    </Grid>
+                    <components:InventoryCardView 
+                        Title="{Binding Name}"
+                        Description="{Binding Description}"
+                        LocationName="{Binding CurrentStorageLocation.Name, TargetNullValue='Unknown'}"
+                        ContentMargin="0"
+                        IsSwipeEnabled="False"
+                        IsRightSwipeVisible="False"
+                        ShowNavigationArrow="False"
+                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainerSelectionViewModel}}, Path=SelectContainerCommand}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
         <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
             <Grid ColumnDefinitions="*, *, *" Padding="15,0">
-
                 <Button Grid.Column="0" 
                         Text="Cancel"
                         Style="{StaticResource CancelActionStyle}"
                         Command="{Binding CancelCommand}"
                         HorizontalOptions="Start" 
                         VerticalOptions="Center"/>
-
             </Grid>
         </Grid>
 
