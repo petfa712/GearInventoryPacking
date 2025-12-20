@@ -42,7 +42,7 @@
         <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondaryColor}" />
         <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
         <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="Background" Value="{DynamicResource PageBackgroundColor}" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundColor}" />
         <Setter Property="CancelButtonColor" Value="{DynamicResource TextSecondaryColor}" />
     </Style>
 
