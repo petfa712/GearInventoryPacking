@@ -313,6 +313,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private async Task MoveContent(StorageContentDTO content) => await Shell.Current.DisplayAlert("Move", "Not Implemented", "OK");
 
+        [RelayCommand]
+        private async Task BringContentHere(StorageContentDTO content) => await Shell.Current.DisplayAlert("Move", "Not Implemented", "OK");
+
         // --- Helpers ---
         partial void OnContainerNameChanged(string value)
         {

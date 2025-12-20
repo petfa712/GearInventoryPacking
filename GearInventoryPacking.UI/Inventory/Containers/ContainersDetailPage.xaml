@@ -121,7 +121,6 @@
                                         </Border>
                                     </Grid>
 
-                                    <!-- Expected/Home Location -->
                                     <HorizontalStackLayout Spacing="10" Opacity="0.6" Margin="24,0,0,0">
                                         <Label Text="Home:" 
                                                TextColor="{DynamicResource TextSecondaryColor}" 
@@ -279,7 +278,6 @@
                                                 </DataTrigger>
                                             </Button.Triggers>
                                         </Button>
-
                                     </Grid>
                                 </Grid>
                             </Border>
@@ -391,9 +389,25 @@
                             <SwipeView.LeftItems>
                                 <SwipeItems>
                                     <SwipeItem Text="Move" BackgroundColor="{StaticResource AccentColor}" 
-                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=MoveContentCommand}" CommandParameter="{Binding .}" />
+                                               Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=MoveContentCommand}" 
+                                               CommandParameter="{Binding .}" />
                                 </SwipeItems>
                             </SwipeView.LeftItems>
+                            <SwipeView.Triggers>
+                                <DataTrigger TargetType="SwipeView" 
+                                             Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=IsMissingTabActive}" 
+                                             Value="True">
+                                    <Setter Property="LeftItems">
+                                        <SwipeItems>
+                                            <SwipeItem Text="Bring here" BackgroundColor="{StaticResource PrimaryColor}" 
+                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainersDetailViewModel}}, Path=BringContentHereCommand
+                                                }" 
+                                                       CommandParameter="{Binding .}" />
+                                        </SwipeItems>
+                                    </Setter>
+                                </DataTrigger>
+                            </SwipeView.Triggers>
+
                             <SwipeView.RightItems>
                                 <SwipeItems>
                                     <SwipeItem Text="Delete" BackgroundColor="{StaticResource DangerColor}" 
