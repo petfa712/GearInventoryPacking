@@ -121,33 +121,34 @@ namespace GearInventoryPacking.Application
                 .Where(c => c.CurrentParentContainerId == null)
                 ?? Enumerable.Empty<StorageContainer>();
 
-            var childContainers = visibleContainers.Select(StorageContentFactory.Create).ToList();
+            var childContainers = visibleContainers
+                .Select(c => StorageContentFactory.Create(c)).ToList();
+
             visibleContent.AddRange(childContainers);
 
             var visibleItems = location.CurrentItems?
                 .Where(i => i.CurrentContainerId == null)
                 ?? Enumerable.Empty<Item>();
 
-            var childItems = visibleItems.Select(StorageContentFactory.Create).ToList();
+            var childItems = visibleItems.Select(i => StorageContentFactory.Create(i)).ToList();
             visibleContent.AddRange(childItems);
 
             return visibleContent;
         }
 
-        public Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)
+        public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)
         {
             if (location == null) throw new ArgumentNullException("Cannot get missing content, location is null.");
 
             var expectedContainers = location.DefaultContainers ?? new List<StorageContainer>();
             var expectedItems = location.DefaultItems ?? new List<Item>();
 
-            var missingContent = contentHierarchyService.DetermineMissingContent(
+            return await contentHierarchyService.DetermineMissingContentAsync(
                 expectedContainers,
                 expectedItems,
                 node => !node.CurrentLocationId.HasValue || node.CurrentLocationId.Value != location.Id
             );
 
-            return Task.FromResult(missingContent );
         }
     }
 }

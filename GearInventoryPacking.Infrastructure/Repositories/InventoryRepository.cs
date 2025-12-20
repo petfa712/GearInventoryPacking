@@ -144,6 +144,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
         }
+
+        public async Task<List<StorageContainer>> GetContainersByIdsAsync(List<int> ids)
+        {
+            return await context.Containers
+                .AsNoTracking()
+                .Where(container => ids.Contains(container.Id))
+                .ToListAsync();
+        }
+
         public async Task<StorageContainer?> GetContainerWithTrackingByIdAsync(int id)
         {
             return await context.Containers

@@ -2,6 +2,7 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
@@ -14,15 +15,18 @@ namespace GearInventoryPacking.Application
         private readonly ILogger<StorageContainerService> logger;
         private readonly IInventoryRepository repository;
         private readonly IContentHierarchyService contentHierarchyService;
+        private readonly IMaterializedPathsService pathsService;
 
         public StorageContainerService(
             ILogger<StorageContainerService> logger,
             IInventoryRepository inventoryRepository,
-            IContentHierarchyService contentHierarchyService)
+            IContentHierarchyService contentHierarchyService,
+            IMaterializedPathsService materializedPathsService)
         {
             this.logger = logger;
             this.repository = inventoryRepository;
             this.contentHierarchyService = contentHierarchyService;
+            this.pathsService = materializedPathsService;
         }
 
         // =================================================================
@@ -108,24 +112,18 @@ namespace GearInventoryPacking.Application
             return await repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
         }
 
-        public async Task<string> GetReadablePathAsync(int containerId, bool isDefaultPath)
+        public async Task<string> GetReadableCurrentPathAsync(StorageContainer container)
         {
-            var container = await repository
-                .GetContainerByIdAsync(containerId)
-                .ConfigureAwait(false);
+            if (container == null) throw new ArgumentNullException("GetReadableCurrentPathAsync called with null container.");
 
-            if (container == null) return "Unknown";
+            return await pathsService.GetReadablePathAsync(container.CurrentStorageLocationId, container.CurrentPath, container.Id);
+        }
 
-            var breadcrumbs = new List<string>();
+        public async Task<string> GetReadableDefaultPathAsync(StorageContainer container)
+        {
+            if (container == null) throw new ArgumentNullException("GetReadableCurrentPathAsync called with null container.");
 
-            var locationName = await GetRootLocationNameAsync(container, isDefaultPath).ConfigureAwait(false);
-            breadcrumbs.Add(locationName);
-
-            var containerPath = isDefaultPath ? container.DefaultPath : container.CurrentPath;
-            var parentNames = await GetParentContainerNamesAsync(containerPath, containerId).ConfigureAwait(false);
-            breadcrumbs.AddRange(parentNames);
-
-            return string.Join(" › ", breadcrumbs);
+            return await pathsService.GetReadablePathAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id);
         }
 
         // =================================================================
@@ -136,11 +134,11 @@ namespace GearInventoryPacking.Application
         {
             List<StorageContentDTO> visibleContent = [];
             var childContainers = container.CurrentChildContainers
-                .Select(StorageContentFactory.Create)
+                .Select(childContainer => StorageContentFactory.Create(childContainer))
                 .ToList();
 
             var childItems = container.CurrentItems
-                .Select(StorageContentFactory.Create)
+                .Select(childItems => StorageContentFactory.Create(childItems))
                 .ToList();
 
             visibleContent.AddRange(childContainers);
@@ -154,7 +152,7 @@ namespace GearInventoryPacking.Application
             var expectedContainers = await repository.GetContainerDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
             var expectedItems = await repository.GetItemDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
 
-            return contentHierarchyService.DetermineMissingContent(
+            return await contentHierarchyService.DetermineMissingContentAsync(
                 expectedContainers,
                 expectedItems,
                 isPhysicallyMissingPredicate: node =>
@@ -368,48 +366,6 @@ namespace GearInventoryPacking.Application
                     item.CurrentStorageLocationId = newLocationId;
                 }
             }
-        }
-
-        private async Task<string> GetRootLocationNameAsync(StorageContainer container, bool isDefaultPath)
-        {
-            int? locationId = isDefaultPath ? container.DefaultStorageLocationId : container.CurrentStorageLocationId;
-
-            if (!locationId.HasValue) return "Unknown Location";
-
-            var location = await repository.GetStorageLocationLightByIdAsync(locationId.Value).ConfigureAwait(false);
-
-            return location?.Name ?? "Unknown Location";
-        }
-
-        private async Task<List<string>> GetParentContainerNamesAsync(string pathString, int targetContainerId)
-        {
-
-            //TODO: Refactor why not one db call that gets them all instead of several? Or will they be in the wrong order? Perhaps get both id and name to a dict to be able to sort?
-            var names = new List<string>();
-            if (string.IsNullOrEmpty(pathString)) return names;
-
-            var ids = ParsePathToIds(pathString);
-
-            foreach (var id in ids)
-            {
-                if (id == targetContainerId) continue;
-                var name = await GetContainerNameAsync(id).ConfigureAwait(false);
-                if (!string.IsNullOrEmpty(name)) names.Add(name);
-            }
-
-            return names;
-        }
-
-        private List<int> ParsePathToIds(string pathString)
-        {
-            return pathString.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToList();
-        }
-
-        private async Task<string?> GetContainerNameAsync(int id)
-        {
-            //TODO: R refactor, add new repo method that only gets the name (see parent method. better to make one repo method that gets a list of names)
-            var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false);
-            return container?.Name;
         }
 
         private static bool IsNewContainer(int containerId) => containerId == 0;

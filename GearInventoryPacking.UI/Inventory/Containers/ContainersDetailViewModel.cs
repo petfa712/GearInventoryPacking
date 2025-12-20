@@ -153,8 +153,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 throw new StorageContainerNotFoundException($"Container {id} not found");
 
             currentContainer = container;
-            var currentLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: false);
-            var defaultLocationPath = await containerService.GetReadablePathAsync(container.Id, isDefaultPath: true);
+            var currentLocationPath = await containerService.GetReadableCurrentPathAsync(container);
+            var defaultLocationPath = await containerService.GetReadableDefaultPathAsync(container);
 
             await MainThread.InvokeOnMainThreadAsync(() =>
             {

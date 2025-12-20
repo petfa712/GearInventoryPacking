@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Maui;
 using GearInventoryPacking.Application;
+using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
@@ -96,6 +97,7 @@ public static class MauiProgram
         services.AddSingleton<IDebounceService, DebounceService>();
         services.AddTransient<DatabaseMigrationService>();
         services.AddTransient<IStorageContainerService, StorageContainerService>();
+        services.AddTransient<IMaterializedPathsService , MaterializedPathsService>();
     }
 
     private static void RegisterViewModelsAndPages(IServiceCollection services)

@@ -7,7 +7,7 @@ namespace GearInventoryPacking.Application.DTOFactories
 {
     public static class StorageContentFactory
     {
-        public static StorageContentDTO Create(StorageContainer container)
+        public static StorageContentDTO Create(StorageContainer container, string? locationPath = null)
         {
             if (container == null) throw new ArgumentNullException(nameof(container));
 
@@ -16,13 +16,13 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Id = container.Id,
                 Name = container.Name ?? "Unnamed Container",
                 Subtitle = container.Description ?? string.Empty,
-                LocationPath = container.CurrentStorageLocation?.Name ?? string.Empty,
+                LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "📦",
                 IsContainer = true
             };
         }
 
-        public static StorageContentDTO Create(Item item)
+        public static StorageContentDTO Create(Item item, string? locationPath = null)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
 
@@ -31,7 +31,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Id = item.Id,
                 Name = item.Name ?? "Unnamed Item",
                 Subtitle = item.Description ?? string.Empty,
-                LocationPath = item.CurrentStorageLocation?.Name ?? string.Empty,
+                LocationPath = locationPath ?? string.Empty,
                 IconDisplay = "🛠️",
                 IsContainer = false,
             };

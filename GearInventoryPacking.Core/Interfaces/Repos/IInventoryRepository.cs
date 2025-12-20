@@ -32,5 +32,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix);
         Task<StorageContainer?> GetContainerWithTrackingByIdAsync(int id);
         void ClearTracker();
+        Task<List<StorageContainer>> GetContainersByIdsAsync(List<int> ids);
     }
 }
