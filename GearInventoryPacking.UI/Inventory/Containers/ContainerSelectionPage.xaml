@@ -66,7 +66,6 @@
                         LocationName="{Binding CurrentStorageLocation.Name, TargetNullValue='Unknown'}"
                         ContentMargin="0"
                         IsSwipeEnabled="False"
-                        IsRightSwipeVisible="False"
                         ShowNavigationArrow="False"
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:ContainerSelectionViewModel}}, Path=SelectContainerCommand}" />
                 </DataTemplate>

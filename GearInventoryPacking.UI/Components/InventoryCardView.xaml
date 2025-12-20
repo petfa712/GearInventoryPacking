@@ -4,9 +4,39 @@
              x:Class="GearInventoryPacking.UI.Components.InventoryCardView"
              x:Name="ThisView">
 
+    <ContentView.Resources>
+        <ControlTemplate x:Key="CardContentTemplate">
+            <Grid ColumnDefinitions="Auto, *, Auto" 
+                  BindingContext="{Binding Source={x:Reference ThisView}}"
+                  Padding="0"
+                  Margin="0">
+                <Border Grid.Column="0" 
+                        Style="{StaticResource ListIconBoxStyle}"
+                        IsVisible="{Binding Icon, Converter={StaticResource StringHasContentConverter}}">
+                    <Label Text="{Binding Icon}" HorizontalOptions="Center" VerticalOptions="Center" FontSize="20"/>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2" Margin="{Binding ContentMargin}">
+                    <Label Text="{Binding Title}" Style="{StaticResource ListTitleStyle}"/>
+                    <Label Text="{Binding Description}" Style="{StaticResource ListSubtitleStyle}" MaxLines="2"
+                           IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+                    <HorizontalStackLayout Spacing="4" Margin="0,4,0,0"
+                                           IsVisible="{Binding LocationName, Converter={StaticResource StringHasContentConverter}}">
+                        <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
+                        <Label Text="{Binding LocationName}" Style="{StaticResource ListLocationTextStyle}"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+                <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{DynamicResource TextSecondaryColor}" 
+                       VerticalOptions="Center" IsVisible="{Binding ShowNavigationArrow}"/>
+            </Grid>
+        </ControlTemplate>
+    </ContentView.Resources>
+
     <Grid Style="{StaticResource ListItemWrapperStyle}">
 
-        <SwipeView IsEnabled="{Binding IsSwipeEnabled, Source={x:Reference ThisView}}"
+        <SwipeView IsVisible="{Binding IsSwipeEnabled, Source={x:Reference ThisView}}"
+                   IsEnabled="{Binding IsSwipeEnabled, Source={x:Reference ThisView}}"
                    BackgroundColor="Transparent">
 
             <SwipeView.LeftItems>
@@ -20,8 +50,8 @@
 
             <SwipeView.RightItems>
                 <SwipeItems Mode="Reveal">
-                    <SwipeItem Text="{Binding RightSwipeText, Source={x:Reference ThisView}}" 
-                               BackgroundColor="{Binding RightSwipeColor, Source={x:Reference ThisView}}" 
+                    <SwipeItem Text="Delete" 
+                               BackgroundColor="{DynamicResource DangerColor}" 
                                Command="{Binding RightSwipeCommand, Source={x:Reference ThisView}}"
                                CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}"
                                IsVisible="{Binding IsRightSwipeVisible, Source={x:Reference ThisView}}"/>
@@ -33,50 +63,23 @@
                     <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference ThisView}}" 
                                           CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}" />
                 </Border.GestureRecognizers>
-
-                <Grid ColumnDefinitions="Auto, *, Auto">
-                    <!-- Icon Box -->
-                    <Border Grid.Column="0" 
-                            Style="{StaticResource ListIconBoxStyle}"
-                            IsVisible="{Binding Icon, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}">
-                        <Label Text="{Binding Icon, Source={x:Reference ThisView}}" 
-                               HorizontalOptions="Center" 
-                               VerticalOptions="Center" 
-                               FontSize="20"/>
-                    </Border>
-
-                    <!-- Text Content -->
-                    <VerticalStackLayout Grid.Column="1" 
-                                         VerticalOptions="Center" 
-                                         Spacing="2"
-                                         Margin="{Binding ContentMargin, Source={x:Reference ThisView}}">
-
-                        <Label Text="{Binding Title, Source={x:Reference ThisView}}" 
-                               Style="{StaticResource ListTitleStyle}"/>
-
-                        <Label Text="{Binding Description, Source={x:Reference ThisView}}" 
-                               Style="{StaticResource ListSubtitleStyle}"
-                               MaxLines="2"
-                               IsVisible="{Binding Description, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}"/>
-
-                        
-                        <HorizontalStackLayout Spacing="4" 
-                                               Margin="0,4,0,0"
-                                               IsVisible="{Binding LocationName, Source={x:Reference ThisView}, Converter={StaticResource StringHasContentConverter}}">
-                            <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
-                            <Label Text="{Binding LocationName, Source={x:Reference ThisView}}" 
-                                   Style="{StaticResource ListLocationTextStyle}"/>
-                        </HorizontalStackLayout>
-                    </VerticalStackLayout>
-
-                    <Label Grid.Column="2" 
-                           Text="›" 
-                           FontSize="24" 
-                           TextColor="{DynamicResource TextSecondaryColor}" 
-                           VerticalOptions="Center"
-                           IsVisible="{Binding ShowNavigationArrow, Source={x:Reference ThisView}}"/>
-                </Grid>
+                <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
             </Border>
         </SwipeView>
+
+        <!-- BRANCH B: PLAIN MODE (Used for Selection Modal) -->
+        <!-- 
+             Switching visibility here is the most stable way to disable swiping 
+             without causing layout cycle exceptions in CollectionViews.
+        -->
+        <Border IsVisible="{Binding IsSwipeEnabled, Source={x:Reference ThisView}, Converter={StaticResource InvertedBoolConverter}}"
+                Style="{StaticResource CardStyle}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference ThisView}}" 
+                                      CommandParameter="{Binding BindingContext, Source={x:Reference ThisView}}" />
+            </Border.GestureRecognizers>
+            <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
+        </Border>
+
     </Grid>
 </ContentView>
