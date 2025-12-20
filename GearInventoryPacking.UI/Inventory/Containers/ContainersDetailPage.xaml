@@ -93,7 +93,7 @@
                                                    VerticalOptions="Center"/>
 
                                             <Label Text="{Binding CurrentLocationPathDisplay}" 
-                                                   TextColor="{StaticResource TextSecondaryColor}" 
+                                                   TextColor="{DynamicResource TextSecondaryColor}" 
                                                    FontSize="14"
                                                    VerticalOptions="Center"/>
                                         </HorizontalStackLayout>
@@ -279,7 +279,7 @@
                                                 </DataTrigger>
                                             </Button.Triggers>
                                         </Button>
-                                      
+
                                     </Grid>
                                 </Grid>
                             </Border>
