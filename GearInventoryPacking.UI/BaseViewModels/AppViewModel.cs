@@ -101,11 +101,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
             }
 
             // 2. Confirm
-            if (!await DialogService.ConfirmAsync("Confirm", $"Delete {name}?")) return;
 
             // 3. Act
             await SafeExecuteAsync(async () =>
             {
+                if (!await DialogService.ConfirmAsync("Confirm", $"Delete {name}?")) return;
+
                 Logger.LogInformation($"Deleting {typeof(T).Name}  {name} with ID: {id}.");
                 await deleteAction(entity);
                 Logger.LogInformation($"Deleted {typeof(T).Name} {name} with ID: {id}.");

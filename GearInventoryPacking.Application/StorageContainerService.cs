@@ -2,6 +2,7 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -161,6 +162,14 @@ namespace GearInventoryPacking.Application
             );
         }
 
+        public bool DoesContainerHaveContent(StorageContainer container)
+        {
+            return container.CurrentChildContainers.Count != 0 ||
+                container.CurrentItems.Count != 0 ||
+                container.DefaultChildContainers.Count != 0 ||
+                container.DefaultItems.Count != 0;
+        }
+
         public void Clear()
         {
             repository.ClearTracker();
@@ -317,8 +326,8 @@ namespace GearInventoryPacking.Application
 
         private async Task UpdateDescendantAsync(string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId, int? newLocationId)
         {
-            var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
-            var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
+            var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
+            var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
 
             var descendantsOnly = affectedContainers.Where(c => c.Id != excludedContainerId).ToList();
 
@@ -381,13 +390,26 @@ namespace GearInventoryPacking.Application
         // TODOs / NOT IMPLEMENTED
         // =================================================================
 
-        public Task DeleteContainerAsync(int containerId) => throw new NotImplementedException();
-        public bool DoesContainerHaveContent(StorageContainer container)
+        public async Task DeleteContainerAsync(int containerId)
         {
-            return container.CurrentChildContainers.Count != 0 ||
-                container.CurrentItems.Count != 0 ||
-                container.DefaultChildContainers.Count != 0 ||
-                container.DefaultItems.Count != 0;
+            try
+            {
+                var containerName = await repository
+                    .DeleteContainerAsync(containerId)
+                    .ConfigureAwait(false);
+
+                logger.LogWarning($"Container {containerName} with ID: {containerId} successfully deleted.");
+            }
+            catch (StorageLocationNotFoundException e)
+            {
+                logger.LogWarning(e, $"Attempted to delete non-exsisten container ID:{containerId}.");
+                throw;
+            }
+            catch (CannotDeleteLocationException e)
+            {
+                logger.LogError(e, $"Failed to delete container ID: {containerId}");
+                throw;
+            }
         }
     }
 }

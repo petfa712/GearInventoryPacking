@@ -33,5 +33,9 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<StorageContainer?> GetContainerWithTrackingByIdAsync(int id);
         void ClearTracker();
         Task<List<StorageContainer>> GetContainersByIdsAsync(List<int> ids);
+        Task<string> DeleteContainerAsync(int containerId);
+        Task<string> DeleteItemAsync(int itemId);
+        Task<List<Item>> GetItemDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
+        Task<List<StorageContainer>> GetContainerDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
     }
 }

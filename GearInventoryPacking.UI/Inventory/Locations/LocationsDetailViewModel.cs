@@ -57,8 +57,10 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             IDialogService dialogService,
             INavigationService navigationService,
             INotificationService notificationService,
-            IInventoryMovementService inventoryMovementService)
-            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService)
+            IInventoryMovementService inventoryMovementService,
+            IStorageContainerService containerService,
+            IItemService itemService)
+            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService)
         {
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);
@@ -156,13 +158,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         {
 #warning TODO: AddNewItem from location view once add item functionality is present in item detail view
             await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
-        }
-
-        [RelayCommand]
-        private async Task DeleteContent()
-        {
-#warning TODO: Add content delete once item and container has delete functionality.
-            await Shell.Current.DisplayAlert("Delete", $"Delete ContentName (Not Implemented Yet)", "OK");
         }
 
         [RelayCommand]

@@ -29,8 +29,8 @@ namespace GearInventoryPacking.Application
 
         public async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
         {
-            var affectedContainers = await repository.GetContainerDescendantsByPathAsync(oldPrefix, false).ConfigureAwait(false);
-            var affectedItems = await repository.GetItemDescendantsByPathAsync(oldPrefix, false).ConfigureAwait(false);
+            var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
+            var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
 
             // Exclude the root container we just moved manually
             var subContainers = affectedContainers.Where(c => c.Id != rootMovedId).ToList();

@@ -42,22 +42,51 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
+        public async Task<string> DeleteItemAsync(int itemId)
+        {
+            var item = await context.Items
+                .FindAsync(itemId)
+                .ConfigureAwait(false);
+
+            if (item == null)
+            {
+                throw new ItemNotFoundException($"Cannot delet item with ID:{itemId}. Item does not exist.");
+            }
+            try
+            {
+                var name = item.Name;
+                context.Items.Remove(item);
+
+                await context.SaveChangesAsync().ConfigureAwait(false);
+                return name;
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(ex, $"Database error deleting item {item.Name}. Likely due to foreign key constraint.", itemId);
+
+                throw new CannotDeleteItemException(
+                $"Database error deleting item {item.Name}. Likely due to foreign key constraint.", ex);
+            }
+        }
+
         public async Task<Item?> GetItemByIdAsync(int itemId)
         {
             return await context.Items
-                .FindAsync(itemId)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Id == itemId)
                 .ConfigureAwait(false);
         }
 
         public async Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId)
         {
             return await context.Items
+                .AsNoTracking()
                 .Include(item => item.CurrentContainer)
                 .Include(item => item.CurrentStorageLocation)
                 .Include(item => item.DefaultContainer)
                 .Include(item => item.DefaultStorageLocation)
                 .Include(item => item.ItemTags)
-                .FirstOrDefaultAsync()
+                .FirstOrDefaultAsync(item => item.Id == itemId)
                 .ConfigureAwait(false);
         }
 
@@ -102,6 +131,33 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             {
                 logger.LogError(ex, $"Database error updating container {container.Id} ({container.Name})");
                 throw new Exception($"Database error updating container: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<string> DeleteContainerAsync(int containerId)
+        {
+            var container = await context.Containers
+                .FindAsync(containerId)
+                .ConfigureAwait(false);
+
+            if (container == null)
+            {
+                throw new StorageContainerNotFoundException($"Cannot delet container with ID:{containerId}. Container does not exist.");
+            }
+            try
+            {
+                var name = container.Name;
+                context.Containers.Remove(container);
+
+                await context.SaveChangesAsync().ConfigureAwait(false);
+                return name;
+            }
+            catch (DbUpdateException ex)
+            {
+                logger.LogError(ex, $"Database error deleting container {container.Name}. Likely due to foreign key constraint.", containerId);
+
+                throw new CannotDeleteContainerException(
+                $"Container {container.Name} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", ex);
             }
         }
 
@@ -167,6 +223,24 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             if (isDefaultPath)
             {
                 return await context.Containers
+                    .AsNoTracking()
+                    .Where(c => c.DefaultPath.StartsWith(pathPrefix))
+                    .ToListAsync()
+                    .ConfigureAwait(false);
+            }
+
+            return await context.Containers
+                .AsNoTracking()
+                .Where(c => c.CurrentPath.StartsWith(pathPrefix))
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
+
+        public async Task<List<StorageContainer>> GetContainerDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath)
+        {
+            if (isDefaultPath)
+            {
+                return await context.Containers
                     .Where(c => c.DefaultPath.StartsWith(pathPrefix))
                     .ToListAsync()
                     .ConfigureAwait(false);
@@ -179,6 +253,24 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         }
 
         public async Task<List<Item>> GetItemDescendantsByPathAsync(string pathPrefix, bool isDefaultPath)
+        {
+            if (isDefaultPath)
+            {
+                return await context.Items
+                    .AsNoTracking()
+                    .Where(i => i.DefaultPath.StartsWith(pathPrefix))
+                    .ToListAsync()
+                    .ConfigureAwait(false);
+            }
+
+            return await context.Items
+                .AsNoTracking()
+                .Where(i => i.CurrentPath.StartsWith(pathPrefix))
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
+
+        public async Task<List<Item>> GetItemDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath)
         {
             if (isDefaultPath)
             {
@@ -216,6 +308,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix)
         { 
             return await context.Items
+                .AsNoTracking()
                 .Where(i => i.DefaultPath.StartsWith(containerPathPrefix)
                          && !i.CurrentPath.StartsWith(containerPathPrefix))
                 .Include(i => i.CurrentStorageLocation)

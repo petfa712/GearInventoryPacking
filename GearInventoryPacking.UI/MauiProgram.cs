@@ -99,6 +99,7 @@ public static class MauiProgram
         services.AddTransient<IStorageContainerService, StorageContainerService>();
         services.AddTransient<IMaterializedPathsService , MaterializedPathsService>();
         services.AddTransient<IInventoryMovementService, InventoryMovementService>();
+        services.AddTransient<IItemService, ItemService>();
     }
 
     private static void RegisterViewModelsAndPages(IServiceCollection services)

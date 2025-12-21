@@ -78,8 +78,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             IDialogService dialogService,
             INavigationService navigationService,
             INotificationService notificationService,
-            IInventoryMovementService inventoryMovementService)
-            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService)
+            IInventoryMovementService inventoryMovementService,
+            IItemService itemService)
+            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
             this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof (inventoryMovementService));
@@ -309,9 +310,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private async Task AddNewItem() => await Shell.Current.DisplayAlert("Error", "Not implemented yet", "OK");
 
-        [RelayCommand]
-        private async Task DeleteContent(StorageContentDTO content) => await Shell.Current.DisplayAlert("Delete", "Not Implemented", "OK");
-        //if success remove(content) from allContainers and Observable collection. 
 
         [RelayCommand]
         private async Task GoToContentDetails(StorageContentDTO content) => await Shell.Current.DisplayAlert("Go to", "Not Implemented", "OK");

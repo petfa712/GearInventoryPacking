@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -14,6 +15,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
         where TEntity : class
     {
         private readonly IInventoryMovementService movementService;
+        private readonly IStorageContainerService containerService;
+        private readonly IItemService itemService;
         protected abstract TEntity? Entity { get; }
 
         private List<StorageContentDTO> visibleContentList = [];
@@ -30,14 +33,56 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService,
             INavigationService navigationService, INotificationService notificationService, 
-            IInventoryMovementService inventoryMovementService)
+            IInventoryMovementService inventoryMovementService,
+            IStorageContainerService storageContainerService,
+            IItemService itemService)
             : base(logger, dialogService, navigationService, notificationService) 
         {
             this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
+            this.containerService = storageContainerService ?? throw new ArgumentNullException(nameof(storageContainerService));
+            this.itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
         }
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
         protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
+
+        [RelayCommand]
+        protected async Task DeleteContent(StorageContentDTO content)
+        {
+            if (content == null) return;
+
+            if (content.ContentType == InventoryContentType.Container)
+            {
+                var container = await containerService.GetContainerWithContentAsync(content.Id);
+
+                await DeleteEntityAsync(
+                    container,
+                    container.Name,
+                    container.Id,
+                    c => containerService.DoesContainerHaveContent(c),
+                    async c => await containerService.DeleteContainerAsync(c.Id),
+                    onSuccess: () =>
+                    {
+                        SyncListsAfterAction(content, shouldBeVisible: false);
+                        NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
+                    });
+            }
+            else if(content.ContentType == InventoryContentType.Item) 
+            {
+                var item = await itemService.GetItemByIdAsync(content.Id);
+                await DeleteEntityAsync(
+                    item,
+                    item.Name,
+                    item.Id,
+                    hasContentCheck: null,
+                    deleteAction: async i => await itemService.DeleteItemAsync(i.Id),
+                    onSuccess: () =>
+                    {
+                        SyncListsAfterAction(content, shouldBeVisible: false);
+                        NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
+                    });                    
+            }
+        }
 
         [RelayCommand]
         protected void SwitchTab(string tabName)
@@ -70,9 +115,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
                 await NotificationService.ShowSnackbarAsync("Returned to Home location.");
 
-                DisplayContentList.Remove(content);
-                missingContentList.Remove(content);
-                visibleContentList.Add(content);
+                bool shouldBecomeVisible = content.DefaultContainer == EntityId;
+
+                SyncListsAfterAction(content, shouldBecomeVisible);
 
             }, "Failed to return container to home.");
         }
@@ -130,6 +175,19 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             EmptyStateMessage = UserMessages.GetEmptyStateMessage("contents", IsMissingTab: IsMissingTabActive);
             IsListEmpty = DisplayContentList.Count == 0;
+        }
+
+        private void SyncListsAfterAction(StorageContentDTO content, bool shouldBeVisible)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (shouldBeVisible) visibleContentList.Add(content);
+                else visibleContentList.Remove(content);
+
+                missingContentList.Remove(content);
+                DisplayContentList.Remove(content);
+                IsListEmpty = DisplayContentList.Count == 0;
+            });
         }
     }
 }
