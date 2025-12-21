@@ -310,12 +310,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private async Task AddNewItem() => await Shell.Current.DisplayAlert("Error", "Not implemented yet", "OK");
 
-
-        [RelayCommand]
-        private async Task GoToContentDetails(StorageContentDTO content) => await Shell.Current.DisplayAlert("Go to", "Not Implemented", "OK");
-        
-
-        
+      
         partial void OnContainerNameChanged(string value)
         {
             if (!string.IsNullOrEmpty(DuplicateNameWarning))

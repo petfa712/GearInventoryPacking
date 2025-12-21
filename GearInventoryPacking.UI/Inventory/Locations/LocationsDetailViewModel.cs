@@ -179,13 +179,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 onSuccess: async () => await GoBack());
         }
 
-        [RelayCommand]
-        private async Task GoToContentDetails()
-        {
-            await Shell.Current.DisplayAlert("Go to", $"Go to ContentName (Not Implemented Yet)", "OK");
-#warning add go to content once functionality is implemented
-        }
-
         private async Task CheckDuplicateNameAsync()
         {
             isNameDuplicate = false;

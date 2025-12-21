@@ -66,6 +66,26 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteContainerSelection, entityId: excludedContainerId);
         }
 
+        //public async Task GoToAddContentAsync(int contentId, InventoryContentType contentType, InventoryContentType parentContentType, int parentId)
+        //{
+        //    if(contentType == InventoryContentType.Container)
+        //    {
+        //        NavigateInternalAsync(RouteContainersDetail, entityId: contentId, contentType: contentType, parentContentType: parentContentType, parentId: parentId, StartInEditMode: true);
+        //    }
+        //}
+
+        public async Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType)
+        {
+            if (contentType == InventoryContentType.Container)
+            {
+                await GoToViewContainerAsync(contentId);
+            }
+            else if (contentType == InventoryContentType.Item)
+            {
+                //when the item detail page is created
+            }
+        }
+
         public async Task GoToMoveContainerAsync(int containerId)
         {
             await NavigateInternalAsync(RouteMoveContentModal, entityId: containerId, contentType: InventoryContentType.Container);
@@ -85,7 +105,7 @@ namespace GearInventoryPacking.UI.GUIServices
         }
 
 
-        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
+        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, InventoryContentType? parentContentType = null, int? parentId = null, bool? startEditing = null)
         {
             var parameters = new Dictionary<string, object>();
 

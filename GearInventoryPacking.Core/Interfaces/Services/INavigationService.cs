@@ -22,5 +22,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoBackAsync();
         Task GoBackWithSelectedContainerAsync(int containerId);
         Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
+        Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType);
     }
 }

@@ -85,10 +85,13 @@ namespace GearInventoryPacking.UI.BaseViewModels
         }
 
         [RelayCommand]
-        protected void SwitchTab(string tabName)
+        private async Task GoToContentDetails(StorageContentDTO content)
         {
-            IsMissingTabActive = tabName == "Missing";
+            if (content == null) return;
+
+            await NavigationService.GoToContentDetailsAsync(content.Id, content.ContentType);
         }
+
 
         [RelayCommand]
         private async Task MoveContent(StorageContentDTO content)
@@ -121,6 +124,13 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             }, "Failed to return container to home.");
         }
+
+        [RelayCommand]
+        protected void SwitchTab(string tabName)
+        {
+            IsMissingTabActive = tabName == "Missing";
+        }
+
         // --- Helpers ---
 
         protected async Task LoadContentListsAsync()
