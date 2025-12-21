@@ -105,7 +105,7 @@ namespace GearInventoryPacking.UI.GUIServices
         }
 
 
-        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, InventoryContentType? parentContentType = null, int? parentId = null, bool? startEditing = null)
+        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
         {
             var parameters = new Dictionary<string, object>();
 

@@ -291,6 +291,19 @@
         <Setter Property="Margin" Value="0,0,20,50" />
         <Setter Property="Shadow" Value="{DynamicResource FabShadow}" />
     </Style>
+
+    <Style x:Key="MiniFabStyle" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource AccentColor}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+        <Setter Property="WidthRequest" Value="40" />
+        <Setter Property="HeightRequest" Value="40" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="25" />
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Shadow" Value="{DynamicResource FabShadow}" />
+    </Style>
     <!-- BOTTOM BAR CONTAINER -->
     <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
         <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />

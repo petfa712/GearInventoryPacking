@@ -1,0 +1,54 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.SpeedDialView"
+             x:Name="this">
+
+    <!-- 
+        The Grid acts as the container for the vertical stack.
+        Margin is updated to 0,0,20,50 to match your existing FabButtonStyle.
+        VerticalOptions="End" ensures the stack grows UPWARDS from the bottom.
+    -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+          VerticalOptions="End"
+          HorizontalOptions="End"
+          Margin="0,0,20,50"
+          RowSpacing="12">
+
+        <!-- 1. Bring Existing Content -->
+        <Button x:Name="BringBtn"
+                Grid.Row="0"
+                Text="🚛"
+                Style="{StaticResource MiniFabStyle}"
+                Command="{Binding BringExistingCommand, Source={x:Reference this}}"
+                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
+                Scale="0"
+                Opacity="0" />
+
+        <!-- 2. Add New Item -->
+        <Button x:Name="ItemBtn"
+                Grid.Row="1"
+                Text="🛠️"
+                Style="{StaticResource MiniFabStyle}"
+                Command="{Binding AddItemCommand, Source={x:Reference this}}"
+                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
+                Scale="0"
+                Opacity="0" />
+
+        <!-- 3. Add New Container -->
+        <Button x:Name="ContainerBtn"
+                Grid.Row="2"
+                Text="📦"
+                Style="{StaticResource MiniFabStyle}"
+                Command="{Binding AddContainerCommand, Source={x:Reference this}}"
+                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
+                Scale="0"
+                Opacity="0" />
+
+        <!-- 4. Main Toggle Button (The Anchor) -->
+        <Button x:Name="MainFab"
+                Grid.Row="3"
+                Text="+"
+                Style="{StaticResource FabButtonStyle}"
+                Clicked="OnToggleClicked" />
+    </Grid>
+</ContentView>
