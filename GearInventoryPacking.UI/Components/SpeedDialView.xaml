@@ -1,54 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="GearInventoryPacking.UI.Components.SpeedDialView"
-             x:Name="this">
+             x:Name="rootElement">
 
-    <!-- 
-        The Grid acts as the container for the vertical stack.
-        Margin is updated to 0,0,20,50 to match your existing FabButtonStyle.
-        VerticalOptions="End" ensures the stack grows UPWARDS from the bottom.
-    -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
-          VerticalOptions="End"
+    <Grid VerticalOptions="End"
           HorizontalOptions="End"
           Margin="0,0,20,50"
           RowSpacing="12">
 
-        <!-- 1. Bring Existing Content -->
-        <Button x:Name="BringBtn"
-                Grid.Row="0"
-                Text="🚛"
-                Style="{StaticResource MiniFabStyle}"
-                Command="{Binding BringExistingCommand, Source={x:Reference this}}"
-                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
-                Scale="0"
-                Opacity="0" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <!-- 2. Add New Item -->
-        <Button x:Name="ItemBtn"
-                Grid.Row="1"
-                Text="🛠️"
-                Style="{StaticResource MiniFabStyle}"
-                Command="{Binding AddItemCommand, Source={x:Reference this}}"
-                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
-                Scale="0"
-                Opacity="0" />
+        <!-- Row 0: Bring Content Here -->
+        <HorizontalStackLayout x:Name="BringRow" Grid.Row="2" Style="{StaticResource MiniFabRowStyle}">
+        <Border  Style="{StaticResource FabMiniButtonBorderStyle}" >
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BringExistingCommand, Source={x:Reference rootElement}}" />
+            </Border.GestureRecognizers>
+                <HorizontalStackLayout VerticalOptions="Center">
+                <Label Text="Bring here" Style="{StaticResource MiniFabLabelStyle}" />
+                <Path Style="{StaticResource BringHerePathStyle}" />
+            </HorizontalStackLayout>
+        </Border>
+        </HorizontalStackLayout>
 
-        <!-- 3. Add New Container -->
-        <Button x:Name="ContainerBtn"
-                Grid.Row="2"
-                Text="📦"
-                Style="{StaticResource MiniFabStyle}"
-                Command="{Binding AddContainerCommand, Source={x:Reference this}}"
-                IsVisible="{Binding IsOpened, Source={x:Reference this}}"
-                Scale="0"
-                Opacity="0" />
 
-        <!-- 4. Main Toggle Button (The Anchor) -->
+        <!-- Row 1: New Item -->
+        <HorizontalStackLayout x:Name="ItemRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}">
+            <Border Style="{StaticResource FabMiniButtonBorderStyle}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddItemCommand, Source={x:Reference rootElement}}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <Label Text="New item" Style="{StaticResource MiniFabLabelStyle}" />
+                    <Path Style="{StaticResource CarabinerPathStyle}" />
+                </HorizontalStackLayout>
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- Row 2: New Container -->
+        <HorizontalStackLayout x:Name="ContainerRow" Grid.Row="1" Style="{StaticResource MiniFabRowStyle}">
+            <Border Style="{StaticResource FabMiniButtonBorderStyle}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddContainerCommand, Source={x:Reference rootElement}}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout VerticalOptions="Center">
+                <Label Text="New container" Style="{StaticResource MiniFabLabelStyle}" />           
+                <Path Style="{StaticResource ContainerPathStyle}" />
+                </HorizontalStackLayout>
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- Row 3: Main Anchor Button -->
         <Button x:Name="MainFab"
                 Grid.Row="3"
                 Text="+"
                 Style="{StaticResource FabButtonStyle}"
+                Margin="0"
                 Clicked="OnToggleClicked" />
     </Grid>
 </ContentView>

@@ -199,11 +199,11 @@
             </Grid>
         </Grid>
 
-        <Button Grid.Row="0" Grid.RowSpan="2"
-                Command="{Binding AddNewItemCommand}" 
-                Style="{StaticResource FabButtonStyle}"
-                IsVisible="{Binding IsNotEditing}"
-                Text="+"/>
+        <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
+                          IsVisible="{Binding IsFabVisible}"
+                          AddContainerCommand="{Binding AddNewContainerCommand}"
+                          AddItemCommand="{Binding AddNewItemCommand}"
+                          BringExistingCommand="{Binding BringExistingCommand}" />
 
         <ActivityIndicator Grid.Row="0" Grid.RowSpan="2"
                            IsRunning="{Binding IsBusy}"

@@ -214,5 +214,15 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 OnPropertyChanged(nameof(CanSave));
             }
         }
+
+
+        //NOT YET IMPLEMENTED
+        [RelayCommand]
+        private void AddNewContainer() { }
+        //TODO: 
+
+        [RelayCommand]
+        private void BringExisting() { }
+        //TODO:
     }
 }

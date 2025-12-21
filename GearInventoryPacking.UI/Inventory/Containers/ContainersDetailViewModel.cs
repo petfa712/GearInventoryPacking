@@ -356,5 +356,13 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             PageTitle = UserMessages.GetPageTitle(currentContainer, "Container", isEditing, currentContainer?.Name);
         }
 
+        //NOT YET IMPLEMENTED
+        [RelayCommand]
+        private void AddNewContainer() { }
+        //TODO: 
+
+        [RelayCommand]
+        private void BringExisting() { }
+        //TODO:
     }
 }

@@ -22,11 +22,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private List<StorageContentDTO> visibleContentList = [];
         private List<StorageContentDTO> missingContentList = [];
 
+        public bool IsFabVisible => !IsEditing && !IsMissingTabActive;
+
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> displayContentList = [];
         [ObservableProperty]
         private string emptyStateMessage = string.Empty;
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsFabVisible))]
         private bool isMissingTabActive = false;
         [ObservableProperty]
         private bool isListEmpty;
@@ -163,6 +166,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         protected override void OnEditingModeSet(bool value)
         {
             UpdateContentList();
+            OnPropertyChanged(nameof(IsFabVisible));
         }
 
         private void UpdateContentList()
