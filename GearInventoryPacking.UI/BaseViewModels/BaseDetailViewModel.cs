@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.Helpers;
+using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.UI.Converters;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -12,7 +14,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         public bool IsNotEditing => !IsEditing;
 
         protected abstract int EntityId { get; set; }
-        protected abstract string EntityTypeName { get; }
+        protected abstract InventoryContentType EntityType { get; }
         protected abstract string EntityName { get; }
         protected abstract bool IsDirty { get; }
 
@@ -96,7 +98,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 return;
             }
 
-            var success = await SafeExecuteAsync(SaveAsync, $"Failed to save {EntityTypeName}.");
+            var entityTypeString = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
+            var success = await SafeExecuteAsync(SaveAsync, $"Failed to save {entityTypeString}.");
             if (success)
             {
                 await MainThread.InvokeOnMainThreadAsync(async () =>
@@ -119,15 +122,11 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             EntityId = id;
 
-            Logger.LogInformation($"Loading {EntityTypeName} with ID: {id}");
+            var entityTypeString = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
+
+            Logger.LogInformation($"Loading {entityTypeString} with ID: {id}");
             var success = await SafeExecuteAsync(async () =>
             {
-                if (IsNewItem)
-                {
-                    IsEditing = true;
-                }
-                else
-                {
                     await LoadDataAsync(id);
 
                     if (startEditing) Edit();
@@ -136,14 +135,13 @@ namespace GearInventoryPacking.UI.BaseViewModels
                         IsEditing = startEditing;
                         OnEditingModeSet(IsEditing);
                     }
-                }
             },
             userMessage: "Failed to load page data",
-            logMessage: IsNewItem ? $"Failed to initialize new {EntityTypeName}" : $"Failed to load {EntityTypeName} with ID: {id}");
+            logMessage: IsNewItem ? $"Failed to initialize new {entityTypeString}" : $"Failed to load {entityTypeString} with ID: {id}");
 
             if (!success)
             {
-                Logger.LogInformation($"Loaded {EntityTypeName} with ID: {id}");
+                Logger.LogInformation($"Loaded {entityTypeString} with ID: {id}");
                 await GoBack();
             }
         }

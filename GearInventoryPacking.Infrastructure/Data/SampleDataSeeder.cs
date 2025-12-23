@@ -70,7 +70,16 @@ namespace GearInventoryPacking.Infrastructure.Data
                 CurrentStorageLocationId = basement.Id
             };
 
-            context.Containers.AddRange(winterBox, summerBox, toolChest, travelBag);
+            var parentlessContainer = new StorageContainer
+            {
+                Name = "Container without parent",
+                Description = "This container is not located in a locaiton.",
+                ContainerSize = ObjectSize.Medium,
+                DefaultStorageLocationId = null,
+                CurrentStorageLocationId = null
+            };
+
+            context.Containers.AddRange(winterBox, summerBox, toolChest, travelBag, parentlessContainer);
             context.SaveChanges();
 
             // --- Nested Containers ---

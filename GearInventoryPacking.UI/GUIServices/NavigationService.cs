@@ -1,9 +1,5 @@
-﻿using GearInventoryPacking.UI.Inventory.Locations;
-using GearInventoryPacking.UI.Inventory.Containers;
-using System.ComponentModel;
-using GearInventoryPacking.UI.Helpers;
+﻿using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
-using System.Net.Mime;
 using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.GUIServices
@@ -46,9 +42,20 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteContainersList);
         }
 
-        public async Task GoToAddNewContainerAsync(int? parentLocationId = null)
+        public async Task GoToAddNewContainerAsync(int? parentId = null, InventoryContentType? contentType = null)
         {
-            await NavigateInternalAsync(RouteContainersDetail, NewItemId, startEditing: StartInEditMode);
+            if (parentId == null || contentType == null)
+            {
+                await NavigateInternalAsync(RouteContainersDetail, entityId: NewItemId, startEditing: StartInEditMode);
+            }
+            else if (contentType == InventoryContentType.Container)
+            {
+                await NavigateInternalAsync(RouteContainersDetail, entityId: NewItemId, parentContainerId: parentId, startEditing: StartInEditMode);
+            }
+            else if (contentType == InventoryContentType.Location)
+            {
+                await NavigateInternalAsync(RouteContainersDetail, entityId: NewItemId, parentLocationId: parentId, startEditing: StartInEditMode);
+            }
         }
 
         public async Task GoToViewContainerAsync(int containerId)
@@ -66,13 +73,17 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteContainerSelection, entityId: excludedContainerId);
         }
 
-        //public async Task GoToAddContentAsync(int contentId, InventoryContentType contentType, InventoryContentType parentContentType, int parentId)
-        //{
-        //    if(contentType == InventoryContentType.Container)
-        //    {
-        //        NavigateInternalAsync(RouteContainersDetail, entityId: contentId, contentType: contentType, parentContentType: parentContentType, parentId: parentId, StartInEditMode: true);
-        //    }
-        //}
+        public async Task GoToAddItem(int parentId, InventoryContentType contentType)
+        {
+            if (contentType == InventoryContentType.Container)
+            {
+                //implement later
+            }
+            else if (contentType == InventoryContentType.Location)
+            {
+                //implement later
+            }
+        }
 
         public async Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType)
         {
@@ -105,7 +116,7 @@ namespace GearInventoryPacking.UI.GUIServices
         }
 
 
-        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
+        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, int? parentLocationId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
         {
             var parameters = new Dictionary<string, object>();
 
@@ -113,6 +124,7 @@ namespace GearInventoryPacking.UI.GUIServices
             if(contentType.HasValue) parameters.Add(NavigationKeys.ContentType, contentType.Value);
             if (startEditing.HasValue) parameters.Add(NavigationKeys.StartEditing, startEditing.Value);
             if(parentContainerId.HasValue) parameters.Add(NavigationKeys.ParentContainerId, parentContainerId.Value);
+            if(parentLocationId.HasValue) parameters.Add(NavigationKeys.ParentLocationId, parentLocationId.Value);
 
             await Shell.Current.GoToAsync(route, parameters);
         }

@@ -11,17 +11,20 @@ namespace GearInventoryPacking.Core.Interfaces.Services
 
         // --- Containers ---
         Task GoToContainerListAsync();
-        Task GoToAddNewContainerAsync(int? parentLocationId = null); // Intent: Add container TO a location
         Task GoToViewContainerAsync(int containerId);
         Task GoToEditContainerAsync(int containerId);
         Task GoToMoveContainerAsync(int containerId);
         Task GoToContainerSelectionAsync(int? excludedContainerId = null);
 
+        Task GoToAddNewContainerAsync(int? parentId = null, InventoryContentType? contentType = null);
+
+        // --- Content ---
+        Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType);
+        Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
+
 
         // --- Universal Back ---
         Task GoBackAsync();
         Task GoBackWithSelectedContainerAsync(int containerId);
-        Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
-        Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType);
     }
 }

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces;
@@ -30,7 +31,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             get => LocationId;
             set => LocationId = value;
         }
-        protected override string EntityTypeName => "Location";
+        protected override InventoryContentType EntityType => InventoryContentType.Location;
         protected override string EntityName => LocationName;
         protected override bool IsDirty =>
             LocationName != originalName ||
@@ -112,6 +113,8 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
         protected override async Task LoadDataAsync(int id)
         {
+            if (IsNewItem) return;
+
             var location = await locationService.GetStorageLocationByIdAsync(id) ?? 
                 throw new StorageLocationNotFoundException($"Location {id} not found");
              
@@ -217,9 +220,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
 
         //NOT YET IMPLEMENTED
-        [RelayCommand]
-        private void AddNewContainer() { }
-        //TODO: 
 
         [RelayCommand]
         private void BringExisting() { }

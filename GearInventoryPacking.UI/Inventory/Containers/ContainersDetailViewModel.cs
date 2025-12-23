@@ -31,7 +31,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             get => ContainerId;
             set => ContainerId = value;
         }
-        protected override string EntityTypeName => "Container";
+        protected override InventoryContentType EntityType => InventoryContentType.Container;
         protected override string EntityName => ContainerName;
         protected override bool IsDirty =>
             ContainerName != originalName ||
@@ -62,7 +62,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         [ObservableProperty]
         private string duplicateNameWarning = string.Empty;
-        
+
         [ObservableProperty]
         private string defaultLocationPathDisplay = string.Empty;
         [ObservableProperty]
@@ -83,12 +83,10 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService)
         {
             this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
-            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof (inventoryMovementService));
+            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
 
             ParentContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
             HomeLocationPicker = new LocationPickerViewModel(locationService, navigationService);
-
-            ParentContainerPicker.PropertyChanged += ParentContainerPicker_PropertyChanged;
         }
 
         public override void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -99,13 +97,17 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 _ = ParentContainerPicker.HandleSelectionReturnAsync(parentId);
 
+                var containerLocationId = ParentContainerPicker?.SelectedContainer?.DefaultStorageLocationId;
+                HomeLocationPicker.HandleSelectionReturnAsync(containerLocationId);
+
                 query.Remove(NavigationKeys.ParentContainerId);
             }
 
             if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locObj) &&
-                int.TryParse(locObj?.ToString(), out int locId))
+                int.TryParse(locObj?.ToString(), out int parentLocationId))
             {
-                // _ = HomeLocationPicker.HandleSelectionReturnAsync(locId); 
+                HomeLocationPicker.HandleSelectionReturnAsync(parentLocationId);
+
                 query.Remove(NavigationKeys.ParentLocationId);
             }
         }
@@ -113,15 +115,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         public void Dispose()
         {
             GC.SuppressFinalize(this);
-            ParentContainerPicker.PropertyChanged -= ParentContainerPicker_PropertyChanged;
         }
         public override async Task OnAppearingAsync()
         {
             await base.OnAppearingAsync();
-            if (IsEditing)
-            {
-                await HomeLocationPicker.RefreshOnAppearingAsync();
-            }
+
         }
 
         // --- Lifecycle Overrides ---
@@ -154,33 +152,38 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Data Loading ---
         protected override async Task LoadDataAsync(int id)
         {
-            var container = await containerService.GetContainerWithContentAsync(id) ??
-                throw new StorageContainerNotFoundException($"Container {id} not found");
-
-            currentContainer = container;
-            var currentLocationPath = await containerService.GetReadableCurrentPathAsync(container);
-            var defaultLocationPath = await containerService.GetReadableDefaultPathAsync(container);
-
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            if (!IsNewItem)
             {
-                ContainerName = currentContainer.Name;
-                ContainerDescription = currentContainer.Description;
-                ContainerSize = currentContainer.ContainerSize;
-                CurrentLocationPathDisplay = currentLocationPath;
-                DefaultLocationPathDisplay = defaultLocationPath;
-                OnPropertyChanged(nameof(IsInCorrectLocation));
-            });
+                var container = await containerService.GetContainerWithContentAsync(id) ??
+                    throw new StorageContainerNotFoundException($"Container {id} not found");
 
-#warning ToDo: [2:2:1]-3
-            await LoadContentListsAsync();
+                currentContainer = container;
+                var currentLocationPath = await containerService.GetReadableCurrentPathAsync(container);
+                var defaultLocationPath = await containerService.GetReadableDefaultPathAsync(container);
+
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    ContainerName = currentContainer.Name;
+                    ContainerDescription = currentContainer.Description ?? string.Empty;
+                    ContainerSize = currentContainer.ContainerSize;
+                    CurrentLocationPathDisplay = currentLocationPath;
+                    DefaultLocationPathDisplay = defaultLocationPath;
+                    OnPropertyChanged(nameof(IsInCorrectLocation));
+                });
+
+                await LoadContentListsAsync();
+            }
+
             await InitializePickers();
         }
 
         private async Task InitializePickers()
         {
             await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId, currentContainer?.Id);
-            await Task.Delay(1); //Dumb solution to native maui issues. Without this, the IsEnable in the gui will null the homelocation selection. This way it does so before.
-            await HomeLocationPicker.InitializeAsync(currentContainer?.DefaultStorageLocationId);
+            var selectedContainer = ParentContainerPicker?.SelectedContainer;
+            await HomeLocationPicker.InitializeAsync(selectedContainer == null ?
+                currentContainer?.DefaultStorageLocationId :
+                selectedContainer.CurrentStorageLocationId);
         }
 
         // --- Content Lists ---
@@ -249,6 +252,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         // --- Commands ---
 
+
         [RelayCommand]
         private void ClearSize() => ContainerSize = null;
 
@@ -294,7 +298,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 await movementService.MoveContentAsync(
                     currentContainer.Id,
-                    InventoryContentType.Container,
+                    EntityType,
                     currentContainer.DefaultParentContainerId,
                     currentContainer.DefaultStorageLocationId);
 
@@ -310,7 +314,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private async Task AddNewItem() => await Shell.Current.DisplayAlert("Error", "Not implemented yet", "OK");
 
-      
+
         partial void OnContainerNameChanged(string value)
         {
             if (!string.IsNullOrEmpty(DuplicateNameWarning))
@@ -321,35 +325,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ValidateProperty(value, nameof(ContainerName));
             OnPropertyChanged(nameof(ContainerNameError));
             OnPropertyChanged(nameof(CanSave));
-        }
-        private void OnParentContainerChanged()
-        {
-            var parent = ParentContainerPicker.SelectedContainer;
-
-            if (parent != null)
-            {
-                int? parentLocationId = parent.DefaultStorageLocationId;
-
-                if (parentLocationId.HasValue)
-                {
-                    var location = HomeLocationPicker.AvailableLocations
-                                    .FirstOrDefault(l => l.Id == parentLocationId);
-                    HomeLocationPicker.SelectedLocation = location;
-                }
-                else
-                {
-                    HomeLocationPicker.SelectedLocation = null;
-                }
-            }
-        }
-
-        private void ParentContainerPicker_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(ContainerPickerViewModel.SelectedContainer))
-            {
-                OnParentContainerChanged();
-            }
-        }
+        }      
 
         private void UpdatePageTitle(bool isEditing)
         {
@@ -357,9 +333,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         }
 
         //NOT YET IMPLEMENTED
-        [RelayCommand]
-        private void AddNewContainer() { }
-        //TODO: 
 
         [RelayCommand]
         private void BringExisting() { }

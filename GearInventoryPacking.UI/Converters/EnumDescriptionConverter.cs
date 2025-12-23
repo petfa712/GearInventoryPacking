@@ -8,6 +8,11 @@ namespace GearInventoryPacking.UI.Converters
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
+            return Convert(value);
+        }
+
+        public static object? Convert(object? value)
+        {
             if (value == null) return null;
 
             Type type = value.GetType();

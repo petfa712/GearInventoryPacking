@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.UI.Helpers;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Components
@@ -16,9 +15,29 @@ namespace GearInventoryPacking.UI.Components
         [ObservableProperty]
         private ObservableCollection<StorageLocation> availableLocations = [];
 
-        [ObservableProperty]
+        private bool isExplicitClear = false;
         private StorageLocation? selectedLocation;
 
+        public StorageLocation? SelectedLocation
+        {
+            get => selectedLocation;
+            set
+            {
+                if (value == null)
+                {
+                    if (!isExplicitClear)
+                    {
+                        if (AvailableLocations.Any(x => x.Id == selectedLocation?.Id))
+                        {
+                            OnPropertyChanged(nameof(SelectedLocation));
+                            return;
+                        }
+                    }
+                }
+
+                SetProperty(ref selectedLocation, value);
+            }
+        }
         public LocationPickerViewModel(
             IStorageLocationService locationService,
             INavigationService navigationService)
@@ -46,6 +65,17 @@ namespace GearInventoryPacking.UI.Components
             }
         }
 
+        public void HandleSelectionReturnAsync(int? locationId)
+        {
+            if (locationId == null)
+            {
+                ClearLocation();
+                return;
+            }
+
+            SelectedLocation = AvailableLocations.FirstOrDefault(location => location.Id == locationId);
+        }
+
         private async Task LoadDataAsync()
         {
             var locations = await locationService.GetLocationListAsync();
@@ -58,6 +88,11 @@ namespace GearInventoryPacking.UI.Components
         }
 
         [RelayCommand]
-        private void ClearLocation() => SelectedLocation = null;
+        public void ClearLocation()
+        {
+            isExplicitClear = true;
+            SelectedLocation = null;
+            isExplicitClear = false;
+        }
     }
 }

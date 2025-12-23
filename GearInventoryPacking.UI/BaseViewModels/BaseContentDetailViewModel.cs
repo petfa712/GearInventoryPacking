@@ -5,6 +5,7 @@ using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.UI.Converters;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
@@ -48,6 +49,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
         protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
+
+        [RelayCommand]
+        private async Task AddNewContainer()
+        {
+            await NavigationService.GoToAddNewContainerAsync(EntityId, EntityType);
+        }
 
         [RelayCommand]
         protected async Task DeleteContent(StorageContentDTO content)
@@ -140,7 +147,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (IsNewItem || Entity == null) return;
 
-            Logger.LogInformation($"Loading content for {EntityTypeName} {EntityId}.");
+            var entityTypeName = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
+            Logger.LogInformation($"Loading content for {entityTypeName} {EntityId}.");
 
             var visibleRaw = GetVisibleContent(Entity);
             var missingRaw = await GetMissingContentAsync(Entity);
