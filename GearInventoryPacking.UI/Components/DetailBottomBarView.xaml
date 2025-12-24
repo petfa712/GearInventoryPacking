@@ -20,11 +20,22 @@
 
             <Border Grid.Column="1" 
                     Style="{StaticResource MoveContainerStyle}" 
-                    HorizontalOptions="Center" 
-                    IsVisible="{Binding IsEditing, Source={x:Reference this}, Converter={toolkit:InvertedBoolConverter}}">
+                    HorizontalOptions="Center"
+                    IsVisible="False">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding MoveCommand, Source={x:Reference this}}" />
                 </Border.GestureRecognizers>
+
+                <Border.Triggers>
+                    <MultiTrigger TargetType="Border">
+                        <MultiTrigger.Conditions>
+                            <BindingCondition Binding="{Binding IsEditing, Source={x:Reference this}}" Value="False" />
+                            <BindingCondition Binding="{Binding IsMoveVisible, Source={x:Reference this}}" Value="True" />
+                        </MultiTrigger.Conditions>
+                        <Setter Property="IsVisible" Value="True" />
+                    </MultiTrigger>
+                </Border.Triggers>
+
                 <Path Style="{StaticResource MoveBoxPathStyle}" />
             </Border>
 

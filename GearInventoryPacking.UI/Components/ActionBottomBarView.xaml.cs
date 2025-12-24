@@ -18,5 +18,7 @@ public partial class ActionBottomBarView : ContentView
     public ActionBottomBarView()
     {
         InitializeComponent();
+        Content.BindingContext = this;
+
     }
 }

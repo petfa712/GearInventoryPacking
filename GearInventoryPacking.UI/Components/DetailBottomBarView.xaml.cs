@@ -11,7 +11,9 @@ public partial class DetailBottomBarView : ContentView
     public static readonly BindableProperty EditCommandProperty = BindableProperty.Create(nameof(EditCommand), typeof(ICommand), typeof(DetailBottomBarView));
     public static readonly BindableProperty CancelEditCommandProperty = BindableProperty.Create(nameof(CancelEditCommand), typeof(ICommand), typeof(DetailBottomBarView));
     public static readonly BindableProperty SaveCommandProperty = BindableProperty.Create(nameof(SaveCommand), typeof(ICommand), typeof(DetailBottomBarView));
+    public static readonly BindableProperty IsMoveVisibleProperty = BindableProperty.Create(nameof(IsMoveVisible), typeof(bool), typeof(DetailBottomBarView), true);
 
+    public bool IsMoveVisible { get => (bool)GetValue(IsMoveVisibleProperty); set => SetValue(IsMoveVisibleProperty, value); }
     public bool IsEditing { get => (bool)GetValue(IsEditingProperty); set => SetValue(IsEditingProperty, value); }
     public bool CanSave { get => (bool)GetValue(CanSaveProperty); set => SetValue(CanSaveProperty, value); }
 
@@ -25,5 +27,6 @@ public partial class DetailBottomBarView : ContentView
     public DetailBottomBarView()
     {
         InitializeComponent();
+        Content.BindingContext = this;
     }
 }

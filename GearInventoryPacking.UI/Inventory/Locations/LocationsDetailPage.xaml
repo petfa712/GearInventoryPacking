@@ -172,15 +172,14 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-
-        <components:DetailBottomBarView Grid.Row="1"
-                                IsEditing="{Binding IsEditing}"
-                                CanSave="{Binding CanSave}"
-                                BackCommand="{Binding GoBackCommand}"
-                                MoveCommand="{Binding MoveContainerCommand}"
-                                EditCommand="{Binding EditCommand}"
-                                CancelEditCommand="{Binding CancelEditCommand}"
-                                SaveCommand="{Binding SaveCommand}" />       
+        <components:DetailBottomBarView Grid.Row="2"
+                                        IsEditing="{Binding IsEditing}"
+                                        CanSave="{Binding CanSave}"
+                                        BackCommand="{Binding GoBackCommand}"
+                                        EditCommand="{Binding EditCommand}"
+                                        CancelEditCommand="{Binding CancelEditCommand}"
+                                        SaveCommand="{Binding SaveCommand}"
+                                        IsMoveVisible="False" />      
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
                           IsVisible="{Binding IsFabVisible}"

@@ -109,6 +109,9 @@
 	  <MauiXaml Update="Components\ActionBottomBarView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Components\BackBottomBarView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Components\DetailBottomBarView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

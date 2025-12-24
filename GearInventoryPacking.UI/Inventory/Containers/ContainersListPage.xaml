@@ -61,16 +61,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
-            <Grid Padding="15,0">
-                <Border Style="{StaticResource BackContainerStyle}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource BackArrowPathStyle}" />
-                </Border>
-            </Grid>
-        </Grid>
+        <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
 
         <Button Grid.Row="0" Grid.RowSpan="3"
                 Command="{Binding GoToAddContainerCommand}"

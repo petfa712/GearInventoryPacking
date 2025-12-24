@@ -67,16 +67,10 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Grid Grid.Row="2" Style="{StaticResource BottomBarContainerStyle}">
-            <Grid ColumnDefinitions="*, *, *" Padding="15,0">
-                <Button Grid.Column="0" 
-                        Text="Cancel"
-                        Style="{StaticResource CancelActionStyle}"
-                        Command="{Binding CancelCommand}"
-                        HorizontalOptions="Start" 
-                        VerticalOptions="Center"/>
-            </Grid>
-        </Grid>
+
+
+        <components:ActionBottomBarView Grid.Row="2"
+                                        CancelCommand="{Binding CancelCommand}" />
 
         <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
                            IsRunning="{Binding IsBusy}"
