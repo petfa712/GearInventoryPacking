@@ -1,0 +1,16 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.SearchHeaderView">
+
+    <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
+        <Label Text="{Binding Title}" 
+               Style="{StaticResource PageTitleStyle}" 
+               VerticalOptions="Center"/>
+
+        <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
+            <SearchBar Placeholder="{Binding Placeholder}"
+                       Style="{StaticResource SearchBarStyle}"
+                       Text="{Binding SearchText, Mode=TwoWay}"/>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

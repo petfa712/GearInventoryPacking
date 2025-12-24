@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="GearInventoryPacking.UI.Components.DetailBottomBarView"
+             x:Name="this">
+
+    <Grid Style="{StaticResource BottomBarContainerStyle}">
+        <Grid ColumnDefinitions="*, *, *" Padding="15,0">
+
+            <Border Grid.Column="0" 
+                    Style="{StaticResource BackContainerStyle}" 
+                    HorizontalOptions="Start" 
+                    IsVisible="{Binding IsEditing, Source={x:Reference this}, Converter={toolkit:InvertedBoolConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand, Source={x:Reference this}}" />
+                </Border.GestureRecognizers>
+                <Path Style="{StaticResource BackArrowPathStyle}" />
+            </Border>
+
+            <Border Grid.Column="1" 
+                    Style="{StaticResource MoveContainerStyle}" 
+                    HorizontalOptions="Center" 
+                    IsVisible="{Binding IsEditing, Source={x:Reference this}, Converter={toolkit:InvertedBoolConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding MoveCommand, Source={x:Reference this}}" />
+                </Border.GestureRecognizers>
+                <Path Style="{StaticResource MoveBoxPathStyle}" />
+            </Border>
+
+            <Border Grid.Column="2" 
+                    Style="{StaticResource EditContainerStyle}" 
+                    HorizontalOptions="End" 
+                    IsVisible="{Binding IsEditing, Source={x:Reference this}, Converter={toolkit:InvertedBoolConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EditCommand, Source={x:Reference this}}" />
+                </Border.GestureRecognizers>
+                <Path Style="{StaticResource EditPencilPathStyle}" />
+            </Border>
+
+            <Button Grid.Column="0" 
+                    Style="{StaticResource CancelActionStyle}" 
+                    HorizontalOptions="Start"
+                    Command="{Binding CancelEditCommand, Source={x:Reference this}}" 
+                    IsVisible="{Binding IsEditing, Source={x:Reference this}}"/>
+
+            <Button Grid.Column="2" 
+                    Style="{StaticResource SaveActionStyle}" 
+                    HorizontalOptions="End"
+                    Command="{Binding SaveCommand, Source={x:Reference this}}" 
+                    IsVisible="{Binding IsEditing, Source={x:Reference this}}" 
+                    IsEnabled="{Binding CanSave, Source={x:Reference this}}"/>
+        </Grid>
+    </Grid>
+</ContentView>

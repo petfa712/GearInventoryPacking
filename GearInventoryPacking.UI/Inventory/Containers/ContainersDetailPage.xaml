@@ -373,13 +373,9 @@
                         </Grid>
                     </Border>
 
-                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
-                                         Padding="0, 50, 0, 20" 
-                                         HorizontalOptions="Center">
-                        <Label Text="{Binding EmptyStateMessage}" 
-                               Style="{StaticResource EmptyListLabel}"
-                               HorizontalTextAlignment="Center"/>
-                    </VerticalStackLayout>
+                    <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                                              IsVisible="{Binding IsListEmpty}"
+                                              HorizontalOptions="Center"/>
 
                 </VerticalStackLayout>
             </CollectionView.Header>
@@ -418,35 +414,15 @@
 
         </CollectionView>
 
-        <Grid Grid.Row="1" Style="{StaticResource BottomBarContainerStyle}">
-            <Grid ColumnDefinitions="*, *, *" Padding="15,0">
 
-                <Border Grid.Column="0" Style="{StaticResource BackContainerStyle}" HorizontalOptions="Start" IsVisible="{Binding IsNotEditing}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource BackArrowPathStyle}" />
-                </Border>
-                <Button Grid.Column="0" Style="{StaticResource CancelActionStyle}" HorizontalOptions="Start"
-                        Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditing}"/>
-
-                <Border Grid.Column="1" Style="{StaticResource MoveContainerStyle}" HorizontalOptions="Center" IsVisible="{Binding IsNotEditing}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding MoveContainerCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource MoveBoxPathStyle}" />
-                </Border>
-
-                <Border Grid.Column="2" Style="{StaticResource EditContainerStyle}" HorizontalOptions="End" IsVisible="{Binding IsNotEditing}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding EditCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource EditPencilPathStyle}" />
-                </Border>
-                <Button Grid.Column="2" Style="{StaticResource SaveActionStyle}" HorizontalOptions="End"
-                        Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" IsEnabled="{Binding CanSave}"/>
-            </Grid>
-        </Grid>
+        <components:DetailBottomBarView Grid.Row="1"
+                                        IsEditing="{Binding IsEditing}"
+                                        CanSave="{Binding CanSave}"
+                                        BackCommand="{Binding GoBackCommand}"
+                                        MoveCommand="{Binding MoveContainerCommand}"
+                                        EditCommand="{Binding EditCommand}"
+                                        CancelEditCommand="{Binding CancelEditCommand}"
+                                        SaveCommand="{Binding SaveCommand}" />
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
                           IsVisible="{Binding IsFabVisible}"

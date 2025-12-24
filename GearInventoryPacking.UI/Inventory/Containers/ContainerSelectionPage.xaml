@@ -41,13 +41,8 @@
             </CollectionView.ItemsLayout>
 
             <CollectionView.EmptyView>
-                <ContentView>
-                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
-                                         Style="{StaticResource EmptyListLayout}">
-                        <Label Text="{Binding EmptyStateMessage}"
-                               Style="{StaticResource EmptyListLabel}"/>
-                    </VerticalStackLayout>
-                </ContentView>
+                <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                                          IsVisible="{Binding IsListEmpty}"/>
             </CollectionView.EmptyView>
 
             <CollectionView.Header>

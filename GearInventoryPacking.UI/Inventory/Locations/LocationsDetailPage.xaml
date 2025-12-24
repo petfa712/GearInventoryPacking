@@ -101,11 +101,9 @@
                         </Grid>
                     </Border>
 
-                    <VerticalStackLayout IsVisible="{Binding IsListEmpty}"
-                                         Style="{StaticResource EmptyListLayout}">
-                        <Label Text="{Binding EmptyStateMessage}" 
-                               Style="{StaticResource EmptyListLabel}"/>
-                    </VerticalStackLayout>
+                    <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                          IsVisible="{Binding IsListEmpty}"
+                          HorizontalOptions="Center"/>
 
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
                         <VerticalStackLayout Spacing="5">
@@ -174,30 +172,15 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Grid Grid.Row="1" Style="{StaticResource BottomBarContainerStyle}">
-            <Grid ColumnDefinitions="Auto, * , Auto" Padding="15,0">
 
-                <Border Grid.Column="0" Style="{StaticResource BackContainerStyle}" IsVisible="{Binding IsNotEditing}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding GoBackCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource BackArrowPathStyle}" />
-                </Border>
-
-                <Button Grid.Column="0" Style="{StaticResource CancelActionStyle}"
-                        Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditing}"/>
-
-                <Border Grid.Column="2" Style="{StaticResource EditContainerStyle}" IsVisible="{Binding IsNotEditing}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding EditCommand}" />
-                    </Border.GestureRecognizers>
-                    <Path Style="{StaticResource EditPencilPathStyle}" />
-                </Border>
-
-                <Button Grid.Column="2" Style="{StaticResource SaveActionStyle}"
-                        Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" IsEnabled="{Binding CanSave}"/>
-            </Grid>
-        </Grid>
+        <components:DetailBottomBarView Grid.Row="1"
+                                IsEditing="{Binding IsEditing}"
+                                CanSave="{Binding CanSave}"
+                                BackCommand="{Binding GoBackCommand}"
+                                MoveCommand="{Binding MoveContainerCommand}"
+                                EditCommand="{Binding EditCommand}"
+                                CancelEditCommand="{Binding CancelEditCommand}"
+                                SaveCommand="{Binding SaveCommand}" />       
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
                           IsVisible="{Binding IsFabVisible}"

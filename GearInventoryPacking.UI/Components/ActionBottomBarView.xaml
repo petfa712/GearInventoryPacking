@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="GearInventoryPacking.UI.Components.ActionBottomBarView"
+             x:Name="this">
+
+    <Grid Style="{StaticResource BottomBarContainerStyle}">
+        <Grid ColumnDefinitions="*,*" Padding="15,0">
+
+            <Button Grid.Column="0" 
+                    Text="{Binding CancelText, Source={x:Reference this}}"
+                    Style="{StaticResource CancelActionStyle}"
+                    HorizontalOptions="Start"
+                    Command="{Binding CancelCommand, Source={x:Reference this}}"/>
+
+            <Button Grid.Column="1" 
+                    Text="{Binding ActionText, Source={x:Reference this}}"
+                    Style="{StaticResource SaveActionStyle}" 
+                    HorizontalOptions="End"
+                    Command="{Binding ActionCommand, Source={x:Reference this}}"
+                    IsEnabled="{Binding IsActionEnabled, Source={x:Reference this}}"
+                    IsVisible="{Binding ActionCommand, Source={x:Reference this}, Converter={toolkit:IsNotNullConverter}}"/>
+        </Grid>
+    </Grid>
+</ContentView>
