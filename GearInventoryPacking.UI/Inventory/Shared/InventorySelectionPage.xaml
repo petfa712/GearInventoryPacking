@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Shared"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
+             x:Class="GearInventoryPacking.UI.Inventory.Shared.InventorySelectionPage"
+             x:DataType="vm:InventorySelectionViewModel"
+             Title="Bring Content Here"
+             Shell.NavBarIsVisible="False"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{DynamicResource PageBackgroundColor}">
+
+        <components:SearchHeaderView Grid.Row="0"
+                                     Title="Bring Content Here"
+                                     Placeholder="Search..."
+                                     SearchText="{Binding SearchText}" />
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding FilteredItems}"
+                        SelectionMode="Multiple"
+                        SelectedItems="{Binding SelectedContent}"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.EmptyView>
+                <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                                          IsVisible="{Binding IsListEmpty}" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:StorageContentDTO">
+                    <Grid>
+
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CommonStates">
+                                <VisualState Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="Transparent" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="#332196F3" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+
+                        <components:InventoryCardView 
+                                Title="{Binding Name}"
+                                Description="{Binding Subtitle}"
+                                Icon="{Binding IconDisplay}"
+                                InputTransparent="True" 
+                                ShowNavigationArrow="False"/>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <components:ActionBottomBarView Grid.Row="2"
+                                        CancelCommand="{Binding CancelCommand}"
+                                        ActionCommand="{Binding ConfirmMoveCommand}"
+                                        ActionText="Move Here" 
+                                        IsActionEnabled="True"/>
+        <!--IsActionEnabled="{Binding SelectedContent.Count, Converter={StaticResource IntToBoolConverter}}" />-->
+
+        <ActivityIndicator Grid.RowSpan="3" 
+                           IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"/>
+    </Grid>
+</ContentPage>

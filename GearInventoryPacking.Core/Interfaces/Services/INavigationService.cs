@@ -21,6 +21,8 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         // --- Content ---
         Task GoToContentDetailsAsync(int contentId, InventoryContentType contentType);
         Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
+        Task GoToBringContentHereAsync(int parentId, InventoryContentType parentContentType);
+
 
 
         // --- Universal Back ---

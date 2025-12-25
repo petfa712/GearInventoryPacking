@@ -68,6 +68,13 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 $"Database error deleting item {item.Name}. Likely due to foreign key constraint.", ex);
             }
         }
+        public async Task<List<Item>> GetAllItemsAsync()
+        {
+            return await context.Items
+                .AsNoTracking()
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
 
         public async Task<Item?> GetItemByIdAsync(int itemId)
         {

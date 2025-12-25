@@ -16,6 +16,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteContainersList = "ContainersListPage";
         private const string RouteContainerSelection = "ContainerSelectionPage";
         private const string RouteMoveContentModal = "MoveContentPage";
+        private const string RouteBringContentHere = "InventorySelectionPage";
 
 
         public async Task GoToLocationListAsync()
@@ -104,6 +105,18 @@ namespace GearInventoryPacking.UI.GUIServices
         public async Task GoToMoveContentAsync(int entityId,  InventoryContentType contentType)
         {
             await NavigateInternalAsync(RouteMoveContentModal, entityId: entityId, contentType: contentType);
+        }
+
+        public async Task GoToBringContentHereAsync(int parentId, InventoryContentType parentContentType)
+        {
+            if(parentContentType == InventoryContentType.Container)
+            {
+                await NavigateInternalAsync(RouteBringContentHere, parentContainerId: parentId);
+            }
+            else if(parentContentType == InventoryContentType.Location)
+            {
+                await NavigateInternalAsync(RouteBringContentHere, parentLocationId: parentId);
+            }
         }
 
         public async Task GoBackAsync()

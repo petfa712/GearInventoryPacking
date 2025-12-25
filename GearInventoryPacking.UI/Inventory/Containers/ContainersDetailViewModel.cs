@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
@@ -198,6 +198,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         }
 
         // --- CRUD Operations ---
+        [RelayCommand]
+        private void BringExisting()
+        {
+            NavigationService.GoToBringContentHereAsync(ContainerId, EntityType);
+        }
 
         [RelayCommand]
         private async Task CheckNameOnBlur()
@@ -331,11 +336,5 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             PageTitle = UserMessages.GetPageTitle(currentContainer, "Container", isEditing, currentContainer?.Name);
         }
-
-        //NOT YET IMPLEMENTED
-
-        [RelayCommand]
-        private void BringExisting() { }
-        //TODO:
     }
 }

@@ -100,6 +100,7 @@ public static class MauiProgram
         services.AddTransient<IMaterializedPathsService , MaterializedPathsService>();
         services.AddTransient<IInventoryMovementService, InventoryMovementService>();
         services.AddTransient<IItemService, ItemService>();
+        services.AddTransient<ISharedInventoryService, SharedInventoryService>();
     }
 
     private static void RegisterViewModelsAndPages(IServiceCollection services)
@@ -112,6 +113,7 @@ public static class MauiProgram
         services.AddTransient<ContainersDetailViewModel>();
         services.AddTransient<ContainerSelectionViewModel>();
         services.AddTransient<MoveContentViewModel>();
+        services.AddTransient<InventorySelectionViewModel>();
 
         // Pages
         services.AddTransient<InventoryMenuView>();
@@ -121,6 +123,7 @@ public static class MauiProgram
         services.AddTransient<ContainersDetailPage>();
         services.AddTransient<ContainerSelectionPage>();
         services.AddTransient<MoveContentPage>();
+        services.AddTransient<InventorySelectionPage>();
     }
 
     private static void ConfigureHandlers()

@@ -10,6 +10,7 @@ using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace GearInventoryPacking.UI.Inventory.Locations
@@ -164,6 +165,12 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         }
 
         [RelayCommand]
+        private void BringExisting()
+        {
+            NavigationService.GoToBringContentHereAsync(LocationId, EntityType);
+        }
+
+        [RelayCommand]
         private async Task DeleteLocation()
         {
             if (currentLocation == null)
@@ -218,11 +225,5 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             }
         }
 
-
-        //NOT YET IMPLEMENTED
-
-        [RelayCommand]
-        private void BringExisting() { }
-        //TODO:
     }
 }

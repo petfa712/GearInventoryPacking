@@ -37,5 +37,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<string> DeleteItemAsync(int itemId);
         Task<List<Item>> GetItemDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
         Task<List<StorageContainer>> GetContainerDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
+        Task<List<Item>> GetAllItemsAsync();
     }
 }

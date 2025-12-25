@@ -8,10 +8,15 @@ public partial class SearchHeaderView : ContentView
 	public static readonly BindableProperty PlaceholderProperty =
 		BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(SearchHeaderView));
 
-	public static readonly BindableProperty SearchTextProperty =
-		BindableProperty.Create(nameof(SearchText), typeof(string), typeof(SearchHeaderView));
+    public static readonly BindableProperty SearchTextProperty =
+    BindableProperty.Create(
+        nameof(SearchText),
+        typeof(string),
+        typeof(SearchHeaderView),
+        string.Empty,
+        BindingMode.TwoWay);
 
-	public string Title
+    public string Title
 	{
 		get => (string)GetValue(TitleProperty);
 		set => SetValue(TitleProperty, value);
@@ -32,6 +37,5 @@ public partial class SearchHeaderView : ContentView
     public SearchHeaderView()
 	{
 		InitializeComponent();
-		Content.BindingContext = this;
 	}
 }
