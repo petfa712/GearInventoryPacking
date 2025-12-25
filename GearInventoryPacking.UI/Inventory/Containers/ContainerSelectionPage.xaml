@@ -19,17 +19,10 @@
 
     <Grid RowDefinitions="Auto, *, Auto">
 
-        <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
-            <Label Text="Select Container" 
-                   Style="{StaticResource PageTitleStyle}" 
-                   VerticalOptions="Center"/>
-
-            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
-                <SearchBar Placeholder="Search containers..."
-                           Style="{StaticResource SearchBarStyle}"
-                           Text="{Binding SearchText}"/>
-            </Border>
-        </VerticalStackLayout>
+        <components:SearchHeaderView Grid.Row="0"
+                             Title="Select Container"
+                             Placeholder="Search containers..."
+                             SearchText="{Binding SearchText}" />
 
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredContainers}"

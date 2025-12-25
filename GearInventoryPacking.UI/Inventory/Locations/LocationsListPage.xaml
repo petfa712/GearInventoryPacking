@@ -13,16 +13,10 @@
 
     <Grid RowDefinitions="Auto, *, Auto">
 
-        <VerticalStackLayout Grid.Row="0" Style="{StaticResource PageHeaderContainerStyle}">
-            <Label Text="Storage Locations" 
-                   Style="{StaticResource PageTitleStyle}"/>
-
-            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
-                <SearchBar Placeholder="Search locations..."
-                           Style="{StaticResource SearchBarStyle}"
-                           Text="{Binding SearchText}"/>
-            </Border>
-        </VerticalStackLayout>
+        <components:SearchHeaderView Grid.Row="0"
+                             Title="Storage locations"
+                             Placeholder="Search locations..."
+                             SearchText="{Binding SearchText}" />
 
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
