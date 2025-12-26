@@ -9,7 +9,7 @@
                VerticalOptions="Center"/>
 
         <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
-            <SearchBar Placeholder="{Binding Placeholder}"
+            <SearchBar Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
                        Style="{StaticResource SearchBarStyle}"
                        Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"/>
         </Border>
