@@ -22,6 +22,7 @@
             <converters:IsNullConverter x:Key="IsNullConverter" />
             <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
 
         </ResourceDictionary>
     </Application.Resources>

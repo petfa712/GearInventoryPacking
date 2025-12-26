@@ -58,7 +58,8 @@
 
                         <Label Text="{Binding ContainerDescription}" 
                                Style="{StaticResource DetailsDescription}"
-                               MaxLines="{Binding DescriptionMaxLines}">
+                               MaxLines="{Binding DescriptionMaxLines}"
+                               IsVisible="{Binding ContainerDescription, Converter={StaticResource StringHasContentConverter}}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ToggleDescriptionCommand}" />
                             </Label.GestureRecognizers>

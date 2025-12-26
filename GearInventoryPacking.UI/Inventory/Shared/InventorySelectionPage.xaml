@@ -62,8 +62,8 @@
                                         CancelCommand="{Binding CancelCommand}"
                                         ActionCommand="{Binding ConfirmMoveCommand}"
                                         ActionText="Move Here" 
-                                        IsActionEnabled="True"/>
-        <!--IsActionEnabled="{Binding SelectedContent.Count, Converter={StaticResource IntToBoolConverter}}" />-->
+                                        IsActionEnabled="{Binding SelectedContent.Count, Converter={StaticResource IntToBoolConverter}}" />
+
 
         <ActivityIndicator Grid.RowSpan="3" 
                            IsRunning="{Binding IsBusy}" 
