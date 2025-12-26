@@ -173,6 +173,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         protected override void OnEditingModeSet(bool value)
         {
+            base.OnEditingModeSet(value);
             UpdateContentList();
             OnPropertyChanged(nameof(IsFabVisible));
         }

@@ -25,6 +25,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private ObjectSize? originalSize = null;
         private int? originalDefaultStorageLocationId = null;
         private StorageContainer? originalDefaultParentContainer = null;
+        private bool goBackAfterSave = false;
 
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public ContainerPickerViewModel ParentContainerPicker { get; }
@@ -108,6 +109,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 HomeLocationPicker.HandleSelectionReturnAsync(containerLocationId);
 
                 query.Remove(NavigationKeys.ParentContainerId);
+
+                goBackAfterSave |= currentContainer == null;
             }
 
             if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locObj) &&
@@ -116,6 +119,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 HomeLocationPicker.HandleSelectionReturnAsync(parentLocationId);
 
                 query.Remove(NavigationKeys.ParentLocationId);
+                goBackAfterSave |= currentContainer == null;
             }
         }
 
@@ -232,7 +236,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         protected override async Task SaveAsync()
         {
-
             bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
             if (isDuplicate)
@@ -272,7 +275,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
             var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
 
-
             if (currentContainer == null)
             { 
             CurrentLocationPathDisplay = await containerService.GetReadableCurrentPathAsync(savedContainer);
@@ -284,6 +286,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ContainerId = savedContainer.Id;
             
             DuplicateNameWarning = string.Empty;
+
+            if (goBackAfterSave)
+            {
+                await NavigationService.GoBackAsync();
+            }
         }
 
         // --- Commands ---

@@ -48,7 +48,7 @@
 
                         <Border Grid.Column="1"
                                 Style="{StaticResource DeleteContainerStyle}"
-                                IsVisible="{Binding IsEditing}">
+                                IsVisible="{Binding IsDeleteVisible}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding DeleteLocationCommand}" />
                             </Border.GestureRecognizers>

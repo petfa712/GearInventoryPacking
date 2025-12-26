@@ -12,7 +12,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
     {
         public virtual bool CanSave => !HasErrors && IsEditing;
         public bool IsNotEditing => !IsEditing;
-
+        public bool IsDeleteVisible => IsEditing && !IsNewItem;
         protected abstract int EntityId { get; set; }
         protected abstract InventoryContentType EntityType { get; }
         protected abstract string EntityName { get; }
@@ -58,7 +58,10 @@ namespace GearInventoryPacking.UI.BaseViewModels
         }
 
         protected abstract Task LoadDataAsync(int id);
-        protected abstract void OnEditingModeSet(bool isEditing);
+        protected virtual void OnEditingModeSet(bool isEditing)
+        {
+            OnPropertyChanged(nameof(IsDeleteVisible));
+        }
         protected abstract Task SaveAsync();
         protected abstract void UndoChanges();
 
