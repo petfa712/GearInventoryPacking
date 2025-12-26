@@ -128,7 +128,6 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteBack, parentContainerId: containerId, startEditing: true);
         }
 
-
         private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, int? parentLocationId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
         {
             var parameters = new Dictionary<string, object>();

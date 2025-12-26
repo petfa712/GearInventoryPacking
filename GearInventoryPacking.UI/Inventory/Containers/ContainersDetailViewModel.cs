@@ -71,10 +71,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string duplicateNameWarning = string.Empty;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInCorrectLocation))]
         private string defaultLocationPathDisplay = string.Empty;
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(IsInCorrectLocation))]
         private string currentLocationPathDisplay = string.Empty;
         [ObservableProperty]
         private Color statusBackgroundColor = Colors.Transparent;
@@ -281,7 +279,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             }
 
             DefaultLocationPathDisplay = await containerService.GetReadableDefaultPathAsync(savedContainer);
-            
+            OnPropertyChanged(nameof(IsInCorrectLocation));
             currentContainer = savedContainer;
             ContainerId = savedContainer.Id;
             

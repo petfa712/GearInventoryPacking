@@ -37,19 +37,24 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         public virtual void ApplyQueryAttributes(IDictionary<string, object> query)
         {
-            bool startEditing = false;
+            var startEditing = IsEditing;
+            var entityId = EntityId;
 
             if (query.TryGetValue(NavigationKeys.StartEditing, out var editObj) &&
                 bool.TryParse(editObj?.ToString(), out bool editMode))
             {
                 startEditing = editMode;
+                query.Remove(NavigationKeys.StartEditing);
             }
 
             if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
                 int.TryParse(idObj?.ToString(), out int id))
             {
-                _ = LoadLifecycleAsync(id, startEditing);
+                entityId = id;
+                query.Remove(NavigationKeys.EntityId);
             }
+
+            _ = LoadLifecycleAsync(entityId, startEditing);
         }
 
         protected abstract Task LoadDataAsync(int id);
