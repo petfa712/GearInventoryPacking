@@ -9,8 +9,8 @@ public class StorageContainer
     public string Name { get; set; } = null!;
     public string? Description { get; set; }
     public int? DefaultStorageLocationId { get; set; }
-    public ObjectSize? ContainerSize { get; set; } 
-    public string CurrentPath { get; set; } = string.Empty; 
+    public ObjectSize? ContainerSize { get; set; }
+    public string CurrentPath { get; set; } = string.Empty;
     public string DefaultPath { get; set; } = string.Empty;
     public StorageLocation? DefaultStorageLocation { get; set; }
 
@@ -32,5 +32,19 @@ public class StorageContainer
     public ICollection<StorageContainer> DefaultChildContainers { get; set; } = new List<StorageContainer>();
     public ICollection<StorageContainer> CurrentChildContainers { get; set; } = new List<StorageContainer>();
 
-    public StorageContainer() { }
+    public StorageContainer(string name, string? description, ObjectSize? size, int? parentContainerId, int? parentLocationId)
+    {
+        Name = name;
+        Description = description ?? string.Empty;
+        DefaultParentContainerId = parentContainerId;
+        CurrentParentContainerId = parentContainerId;
+        DefaultStorageLocationId = parentLocationId;
+        CurrentStorageLocationId = parentLocationId;
+        ContainerSize = size;
+    }
+
+    public StorageContainer()
+    {
+
+    }
 }

@@ -34,7 +34,7 @@ namespace GearInventoryPacking.Application
         // PUBLIC API: WRITE OPERATIONS
         // =================================================================
 
-        public async Task SaveOrUpdateContainerAsync(StorageContainer container)
+        public async Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container)
         {
             if (string.IsNullOrWhiteSpace(container.Name))
                 throw new ArgumentException("Container Name is required.");
@@ -43,11 +43,11 @@ namespace GearInventoryPacking.Application
             {
                 if (IsNewContainer(container.Id))
                 {
-                    await CreateNewContainerAsync(container).ConfigureAwait(false);
+                    return await CreateNewContainerAsync(container).ConfigureAwait(false);
                 }
                 else
                 {
-                    await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
+                    return await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
                 }
             }
             catch (DbUpdateException)
@@ -179,13 +179,15 @@ namespace GearInventoryPacking.Application
         // PRIVATE: CREATE FLOW
         // =================================================================
 
-        private async Task CreateNewContainerAsync(StorageContainer container)
+        private async Task<StorageContainer> CreateNewContainerAsync(StorageContainer container)
         {
             InitializeCurrentLocations(container);
 
-            await repository.AddContainerAsync(container).ConfigureAwait(false);
+            var savedContainer = await repository.AddContainerAsync(container).ConfigureAwait(false);
 
             await GenerateAndSaveDefaultPathAsync(container).ConfigureAwait(false);
+
+            return savedContainer;
         }
 
         private void InitializeCurrentLocations(StorageContainer container)
@@ -210,7 +212,7 @@ namespace GearInventoryPacking.Application
         // PRIVATE: UPDATE DEFINITION FLOW (Edit Screen)
         // =================================================================
 
-        private async Task UpdateContainerDefinitionAsync(StorageContainer container)
+        private async Task<StorageContainer> UpdateContainerDefinitionAsync(StorageContainer container)
         {
             var existingContainer = await repository.GetContainerWithTrackingByIdAsync(container.Id).ConfigureAwait(false);
 
@@ -227,6 +229,8 @@ namespace GearInventoryPacking.Application
             }
 
             await repository.UpdateContainerAsync(existingContainer).ConfigureAwait(false);
+
+            return existingContainer;
         }
 
         private bool HasDefaultParentChanged(StorageContainer existing, StorageContainer updated)

@@ -24,7 +24,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<StorageContainer>> GetContainerDescendantsByPathAsync(string pathPrefix, bool isDefaultPath);
         Task<StorageContainer?> GetContainerByIdAsync(int id);
         Task<bool> IsContainerNameDuplicate(string containerName, int id);
-        Task AddContainerAsync(StorageContainer container);
         Task UpdateContainerAsync(StorageContainer container);
         Task<StorageContainer> GetStorageContainerWithAllContentIncludedById(int id);
         Task<StorageLocation?> GetStorageLocationLightByIdAsync(int id);
@@ -38,5 +37,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<Item>> GetItemDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
         Task<List<StorageContainer>> GetContainerDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
         Task<List<Item>> GetAllItemsAsync();
+        Task<StorageContainer> AddContainerAsync(StorageContainer container);
     }
 }

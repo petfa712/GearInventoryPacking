@@ -1,4 +1,4 @@
-﻿ using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Interfaces;
+using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -21,6 +22,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private readonly IInventoryMovementService movementService;
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
+        private ObjectSize? originalSize = null;
+        private int? originalDefaultStorageLocationId = null;
+        private StorageContainer? originalDefaultParentContainer = null;
 
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public ContainerPickerViewModel ParentContainerPicker { get; }
@@ -35,7 +39,10 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         protected override string EntityName => ContainerName;
         protected override bool IsDirty =>
             ContainerName != originalName ||
-            ContainerDescription != originalDescription;
+            ContainerDescription != originalDescription ||
+            ContainerSize != originalSize ||
+            ParentContainerPicker.SelectedContainer != originalDefaultParentContainer ||
+            HomeLocationPicker.SelectedLocation?.Id != originalDefaultStorageLocationId;
 
         public bool IsInCorrectLocation => DefaultLocationPathDisplay == CurrentLocationPathDisplay;
 
@@ -127,6 +134,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             originalName = ContainerName;
             originalDescription = ContainerDescription;
+            originalSize = ContainerSize;
+            originalDefaultParentContainer = ParentContainerPicker.SelectedContainer;
+            originalDefaultStorageLocationId = HomeLocationPicker.SelectedLocation?.Id;
             base.Edit();
         }
 
@@ -134,6 +144,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             ContainerName = originalName;
             ContainerDescription = originalDescription;
+            ContainerSize = originalSize;
+            ParentContainerPicker.SelectedContainer = originalDefaultParentContainer;
+            HomeLocationPicker.HandleSelectionReturnAsync(originalDefaultStorageLocationId);
             DuplicateNameWarning = string.Empty;
         }
 
@@ -219,40 +232,59 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         protected override async Task SaveAsync()
         {
-            // 1. Snapshot
-#warning Save Container not implemented
-            //var snapshot = currentContainer ?? new StorageContainer(ContainerName.Trim(), ContainerDescription.Trim());
 
-            //if (HomeLocationPicker.SelectedLocation == null)
-            //{
-            //    await DialogService.ShowAlertAsync("Validation Error", "A Home Location is required.");
-            //    return;
-            //}
+            bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
-            // 2. SOFT VALIDATION: Check for duplicates before saving
-            //bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
+            if (isDuplicate)
+            {
+                bool confirm = await DialogService.ConfirmAsync(
+                    "Confirm name",
+                    $"'{ContainerName}' is already in use. Save anyway?");
 
-            //if (isDuplicate)
-            //{
-            //    // Ask for permission instead of blocking
-            //    bool confirm = await DialogService.ConfirmAsync(
-            //        UserMessages.ConfirmTitle,
-            //        $"'{ContainerName}' is already in use. Save anyway?");
+                if (!confirm) return;
+            }
 
-            //    if (!confirm) return; // User cancelled
-            //}
+            var containerName = ContainerName.Trim();
+            var containerDescription = ContainerDescription.Trim();
+            var parentContainerId = ParentContainerPicker.SelectedContainer?.Id;
+            var parentLocationId = HomeLocationPicker.SelectedLocation?.Id;
 
-            //// 3. Continue with Save
-            //snapshot.Id = ContainerId;
-            //snapshot.Name = ContainerName.Trim();
-            //snapshot.Description = ContainerDescription.Trim();
-            //snapshot.DefaultLocationId = HomeLocationPicker.SelectedLocation.Id;
+            StorageContainer snapshot;
 
-            //var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
+            if (currentContainer == null)
+            {
+                snapshot = new StorageContainer(
+                    containerName,
+                    containerDescription,
+                    ContainerSize,
+                    parentContainerId,
+                    parentLocationId);
+            }
+            else
+            {
+                snapshot = currentContainer;
+                snapshot.Name = containerName;
+                snapshot.Description = containerDescription;
+                snapshot.DefaultStorageLocationId = parentLocationId;
+                snapshot.ContainerSize = ContainerSize;
+                snapshot.DefaultParentContainerId = parentContainerId;
+            }
 
-            //currentContainer = savedContainer;
-            //ContainerId = savedContainer.Id;
-            //DuplicateNameWarning = string.Empty; // Clear warning on success
+            var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
+
+
+            if (currentContainer == null)
+            { 
+            CurrentLocationPathDisplay = await containerService.GetReadableCurrentPathAsync(savedContainer);
+            }
+
+            DefaultLocationPathDisplay = await containerService.GetReadableDefaultPathAsync(savedContainer);
+
+
+            currentContainer = savedContainer;
+            ContainerId = savedContainer.Id;
+            
+            DuplicateNameWarning = string.Empty;
         }
 
         // --- Commands ---
@@ -330,7 +362,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ValidateProperty(value, nameof(ContainerName));
             OnPropertyChanged(nameof(ContainerNameError));
             OnPropertyChanged(nameof(CanSave));
-        }      
+        }
 
         private void UpdatePageTitle(bool isEditing)
         {

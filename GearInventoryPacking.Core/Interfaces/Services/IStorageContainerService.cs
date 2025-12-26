@@ -16,8 +16,8 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<StorageContainer> GetContainerWithContentAsync(int id);
         Task MoveContainerAsync(int containerId, int? newParentContainerId, int? newStorageLocationId);
         Task<List<StorageContainer>> GetFreshContainerListAsync();
-        Task SaveOrUpdateContainerAsync(StorageContainer container);
         Task<string> GetReadableDefaultPathAsync(StorageContainer container);
         Task<string> GetReadableCurrentPathAsync(StorageContainer container);
+        Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container);
     }
 }

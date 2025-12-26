@@ -154,7 +154,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         protected override void UndoChanges()
         {
             LocationName = originalName;
-            LocationDescription = originalDescription;
+            LocationDescription = originalDescription;           
         }
 
         [RelayCommand]

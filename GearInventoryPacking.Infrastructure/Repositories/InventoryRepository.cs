@@ -101,7 +101,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         // CONTAINERS
         // =================================================================
 
-        public async Task AddContainerAsync(StorageContainer container)
+        public async Task<StorageContainer> AddContainerAsync(StorageContainer container)
         {
             try
             {
@@ -113,6 +113,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                     .ConfigureAwait(false);
 
                 logger.LogInformation($"Successfully added new container with ID {container.Id}");
+                return container;
             }
             catch (Exception ex)
             {
