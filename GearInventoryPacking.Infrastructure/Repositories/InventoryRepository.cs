@@ -80,6 +80,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             return await context.Items
                 .AsNoTracking()
+                .Include(i => i.ItemTags)
+                    .ThenInclude(it => it.Tag)
                 .FirstOrDefaultAsync(item => item.Id == itemId)
                 .ConfigureAwait(false);
         }
@@ -92,7 +94,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(item => item.CurrentStorageLocation)
                 .Include(item => item.DefaultContainer)
                 .Include(item => item.DefaultStorageLocation)
-                .Include(item => item.ItemTags)
+                .Include(i => i.ItemTags)
+                    .ThenInclude(it => it.Tag)
                 .FirstOrDefaultAsync(item => item.Id == itemId)
                 .ConfigureAwait(false);
         }
@@ -174,6 +177,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .AsNoTracking()
                 .Include(container => container.CurrentStorageLocation)
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
@@ -188,6 +193,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(container => container.CurrentItems)
                 .Include(container => container.DefaultChildContainers)
                 .Include(container => container.DefaultItems)
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .FirstOrDefaultAsync()
                 .ConfigureAwait(false);
 
@@ -205,6 +212,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .AsNoTracking()
                 .Include(c => c.DefaultParentContainer)
                 .Include(c => c.CurrentParentContainer)
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
         }
@@ -214,6 +223,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .AsNoTracking()
                 .Where(container => ids.Contains(container.Id))
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .ToListAsync();
         }
 
@@ -222,6 +233,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .Include(c => c.DefaultParentContainer)
                 .Include(c => c.CurrentParentContainer)
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
         }
@@ -233,6 +246,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 return await context.Containers
                     .AsNoTracking()
                     .Where(c => c.DefaultPath.StartsWith(pathPrefix))
+                    .Include(c => c.ContainerTags)
+                        .ThenInclude(ct => ct.Tag)
                     .ToListAsync()
                     .ConfigureAwait(false);
             }
@@ -240,6 +255,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .AsNoTracking()
                 .Where(c => c.CurrentPath.StartsWith(pathPrefix))
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
@@ -322,6 +339,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(i => i.CurrentStorageLocation)
                 .Include(i => i.CurrentContainer)
                 .Include(i => i.DefaultContainer)
+                .Include(i => i.ItemTags)
+                    .ThenInclude(it => it.Tag)
                 .ToListAsync();
         }
 
@@ -334,6 +353,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(c => c.CurrentStorageLocation)
                 .Include(c => c.CurrentParentContainer)
                 .Include(c => c.DefaultParentContainer)
+                .Include(c => c.ContainerTags)
+                    .ThenInclude(ct => ct.Tag)
                 .ToListAsync()
                 .ConfigureAwait(false);
         }
