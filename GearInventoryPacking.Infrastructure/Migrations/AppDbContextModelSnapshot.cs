@@ -93,6 +93,10 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ColorHex")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -100,6 +104,21 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.ContainerTag", b =>
+                {
+                    b.Property<int>("ContainerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ContainerId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("ContainerTag");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
@@ -234,6 +253,25 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.ContainerTag", b =>
+                {
+                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "Container")
+                        .WithMany("ContainerTags")
+                        .HasForeignKey("ContainerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GearInventoryPacking.Core.Domain.Items.Tag", "Tag")
+                        .WithMany("ContainerTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Container");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
                 {
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "CurrentParentContainer")
@@ -285,11 +323,15 @@ namespace GearInventoryPacking.Infrastructure.Migrations
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Items.Tag", b =>
                 {
+                    b.Navigation("ContainerTags");
+
                     b.Navigation("ItemTags");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>
                 {
+                    b.Navigation("ContainerTags");
+
                     b.Navigation("CurrentChildContainers");
 
                     b.Navigation("CurrentItems");

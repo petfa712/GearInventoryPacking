@@ -28,6 +28,17 @@ namespace GearInventoryPacking.Infrastructure
                 .WithMany(t => t.ItemTags)
                 .HasForeignKey(it => it.TagId);
 
+            modelBuilder.Entity<ContainerTag>()
+                .HasKey(ct => new { ct.ContainerId, ct.TagId });
+            modelBuilder.Entity<ContainerTag>()
+                .HasOne(ct => ct.Container)
+                .WithMany(c => c.ContainerTags)
+                .HasForeignKey(ct => ct.ContainerId);
+            modelBuilder.Entity<ContainerTag>()
+                .HasOne(ct => ct.Tag)
+                .WithMany(t => t.ContainerTags)
+                .HasForeignKey(ct => ct.TagId);
+
             modelBuilder.Entity<Item>()
                 .HasOne(it => it.DefaultContainer)
                 .WithMany(i => i.DefaultItems)
