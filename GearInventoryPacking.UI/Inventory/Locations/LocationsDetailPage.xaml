@@ -142,7 +142,8 @@
                     <components:InventoryCardView 
                         Title="{Binding Name}"
                         Description="{Binding Subtitle}"
-                        Icon="{Binding IconDisplay}"
+                        Icon="{Binding IconDisplay}"  
+                        Tags="{Binding Tags}"
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=GoToContentDetailsCommand}"
                         RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=DeleteContentCommand}">
 
