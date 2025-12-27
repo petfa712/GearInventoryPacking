@@ -23,6 +23,7 @@
             <converters:EnumDescriptionConverter x:Key="EnumDescriptionConverter" />
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
             <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
+            <converters:EntityTagsConverter x:Key="EntityTagsConverter" />
 
         </ResourceDictionary>
     </Application.Resources>

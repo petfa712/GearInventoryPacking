@@ -10,6 +10,7 @@
                   BindingContext="{Binding Source={x:Reference ThisView}}"
                   Padding="0"
                   Margin="0">
+
                 <Border Grid.Column="0" 
                         Style="{StaticResource ListIconBoxStyle}"
                         IsVisible="{Binding Icon, Converter={StaticResource StringHasContentConverter}}">
@@ -20,11 +21,35 @@
                     <Label Text="{Binding Title}" Style="{StaticResource ListTitleStyle}"/>
                     <Label Text="{Binding Description}" Style="{StaticResource ListSubtitleStyle}" MaxLines="2"
                            IsVisible="{Binding Description, Converter={StaticResource StringHasContentConverter}}"/>
+
                     <HorizontalStackLayout Spacing="4" Margin="0,4,0,0"
                                            IsVisible="{Binding LocationName, Converter={StaticResource StringHasContentConverter}}">
                         <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
                         <Label Text="{Binding LocationName}" Style="{StaticResource ListLocationTextStyle}"/>
                     </HorizontalStackLayout>
+
+                    <FlexLayout BindableLayout.ItemsSource="{Binding Tags}"
+                                Wrap="Wrap"
+                                Direction="Row"
+                                JustifyContent="Start"
+                                AlignItems="Center"
+                                Margin="0,6,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Border StrokeShape="RoundRectangle 12"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{Binding ColorHex}"
+                                        Padding="8,2"
+                                        Margin="0,0,6,6">
+                                    <Label Text="{Binding Name}" 
+                                           TextColor="White"
+                                           FontSize="10"
+                                           FontAttributes="Bold"/>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
                 </VerticalStackLayout>
 
                 <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{DynamicResource TextSecondaryColor}" 
@@ -67,11 +92,6 @@
             </Border>
         </SwipeView>
 
-        <!-- BRANCH B: PLAIN MODE (Used for Selection Modal) -->
-        <!-- 
-             Switching visibility here is the most stable way to disable swiping 
-             without causing layout cycle exceptions in CollectionViews.
-        -->
         <Border IsVisible="{Binding IsSwipeEnabled, Source={x:Reference ThisView}, Converter={StaticResource InvertedBoolConverter}}"
                 Style="{StaticResource CardStyle}">
             <Border.GestureRecognizers>

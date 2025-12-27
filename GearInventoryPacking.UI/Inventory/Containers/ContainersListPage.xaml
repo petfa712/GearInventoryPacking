@@ -46,6 +46,7 @@
                         Title="{Binding Name}"
                         Description="{Binding Description}"
                         LocationName="{Binding CurrentStorageLocation.Name}"
+                        Tags="{Binding ContainerTags, Converter={StaticResource EntityTagsConverter}}"
                         ContentMargin="0"
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=GoToViewContainerCommand}"
                         LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=MoveContainerCommand}"

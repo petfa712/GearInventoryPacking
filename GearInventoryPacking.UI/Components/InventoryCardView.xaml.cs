@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using System.Collections;
 
 namespace GearInventoryPacking.UI.Components;
 
@@ -24,7 +25,17 @@ public partial class InventoryCardView : ContentView
     // --- Labels & Colors ---
     public static readonly BindableProperty LeftSwipeTextProperty = BindableProperty.Create(nameof(LeftSwipeText), typeof(string), typeof(InventoryCardView), "Move");
     public static readonly BindableProperty LeftSwipeColorProperty = BindableProperty.Create(nameof(LeftSwipeColor), typeof(Color), typeof(InventoryCardView), null);
+    public static readonly BindableProperty TagsProperty = BindableProperty.Create(
+    nameof(Tags),
+    typeof(IEnumerable),
+    typeof(InventoryCardView),
+    null);
 
+    public IEnumerable Tags
+    {
+        get => (IEnumerable)GetValue(TagsProperty);
+        set => SetValue(TagsProperty, value);
+    }
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string Description { get => (string)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
     public string Icon { get => (string)GetValue(IconProperty); set => SetValue(IconProperty, value); }
