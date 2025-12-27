@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Core.Domain.Enums;
+using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.Core.DataTransferObjects
 {
@@ -14,5 +15,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
         public int? DefaultContainer { get; set; }
 
         public InventoryContentType ContentType { get; set; }
+
+        public ObservableCollection<TagDTO> Tags { get; set; } = new();
     }
 }
