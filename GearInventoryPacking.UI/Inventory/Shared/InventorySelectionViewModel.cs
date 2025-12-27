@@ -84,10 +84,15 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             }, "Failed to load available content.");
         }
 
-        protected override bool FilterCriterion(StorageContentDTO item, string term)
+        protected override bool FilterCriterion(StorageContentDTO item, string searchTerm)
         {
-            return item.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                item.Subtitle.Contains(term, StringComparison.OrdinalIgnoreCase);
+            var nameMatch = item.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+
+            var subtitleMatch = item.Subtitle.Contains(searchTerm, StringComparison.OrdinalIgnoreCase);
+
+            var tagMatch = item.Tags.Any(t => t.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+
+            return nameMatch || subtitleMatch || tagMatch;                
         }
 
         [RelayCommand(CanExecute = nameof(HasSelection))]

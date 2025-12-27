@@ -50,6 +50,7 @@
                         <components:InventoryCardView 
                                 Title="{Binding Name}"
                                 Description="{Binding Subtitle}"
+                                Tags="{Binding Tags}"
                                 Icon="{Binding IconDisplay}"
                                 InputTransparent="True" 
                                 ShowNavigationArrow="False"/>

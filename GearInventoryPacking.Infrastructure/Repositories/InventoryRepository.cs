@@ -72,6 +72,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             return await context.Items
                 .AsNoTracking()
+                .Include(i => i.ItemTags)
+                    .ThenInclude(it => it.Tag)
                 .ToListAsync()
                 .ConfigureAwait(false);
         }

@@ -83,8 +83,15 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (string.IsNullOrWhiteSpace(searchTerms)) return true;
 
-            return container.Name.Contains(searchTerms, StringComparison.OrdinalIgnoreCase) ||
-                (container.Description != null && container.Description.Contains(searchTerms, StringComparison.OrdinalIgnoreCase));
+            bool nameMatch = container.Name.Contains(searchTerms, StringComparison.OrdinalIgnoreCase);
+
+            bool descMatch = container.Description != null &&
+                             container.Description.Contains(searchTerms, StringComparison.OrdinalIgnoreCase);
+
+            bool tagMatch = container.ContainerTags != null &&
+                            container.ContainerTags.Any(ct => ct.Tag.Name.Contains(searchTerms, StringComparison.OrdinalIgnoreCase));
+
+            return nameMatch || descMatch || tagMatch;
         }
 
         protected override string? EvaluateException(Exception ex)

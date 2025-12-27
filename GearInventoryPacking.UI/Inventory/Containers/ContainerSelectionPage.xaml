@@ -52,6 +52,7 @@
                         Title="{Binding Name}"
                         Description="{Binding Description}"
                         LocationName="{Binding CurrentStorageLocation.Name, TargetNullValue='Unknown'}"
+                        Tags="{Binding ContainerTags, Converter={StaticResource EntityTagsConverter}}"
                         ContentMargin="0"
                         IsSwipeEnabled="False"
                         ShowNavigationArrow="False"

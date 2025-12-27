@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -52,9 +53,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (string.IsNullOrWhiteSpace(normalizedSearchTerm)) return true;
 
-            return container.Name
-                .Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase)
-                   || (container.Description != null && container.Description.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase));
+            bool nameMatch = container.Name.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase);
+
+            bool descriptionMatch = container.Description != null && container.Description.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase);
+
+            bool tagMatch = container.ContainerTags != null &&
+                            container.ContainerTags.Any(ct => ct.Tag.Name.Contains(normalizedSearchTerm, StringComparison.OrdinalIgnoreCase));
+
+            return nameMatch || descriptionMatch || tagMatch;
         }
 
         public override async Task OnAppearingAsync()
