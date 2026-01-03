@@ -77,6 +77,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string currentLocationPathDisplay = string.Empty;
         [ObservableProperty]
         private Color statusBackgroundColor = Colors.Transparent;
+        [ObservableProperty]
+        private TagLogicHelper tagHelper = new();
 
         // --- Constructor ---
         public ContainersDetailViewModel(
@@ -141,6 +143,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             originalSize = ContainerSize;
             originalDefaultParentContainer = ParentContainerPicker.SelectedContainer;
             originalDefaultStorageLocationId = HomeLocationPicker.SelectedLocation?.Id;
+            TagHelper.CreateSnapshot();
             base.Edit();
         }
 
@@ -151,6 +154,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ContainerSize = originalSize;
             ParentContainerPicker.SelectedContainer = originalDefaultParentContainer;
             HomeLocationPicker.HandleSelectionReturnAsync(originalDefaultStorageLocationId);
+            TagHelper.UndoChanges();
             DuplicateNameWarning = string.Empty;
         }
 
@@ -169,6 +173,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // --- Data Loading ---
         protected override async Task LoadDataAsync(int id)
         {
+            var globalTags = await containerService.GetAllTagsAsync();
+
             if (!IsNewItem)
             {
                 var container = await containerService.GetContainerWithContentAsync(id) ??
@@ -189,6 +195,20 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 });
 
                 await LoadContentListsAsync();
+
+                var entityTags = currentContainer.ContainerTags.Select(ct => new TagDTO
+                {
+                    Id = ct.Tag.Id,
+                    Name = ct.Tag.Name,
+                    ColorHex = ct.Tag.ColorHex
+                });
+
+                TagHelper.Initialize(entityTags, globalTags);
+            }
+
+            else
+            { 
+            TagHelper.Initialize(new List<TagDTO>(), globalTags);
             }
 
             await InitializePickers();
@@ -273,7 +293,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 snapshot.DefaultParentContainerId = parentContainerId;
             }
 
-            var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot);
+            var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot, TagHelper.Tags);
 
             if (currentContainer == null)
             { 
@@ -299,8 +319,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [RelayCommand]
         private void ClearSize() => ContainerSize = null;
 
-        //[RelayCommand]
-        //private void ClearLocation() => HomeLocationPicker.SelectedLocation = null;
 
         [RelayCommand]
         private async Task DeleteContainer()

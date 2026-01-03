@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Core.Domain.Items;
+﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -46,12 +47,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             var item = await context.Items
                 .FindAsync(itemId)
-                .ConfigureAwait(false);
-
-            if (item == null)
-            {
-                throw new ItemNotFoundException($"Cannot delet item with ID:{itemId}. Item does not exist.");
-            }
+                .ConfigureAwait(false) ?? throw new ItemNotFoundException($"Cannot delet item with ID:{itemId}. Item does not exist.");
             try
             {
                 var name = item.Name;
@@ -151,12 +147,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             var container = await context.Containers
                 .FindAsync(containerId)
-                .ConfigureAwait(false);
-
-            if (container == null)
-            {
-                throw new StorageContainerNotFoundException($"Cannot delet container with ID:{containerId}. Container does not exist.");
-            }
+                .ConfigureAwait(false) ?? throw new StorageContainerNotFoundException($"Cannot delet container with ID:{containerId}. Container does not exist.");
             try
             {
                 var name = container.Name;
@@ -239,8 +230,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .Include(c => c.DefaultParentContainer)
                 .Include(c => c.CurrentParentContainer)
-                .Include(c => c.ContainerTags)
-                    .ThenInclude(ct => ct.Tag)
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
         }
@@ -339,7 +328,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         }
 
         public async Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix)
-        { 
+        {
             return await context.Items
                 .AsNoTracking()
                 .Where(i => i.DefaultPath.StartsWith(containerPathPrefix)
@@ -386,13 +375,10 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             try
             {
                 var existingLocation = await context.StorageLocations
-                    .FirstOrDefaultAsync(location => location.Id == locationToSave.Id);
+                    .FirstOrDefaultAsync(location => location.Id == locationToSave.Id) ?? throw new KeyNotFoundException($"Location with ID {locationToSave.Id} not found.");
 
-                if (existingLocation == null)
-                    throw new KeyNotFoundException($"Location with ID {locationToSave.Id} not found.");
-
-                existingLocation.SetLocationName( locationToSave.Name);
-                existingLocation.SetLocationDescription( locationToSave.Description );
+                existingLocation.SetLocationName(locationToSave.Name);
+                existingLocation.SetLocationDescription(locationToSave.Description);
 
                 await context.SaveChangesAsync().ConfigureAwait(false);
 
@@ -481,12 +467,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             var location = await context.StorageLocations
                 .FindAsync(locationId)
-                .ConfigureAwait(false);
-
-            if (location == null)
-            {
-                throw new StorageLocationNotFoundException($"Cannot delet location with ID:{locationId}. Location does not exist.");
-            }
+                .ConfigureAwait(false) ?? throw new StorageLocationNotFoundException($"Cannot delet location with ID:{locationId}. Location does not exist.");
             try
             {
                 var name = location.Name;
@@ -502,6 +483,75 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 throw new CannotDeleteLocationException(
                 $"Location {location.Name} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", ex);
             }
+        }
+
+        // TAGS
+
+        public async Task<List<Tag>> GetAllTagsAsync()
+        {
+            return await context.Tags
+                .AsNoTracking()
+                .ToListAsync()
+                .ConfigureAwait(false);
+        }
+
+        public async Task UpdateContainerTagsAsync(int containerId, IEnumerable<TagDTO> tags)
+        {
+            await ClearExistingTagLinksAsync(containerId);
+
+            foreach (var tagDto in tags)
+            {
+                await AddTagLinkAsync(containerId, tagDto);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        // --- Helper Methods ---
+
+        private async Task ClearExistingTagLinksAsync(int containerId)
+        {
+            var existingLinks = await context.Set<ContainerTag>()
+                .Where(ct => ct.ContainerId == containerId)
+                .ToListAsync();
+
+            if (existingLinks.Count != 0)
+            {
+                context.Set<ContainerTag>().RemoveRange(existingLinks);
+            }
+        }
+
+        private async Task AddTagLinkAsync(int containerId, TagDTO tagDto)
+        {
+            Tag? tagEntity = null;
+
+            if (tagDto.Id > 0)
+            {
+                tagEntity = context.Tags.Local.FirstOrDefault(t => t.Id == tagDto.Id);
+
+                if (tagEntity == null)
+                {
+                    tagEntity = new Tag { Id = tagDto.Id };
+                    context.Tags.Attach(tagEntity);
+                }
+            }
+            else
+            {
+                tagEntity = new Tag
+                {
+                    Name = tagDto.Name,
+                    ColorHex = tagDto.ColorHex
+                };
+                await context.Tags.AddAsync(tagEntity);
+            }
+
+            var newLink = new ContainerTag
+            {
+                ContainerId = containerId,
+                Tag = tagEntity
+            };
+
+            await context.Set<ContainerTag>().AddAsync(newLink);
         }
 
     }

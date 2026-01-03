@@ -1,4 +1,5 @@
-﻿using GearInventoryPacking.Core.Domain.Items;
+﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using System.ComponentModel;
 
@@ -38,5 +39,7 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<StorageContainer>> GetContainerDescendantsWithTrackingByPathAsync(string pathPrefix, bool isDefaultPath);
         Task<List<Item>> GetAllItemsAsync();
         Task<StorageContainer> AddContainerAsync(StorageContainer container);
+        Task<List<Tag>> GetAllTagsAsync();
+        Task UpdateContainerTagsAsync(int containerId, IEnumerable<TagDTO> tags);
     }
 }

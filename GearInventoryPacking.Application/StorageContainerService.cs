@@ -34,21 +34,25 @@ namespace GearInventoryPacking.Application
         // PUBLIC API: WRITE OPERATIONS
         // =================================================================
 
-        public async Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container)
+        public async Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container, IEnumerable<TagDTO> tags)
         {
             if (string.IsNullOrWhiteSpace(container.Name))
                 throw new ArgumentException("Container Name is required.");
 
             try
             {
+                StorageContainer updatedContainer;
                 if (IsNewContainer(container.Id))
                 {
-                    return await CreateNewContainerAsync(container).ConfigureAwait(false);
+                     updatedContainer = await CreateNewContainerAsync(container).ConfigureAwait(false);
                 }
                 else
                 {
-                    return await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
+                     updatedContainer = await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
                 }
+
+                await repository.UpdateContainerTagsAsync(container.Id, tags).ConfigureAwait(false);
+                return updatedContainer;
             }
             catch (DbUpdateException)
             {
@@ -125,6 +129,13 @@ namespace GearInventoryPacking.Application
             if (container == null) throw new ArgumentNullException("GetReadableCurrentPathAsync called with null container.");
 
             return await pathsService.GetReadablePathAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id);
+        }
+
+        public async Task<List<TagDTO>> GetAllTagsAsync()
+        {
+            var tags = await repository.GetAllTagsAsync();
+            
+            return tags.Select(t => TagFactory.Create(t)).ToList();
         }
 
         // =================================================================

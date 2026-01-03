@@ -150,9 +150,13 @@
                                        VerticalOptions="Center"/>
                             </HorizontalStackLayout>
 
+                            <components:TagEditorView Tags="{Binding TagHelper.Tags}"
+                                                      IsEditing="False" 
+                                                      IsVisible="{Binding TagHelper.Tags.Count, Converter={StaticResource IntToBoolConverter}}"/>
+                       
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-
+                    
 
                     <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
 
@@ -334,6 +338,15 @@
                                         Style="{StaticResource DescriptionEditorStyle}"/>
                             </Border>
                         </VerticalStackLayout>
+
+                        <components:TagEditorView 
+                        Tags="{Binding TagHelper.Tags}"
+                        FilteredTags="{Binding TagHelper.FilteredTags}"
+                        SearchText="{Binding TagHelper.SearchText}"  
+                        AddTagCommand="{Binding TagHelper.AddTagCommand}"
+                        RemoveTagCommand="{Binding TagHelper.RemoveTagCommand}"
+                        SelectSuggestionCommand="{Binding TagHelper.SelectSuggestionCommand}"    
+                        IsEditing="True" />
 
                     </VerticalStackLayout>
 

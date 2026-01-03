@@ -156,6 +156,21 @@
         <Setter Property="MaximumHeightRequest" Value="300" />
         <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
     </Style>
+
+    <Style x:Key="TagChipBorder" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Margin" Value="0,0,6,6"/>
+    </Style>
+
+    <Style x:Key="TagChipLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="White"/>
+        <Setter Property="FontSize" Value="10"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="VerticalOptions" Value="Center"/>
+    </Style>
+    
     <!-- TAB CONTAINER -->
     <Style x:Key="TabContainerStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>
@@ -273,8 +288,7 @@
         <Setter Property="Margin" Value="0,0,10,0" />
     </Style>
 
-
-
+   
     <!-- #######  3. FAB AND BOTTOM BAR STYLES -->
 
     <!-- FAB BUTTON -->

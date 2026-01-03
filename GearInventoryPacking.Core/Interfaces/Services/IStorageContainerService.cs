@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 
 namespace GearInventoryPacking.Core.Interfaces.Services
@@ -18,6 +19,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<List<StorageContainer>> GetFreshContainerListAsync();
         Task<string> GetReadableDefaultPathAsync(StorageContainer container);
         Task<string> GetReadableCurrentPathAsync(StorageContainer container);
-        Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container);
+        Task<List<TagDTO>> GetAllTagsAsync();
+        Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container, IEnumerable<TagDTO> tags);
     }
 }
