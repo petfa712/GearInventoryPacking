@@ -48,6 +48,11 @@ namespace GearInventoryPacking.Application
         // PUBLIC API: READ OPERATIONS
         // =================================================================
 
+        public async Task<List<Item>> GetAllItemsAsync()
+        {
+            return await repository.GetAllItemsAsync();
+        }
+
         public async Task<Item> GetItemByIdAsync(int id)
         {
             var item = await repository.GetItemByIdAsync(id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item with ID {id} not found.");

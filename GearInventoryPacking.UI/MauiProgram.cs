@@ -8,6 +8,7 @@ using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory.Containers;
+using GearInventoryPacking.UI.Inventory.Items;
 using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
 using GearInventoryPacking.UI.Menus;
@@ -114,6 +115,7 @@ public static class MauiProgram
         services.AddTransient<ContainerSelectionViewModel>();
         services.AddTransient<MoveContentViewModel>();
         services.AddTransient<InventorySelectionViewModel>();
+        services.AddTransient<ItemsListViewModel>();
 
         // Pages
         services.AddTransient<InventoryMenuView>();
@@ -124,6 +126,7 @@ public static class MauiProgram
         services.AddTransient<ContainerSelectionPage>();
         services.AddTransient<MoveContentPage>();
         services.AddTransient<InventorySelectionPage>();
+        services.AddTransient<ItemsListPage>();
     }
 
     private static void ConfigureHandlers()
