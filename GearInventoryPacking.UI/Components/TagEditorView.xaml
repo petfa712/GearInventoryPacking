@@ -16,12 +16,12 @@
                     Margin="0,6,0,0">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="dto:TagDTO">
-                    <Border Style="{StaticResource TagChipBorder}"
+                    <Border Style="{StaticResource TagChipBorderLarge}"
                             BackgroundColor="{Binding ColorHex}">
                         <Grid ColumnDefinitions="Auto, Auto">
                             <Label Grid.Column="0" 
                                    Text="{Binding Name}" 
-                                   Style="{StaticResource TagChipLabel}"
+                                   Style="{StaticResource TagChipLabelLarge}"
                                    VerticalOptions="Center"/>
 
                             <Label Grid.Column="1" 

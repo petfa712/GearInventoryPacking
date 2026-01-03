@@ -170,7 +170,21 @@
         <Setter Property="FontAttributes" Value="Bold"/>
         <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
-    
+
+    <Style x:Key="TagChipBorderLarge" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Margin" Value="2,2,8,8"/>
+    </Style>
+
+    <Style x:Key="TagChipLabelLarge" TargetType="Label">
+        <Setter Property="TextColor" Value="White"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontAttributes" Value="Bold"/>
+        <Setter Property="VerticalOptions" Value="Center"/>
+    </Style>
+
     <!-- TAB CONTAINER -->
     <Style x:Key="TabContainerStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>
