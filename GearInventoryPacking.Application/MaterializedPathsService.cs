@@ -77,9 +77,12 @@ namespace GearInventoryPacking.Application
 
         private async Task<List<string>> GetOrderedContainerNamesAsync(string pathString, int entityId)
         {
-            var ids = ParsePathToIds(pathString)
-                        .Where(id => id != entityId)
-                        .ToList();
+            var ids = ParsePathToIds(pathString).ToList();
+
+            if(ids.Last() == entityId)
+            {
+                ids.RemoveAt(ids.Count - 1);
+            }
 
             if (!ids.Any()) return new List<string>();
 

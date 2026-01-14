@@ -1,0 +1,79 @@
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.LocationTracker"
+             x:Name="this">
+
+    <VerticalStackLayout Spacing="0">
+        <Label Text="{Binding HeaderText, Source={x:Reference this}}" 
+               FontSize="13"
+               TextColor="{DynamicResource TextSecondaryColor}" 
+               Margin="0,0,0,0" />
+
+        <Grid ColumnDefinitions="28, *, Auto" RowDefinitions="Auto, Auto" RowSpacing="6">
+
+            <BoxView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                     WidthRequest="2" HorizontalOptions="Start" VerticalOptions="Fill"
+                     Margin="9,10,0,10" Color="{DynamicResource TextSecondaryColor}"
+                     IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
+
+            <Border Grid.Row="0" Grid.Column="0" 
+                    StrokeThickness="0" BackgroundColor="{DynamicResource PageBackgroundColor}"
+                    WidthRequest="24" HeightRequest="24" HorizontalOptions="Start" Margin="-2,0,0,0">
+                <Grid>
+                    <Path Style="{StaticResource PinPathStyle}" 
+                          Fill="{DynamicResource TextSecondaryColor}"
+                          IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}}"/>
+                    <Path Style="{StaticResource WarningPathStyle}" 
+                          Fill="{DynamicResource DangerColor}" 
+                          IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}"/>
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center" Margin="2,0,0,0">
+                <Label LineBreakMode="WordWrap" FontSize="14">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Current: " TextColor="{DynamicResource TextSecondaryColor}" />
+                            <Span Text="{Binding CurrentPath, Source={x:Reference this}}" 
+                                  FontAttributes="Bold"
+                                  TextColor="{DynamicResource TextPrimaryColor}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </VerticalStackLayout>
+
+            <Border Grid.Row="0" Grid.Column="2" 
+                    Style="{StaticResource ReturnHomeBorderStyle}"
+                    IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" >
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ReturnToHomeCommand}"/>
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="4">
+                    <Path Style="{StaticResource ReturnPathStyle}"
+                          VerticalOptions="Center"/>
+                    <Label Style="{StaticResource ReturnHomeLabelStyle}"/>
+                </HorizontalStackLayout>
+            </Border>
+            
+            <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
+                  ColumnDefinitions="28, *"
+                  IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}">
+
+                <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="{DynamicResource PageBackgroundColor}"
+                        WidthRequest="24" HeightRequest="20" HorizontalOptions="Start" Margin="-2.5,0,0,0">
+                    <Path Style="{StaticResource PinPathStyle}" 
+                          Fill="{DynamicResource TextSecondaryColor}" Scale="0.9"/>
+                </Border>
+
+                <Label Grid.Column="1" LineBreakMode="WordWrap" FontSize="13" VerticalOptions="Center" Margin="2,0,0,0">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Home: " TextColor="{DynamicResource TextSecondaryColor}" />
+                            <Span Text="{Binding DefaultPath, Source={x:Reference this}}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </Grid>
+        </Grid>
+    </VerticalStackLayout>
+</ContentView>

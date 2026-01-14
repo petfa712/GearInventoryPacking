@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Interfaces;
-using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -43,7 +42,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ContainerDescription != originalDescription ||
             ContainerSize != originalSize ||
             ParentContainerPicker.SelectedContainer != originalDefaultParentContainer ||
-            HomeLocationPicker.SelectedLocation?.Id != originalDefaultStorageLocationId;
+            HomeLocationPicker.SelectedLocation?.Id != originalDefaultStorageLocationId ||
+            TagHelper.HasChanges;
 
         public bool IsInCorrectLocation => DefaultLocationPathDisplay == CurrentLocationPathDisplay;
 

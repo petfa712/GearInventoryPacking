@@ -31,7 +31,17 @@ namespace GearInventoryPacking.Core.Domain.Items
 
         public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
 
-        public Item() { }
+        public Item(string name, string description, uint? amount, double weightGrams, int? defaultContainerId, int? defaultStorageLocationId) 
+        { 
+            Name = name;
+            Description = description;
+            Amount = amount;
+            WeightGrams = weightGrams;
+            DefaultContainerId = defaultContainerId;
+            CurrentContainerId = defaultContainerId;
+            DefaultStorageLocationId = defaultStorageLocationId;
+            CurrentStorageLocationId = defaultStorageLocationId;
+        }
     }
 
 }

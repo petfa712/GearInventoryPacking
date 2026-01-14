@@ -28,5 +28,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         // --- Universal Back ---
         Task GoBackAsync();
         Task GoBackWithSelectedContainerAsync(int containerId);
+        Task GoToViewItemAsync(int itemId);
     }
 }

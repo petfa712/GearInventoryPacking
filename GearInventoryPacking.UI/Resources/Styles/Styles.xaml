@@ -149,6 +149,23 @@
         <Setter Property="IsVisible" Value="True" />
     </Style>
 
+    <Style x:Key="ReturnHomeBorderStyle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ReturnHomeLabelStyle" TargetType="Label">
+        <Setter Property="Text" Value="Return home" />
+        <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <!-- DESCRIPTION EDIT -->
     <Style x:Key="DescriptionEditorStyle" TargetType="Editor">
         <Setter Property="AutoSize" Value="TextChanges" />

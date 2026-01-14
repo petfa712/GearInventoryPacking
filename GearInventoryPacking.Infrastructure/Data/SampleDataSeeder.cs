@@ -140,49 +140,26 @@ namespace GearInventoryPacking.Infrastructure.Data
             var items = new List<Item>();
 
             // 1. Happy Path
-            var parka = new Item
-            {
-                Name = "Winter Parka",
-                DefaultContainerId = winterBox.Id,
-                CurrentContainerId = winterBox.Id,
-                DefaultStorageLocationId = attic.Id,
-                CurrentStorageLocationId = attic.Id
-            };
+            var parka = new Item("Winter Parka", "", 1, 300, winterBox.Id, attic.Id);
             parka.ItemTags.Add(new ItemTag { Tag = tagWinter });
             items.Add(parka);
 
             // 2. Nested Item
-            var screwdriver = new Item
-            {
-                Name = "Precision Screwdriver",
-                DefaultContainerId = toolDrawer.Id,
-                CurrentContainerId = toolDrawer.Id,
-                DefaultStorageLocationId = garage.Id,
-                CurrentStorageLocationId = garage.Id
-            };
+            var screwdriver = new Item("Precision Screwdriver", "", 1, 80, toolDrawer.Id, garage.Id);
             screwdriver.ItemTags.Add(new ItemTag { Tag = tagTools });
             items.Add(screwdriver);
 
             // 3. Shielded Item (Wrong Room via Box)
-            var swimSuit = new Item
-            {
-                Name = "Speedo Swimsuit",
-                DefaultContainerId = summerBox.Id,
-                CurrentContainerId = summerBox.Id,
-                DefaultStorageLocationId = attic.Id,
-                CurrentStorageLocationId = garage.Id
-            };
+            var swimSuit = new Item("Speedo Swimsuit", "", 1, 100, summerBox.Id, attic.Id);
+            swimSuit.CurrentStorageLocationId = garage.Id;
             swimSuit.ItemTags.Add(new ItemTag { Tag = tagSummer });
             swimSuit.ItemTags.Add(new ItemTag { Tag = tagSwimming });
             items.Add(swimSuit);
 
             // 4. Loose Missing Item
-            var drill = new Item
+            var drill = new Item("Cordless Drill", "", 1, 800, toolChest.Id, garage.Id)
             {
-                Name = "Cordless Drill",
-                DefaultContainerId = toolChest.Id,
                 CurrentContainerId = null,
-                DefaultStorageLocationId = garage.Id,
                 CurrentStorageLocationId = office.Id
             };
             drill.ItemTags.Add(new ItemTag { Tag = tagTools });
@@ -190,23 +167,13 @@ namespace GearInventoryPacking.Infrastructure.Data
             items.Add(drill);
 
             // 5. Limbo Item
-            var gadget = new Item
-            {
-                Name = "Mystery Gadget (Unsorted)",
-                DefaultContainerId = null,
-                CurrentContainerId = null,
-                DefaultStorageLocationId = null,
-                CurrentStorageLocationId = null
-            };
+            var gadget = new Item("Mystery Gadget (Unsorted)", "", 1, 100, null, null);
             items.Add(gadget);
 
             // 6. Deep Missing
-            var toothbrush = new Item
+            var toothbrush = new Item("Toothbrush", "", 2, 20, toiletryKit.Id, basement.Id)
             {
-                Name = "Toothbrush",
-                DefaultContainerId = toiletryKit.Id,
                 CurrentContainerId = null,
-                DefaultStorageLocationId = basement.Id,
                 CurrentStorageLocationId = car.Id
             };
             toothbrush.ItemTags.Add(new ItemTag { Tag = tagTravel });

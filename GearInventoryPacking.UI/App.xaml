@@ -24,6 +24,7 @@
             <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
             <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
             <converters:EntityTagsConverter x:Key="EntityTagsConverter" />
+            <converters:LocationColorConverter x:Key="LocationColorConverter" />
 
         </ResourceDictionary>
     </Application.Resources>

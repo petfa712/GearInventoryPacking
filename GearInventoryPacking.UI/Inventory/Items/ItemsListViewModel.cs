@@ -116,7 +116,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private async Task GoToViewItem(Item item)
         {
             if (item == null) return;
-            //await NavigationService.GoToViewItemAsync(item.Id);
+            await NavigationService.GoToViewItemAsync(item.Id);
         }
 
         [RelayCommand]

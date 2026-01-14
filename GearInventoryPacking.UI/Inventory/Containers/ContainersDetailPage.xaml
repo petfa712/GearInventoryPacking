@@ -102,23 +102,14 @@
 
                                         <!-- Quick Return Button -->
                                         <Border Grid.Column="1" 
-                                                BackgroundColor="{DynamicResource CardBackgroundColor}" 
-                                                StrokeThickness="1"
-                                                Stroke="{DynamicResource PrimaryColor}"
-                                                StrokeShape="RoundRectangle 4"
-                                                Padding="8,4"
-                                                VerticalOptions="Center">
+                                                Style="{StaticResource ReturnHomeBorderStyle}">
                                             <Border.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding ReturnToHomeCommand}"/>
                                             </Border.GestureRecognizers>
                                             <HorizontalStackLayout Spacing="4">
                                                 <Path Style="{StaticResource ReturnPathStyle}"
                                                       VerticalOptions="Center"/>
-                                                <Label Text="Return home" 
-                                                       TextColor="{DynamicResource PrimaryColor}" 
-                                                       FontSize="12" 
-                                                       FontAttributes="Bold"
-                                                       VerticalOptions="Center"/>
+                                                <Label Style="{StaticResource ReturnHomeLabelStyle}"/>
                                             </HorizontalStackLayout>
                                         </Border>
                                     </Grid>

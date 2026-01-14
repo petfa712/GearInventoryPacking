@@ -45,6 +45,26 @@ namespace GearInventoryPacking.UI.Helpers
             FilteredTags.Clear();
         }
 
+        public bool HasChanges
+        {
+            get
+            {
+                if (originalSnapshot == null) return false;
+                if (Tags.Count != originalSnapshot.Count) return true;
+
+                var currentIds = Tags.Select(t => t.Id).ToHashSet();
+                var originalIds = originalSnapshot.Select(t => t.Id).ToHashSet();
+
+                if (currentIds.Contains(0) || originalIds.Contains(0))
+                {
+                    var currentNames = Tags.Select(t => t.Name).ToHashSet();
+                    var originalNames = originalSnapshot.Select(t => t.Name).ToHashSet();
+                    return !currentNames.SetEquals(originalNames);
+                }
+
+                return !currentIds.SetEquals(originalIds);
+            }
+        }
         // --- Logic ---
 
         partial void OnSearchTextChanged(string value)
