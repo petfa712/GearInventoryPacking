@@ -54,6 +54,21 @@
     
     <!-- ######  2.FORM STYLES  ##### -->
 
+    
+    <!-- INFO ICON BORDER -->
+
+    <Style x:Key="SmallIconBorderStyle" TargetType="Border">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.Column" Value="0"/>
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}"/>
+        <Setter Property="WidthRequest" Value="24"/>
+        <Setter Property="HeightRequest" Value="18"/>
+        <Setter Property="HorizontalOptions" Value="Start"/>
+        <Setter Property="Margin" Value="-2,0,0,0"/>
+    </Style>
+
+
     <!-- INPUT LABEL STYLE -->
     <Style x:Key="InputLabelStyle" TargetType="Label">
         <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
@@ -169,7 +184,7 @@
     <!-- DESCRIPTION EDIT -->
     <Style x:Key="DescriptionEditorStyle" TargetType="Editor">
         <Setter Property="AutoSize" Value="TextChanges" />
-        <Setter Property="MinimumHeightRequest" Value="150" />
+        <Setter Property="MinimumHeightRequest" Value="80" />
         <Setter Property="MaximumHeightRequest" Value="300" />
         <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
     </Style>
@@ -507,6 +522,24 @@
     <Style x:Key="SizePathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
         <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
         <Setter Property="Data" Value="M 10 10 L 5 5 M 5 9 L 5 5 L 9 5 M 14 10 L 19 5 M 15 5 L 19 5 L 19 9 M 14 14 L 19 19 M 19 15 L 19 19 L 15 19 M 10 14 L 5 19 M 9 19 L 5 19 L 5 15" />
+        <Setter Property="HeightRequest" Value="14" />
+        <Setter Property="WidthRequest" Value="14" />
+    </Style>
+
+    <Style x:Key="WeightPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="Data" Value="
+        M 12 2
+        A 3 3 0 1 1 11.999 2
+        M 6.5 8
+        A 2 2 0 0 0 4.595 9.46
+        L 2.1 18.5
+        A 2 2 0 0 0 4 21
+        H 20
+        A 2 2 0 0 0 21.925 18.46
+        L 19.4 9.5
+        A 2 2 0 0 0 17.48 8
+        Z" />
         <Setter Property="HeightRequest" Value="14" />
         <Setter Property="WidthRequest" Value="14" />
     </Style>

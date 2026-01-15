@@ -5,9 +5,10 @@
 
     <VerticalStackLayout Spacing="0">
         <Label Text="{Binding HeaderText, Source={x:Reference this}}" 
-               FontSize="13"
+               FontSize="10"
                TextColor="{DynamicResource TextSecondaryColor}" 
-               Margin="0,0,0,0" />
+               Margin="0,6,0,-6" 
+               CharacterSpacing="1.1"/>
 
         <Grid ColumnDefinitions="28, *, Auto" RowDefinitions="Auto, Auto" RowSpacing="6">
 
@@ -16,9 +17,7 @@
                      Margin="9,10,0,10" Color="{DynamicResource TextSecondaryColor}"
                      IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
 
-            <Border Grid.Row="0" Grid.Column="0" 
-                    StrokeThickness="0" BackgroundColor="{DynamicResource PageBackgroundColor}"
-                    WidthRequest="24" HeightRequest="24" HorizontalOptions="Start" Margin="-2,0,0,0">
+            <Border Style="{StaticResource SmallIconBorderStyle}">
                 <Grid>
                     <Path Style="{StaticResource PinPathStyle}" 
                           Fill="{DynamicResource TextSecondaryColor}"
@@ -29,7 +28,7 @@
                 </Grid>
             </Border>
 
-            <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center" Margin="2,0,0,0">
+            <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center" Margin="-2,0,0,0">
                 <Label LineBreakMode="WordWrap" FontSize="14">
                     <Label.FormattedText>
                         <FormattedString>
@@ -60,12 +59,12 @@
                   IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}">
 
                 <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="{DynamicResource PageBackgroundColor}"
-                        WidthRequest="24" HeightRequest="20" HorizontalOptions="Start" Margin="-2.5,0,0,0">
+                        WidthRequest="24" HeightRequest="18" HorizontalOptions="Start" Margin="-2.5,0,0,0">
                     <Path Style="{StaticResource PinPathStyle}" 
                           Fill="{DynamicResource TextSecondaryColor}" Scale="0.9"/>
                 </Border>
 
-                <Label Grid.Column="1" LineBreakMode="WordWrap" FontSize="13" VerticalOptions="Center" Margin="2,0,0,0">
+                <Label Grid.Column="1" LineBreakMode="WordWrap" FontSize="14" VerticalOptions="Center" Margin="-2,0,0,0">
                     <Label.FormattedText>
                         <FormattedString>
                             <Span Text="Home: " TextColor="{DynamicResource TextSecondaryColor}" />

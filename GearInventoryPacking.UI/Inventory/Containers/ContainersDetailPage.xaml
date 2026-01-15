@@ -67,79 +67,35 @@
 
                         <VerticalStackLayout Spacing="8" Margin="0,0,0,10">
 
-                            <Grid>
-                                <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsInCorrectLocation}">
-                                    <Path Style="{StaticResource PinPathStyle}"
-                                          HeightRequest="14" 
-                                          WidthRequest="14"
-                                          VerticalOptions="Center"/>
+                            <components:LocationTracker 
+                                HeaderText="Location"
+                                CurrentPath="{Binding CurrentLocationPathDisplay}"
+                                DefaultPath="{Binding DefaultLocationPathDisplay}"
+                                IsInCorrectLocation="{Binding IsInCorrectLocation}"
+                                ReturnHomeCommand="{Binding ReturnToHomeCommand}" />
 
-                                    <Label Text="{Binding CurrentLocationPathDisplay}" 
-                                           TextColor="{DynamicResource TextSecondaryColor}"
-                                           FontSize="14"
-                                           VerticalOptions="Center"/>
-                                </HorizontalStackLayout>
 
-                                <!-- Misplaced Location: Warning + Return Action -->
-                                <VerticalStackLayout Spacing="4" IsVisible="{Binding IsInCorrectLocation, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="Size" 
+       FontSize="10"
+       TextColor="{DynamicResource TextSecondaryColor}" 
+       Margin="0,10,0,-2" 
+                                   CharacterSpacing="1.1"/>
 
-                                    <Grid ColumnDefinitions="*, Auto">
+                            <Grid ColumnDefinitions="28, *" 
+                                  IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
 
-                                        <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
-                                            <Path Style="{StaticResource WarningPathStyle}"
-                                                  VerticalOptions="Center"/>
+                                <Border Style="{StaticResource SmallIconBorderStyle}">
+                                    <Path Grid.Column="0" Style="{StaticResource SizePathStyle}"
+                                          VerticalOptions="Center"
+                                          Margin="-2,0,0,0"/>
+                                </Border>
 
-                                            <Label Text="Current:" 
-                                                   TextColor="{DynamicResource TextSecondaryColor}" 
-                                                   FontSize="14" 
-                                                   VerticalOptions="Center"/>
-
-                                            <Label Text="{Binding CurrentLocationPathDisplay}" 
-                                                   TextColor="{DynamicResource TextSecondaryColor}" 
-                                                   FontSize="14"
-                                                   VerticalOptions="Center"/>
-                                        </HorizontalStackLayout>
-
-                                        <!-- Quick Return Button -->
-                                        <Border Grid.Column="1" 
-                                                Style="{StaticResource ReturnHomeBorderStyle}">
-                                            <Border.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding ReturnToHomeCommand}"/>
-                                            </Border.GestureRecognizers>
-                                            <HorizontalStackLayout Spacing="4">
-                                                <Path Style="{StaticResource ReturnPathStyle}"
-                                                      VerticalOptions="Center"/>
-                                                <Label Style="{StaticResource ReturnHomeLabelStyle}"/>
-                                            </HorizontalStackLayout>
-                                        </Border>
-                                    </Grid>
-
-                                    <!-- Expected/Home Location -->
-                                    <HorizontalStackLayout Spacing="10" Opacity="0.6" Margin="24,0,0,0">
-                                        <Label Text="Home:" 
-                                               TextColor="{DynamicResource TextSecondaryColor}" 
-                                               FontSize="12" 
-                                               VerticalOptions="Center"/>
-
-                                        <Label Text="{Binding DefaultLocationPathDisplay}" 
-                                               TextColor="{DynamicResource TextSecondaryColor}" 
-                                               FontSize="14"
-                                               VerticalOptions="Center"/>
-                                    </HorizontalStackLayout>
-                                </VerticalStackLayout>
-                            </Grid>
-
-                            <!-- Size Block -->
-                            <HorizontalStackLayout Spacing="10" 
-                                                   IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
-                                <Path Style="{StaticResource SizePathStyle}"
-                                      VerticalOptions="Center"/>
-
-                                <Label Text="{Binding ContainerSize, Converter={StaticResource EnumDescriptionConverter}}" 
+                                <Label Grid.Column="1" Text="{Binding ContainerSize, Converter={StaticResource EnumDescriptionConverter}}" 
                                        TextColor="{DynamicResource TextSecondaryColor}" 
                                        FontSize="14"
-                                       VerticalOptions="Center"/>
-                            </HorizontalStackLayout>
+                                       VerticalOptions="Center"
+                                       Margin="-2,0,0,0"/>
+                            </Grid>
 
                             <components:TagEditorView Tags="{Binding TagHelper.Tags}"
                                                       IsEditing="False" 
