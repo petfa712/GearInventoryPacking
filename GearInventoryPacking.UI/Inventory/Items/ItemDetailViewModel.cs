@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.UI.Components;
+using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
@@ -31,6 +32,8 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private double originalWeight;
 
         // --- Properties ---
+        [ObservableProperty]
+        private string duplicateNameWarning = string.Empty;
 
         [ObservableProperty]
         private int itemId;
@@ -197,16 +200,23 @@ namespace GearInventoryPacking.UI.Inventory.Items
             ItemAmount = originalAmount;
             ItemWeight = originalWeight;
             TagHelper.UndoChanges();
+            DuplicateNameWarning = string.Empty;
         }
 
         protected override void OnEditingModeSet(bool value)
         {
             base.OnEditingModeSet(value);
             PageTitle = UserMessages.GetPageTitle(currentItem, "Item", IsEditing, currentItem?.Name);
+            if (!value) DuplicateNameWarning = string.Empty;
         }
 
         partial void OnItemNameChanged(string value)
         {
+            if (!string.IsNullOrEmpty(DuplicateNameWarning))
+            {
+                DuplicateNameWarning = string.Empty;
+            }
+
             ValidateProperty(value, nameof(ItemName));
             OnPropertyChanged(nameof(ItemNameError));
             OnPropertyChanged(nameof(CanSave));
@@ -258,6 +268,19 @@ namespace GearInventoryPacking.UI.Inventory.Items
             //CurrentLocationPathDisplay = await itemService.GetReadableCurrentPathAsync(savedItem);
             //DefaultLocationPathDisplay = await itemService.GetReadableDefaultPathAsync(savedItem);
             //OnPropertyChanged(nameof(IsInCorrectLocation));
+        }
+
+        [RelayCommand]
+        private async Task CheckNameOnBlur()
+        {
+            if (string.IsNullOrWhiteSpace(ItemName)) return;
+
+            bool isDuplicate = await itemService.IsItemNameDuplicateAsync(ItemName.Trim(), ItemId);
+
+            if (isDuplicate)
+            {
+                DuplicateNameWarning = "This name is already in use (but you can still save)";
+            }
         }
 
         [RelayCommand]

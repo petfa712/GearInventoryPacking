@@ -41,5 +41,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<StorageContainer> AddContainerAsync(StorageContainer container);
         Task<List<Tag>> GetAllTagsAsync();
         Task UpdateContainerTagsAsync(int containerId, IEnumerable<TagDTO> tags);
+        Task<bool> IsItemNameDuplicate(string itemName, int id);
     }
 }

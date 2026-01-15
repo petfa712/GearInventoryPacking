@@ -83,5 +83,13 @@ namespace GearInventoryPacking.Application
 
             return await pathsService.GetReadablePathAsync(item.DefaultStorageLocationId, item.DefaultPath, item.Id);
         }
+
+        public async Task<bool> IsItemNameDuplicateAsync(string name, int id)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return false;
+
+            return await repository.IsItemNameDuplicate(name, id).ConfigureAwait(false);
+        }
     }
 }

@@ -11,5 +11,6 @@ namespace GearInventoryPacking.Core.Interfaces
         Task<Item> GetItemByIdAsync(int id);
         Task<string> GetReadableCurrentPathAsync(Item item);
         Task<string> GetReadableDefaultPathAsync(Item item);
+        Task<bool> IsItemNameDuplicateAsync(string name, int id);
     }
 }

@@ -99,6 +99,13 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
+        public async Task<bool> IsItemNameDuplicate(string itemName, int id)
+        {
+            return await context.Items
+                .AnyAsync(item => item.Name.ToLower() == itemName.ToLower() && item.Id != id)
+                .ConfigureAwait(false);
+        }
+
         // =================================================================
         // CONTAINERS
         // =================================================================

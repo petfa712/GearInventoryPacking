@@ -99,10 +99,18 @@
                                 <Label Text="*" TextColor="{DynamicResource DangerColor}" FontAttributes="Bold" />
                             </HorizontalStackLayout>
                             <Border Style="{StaticResource ValidatedInputStyle}"
-                                    helpers:ValidationHelper.HasError="{Binding ItemNameError, Converter={StaticResource StringHasContentConverter}}">
-                                <Entry Text="{Binding ItemName}" Placeholder="e.g. Hiking Boots" TextColor="{DynamicResource TextPrimaryColor}"/>
+                                    helpers:ValidationHelper.HasError="{Binding ItemNameError, Converter={StaticResource StringHasContentConverter}}"
+                                    helpers:ValidationHelper.HasWarning="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}"
+                                    helpers:ValidationHelper.IsFocused="{Binding Source={x:Reference NameEntry}, Path=IsFocused}">
+                                <Entry x:Name="NameEntry" Text="{Binding ItemName}" Placeholder="e.g. Hiking Boots" TextColor="{DynamicResource TextPrimaryColor}">
+                                    <Entry.Behaviors>
+                                        <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CheckNameOnBlurCommand}"/>
+                                    </Entry.Behaviors>
+                                </Entry>
                             </Border>
                             <Label Text="{Binding ItemNameError}" Style="{StaticResource ValidationErrorLabelStyle}" IsVisible="{Binding ItemNameError, Converter={StaticResource StringHasContentConverter}}"/>
+                            <Label Text="{Binding DuplicateNameWarning}" Style="{StaticResource WarningLabelStyle}"
+                                   IsVisible="{Binding DuplicateNameWarning, Converter={StaticResource StringHasContentConverter}}" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="5">
