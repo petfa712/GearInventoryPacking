@@ -100,12 +100,6 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         [RelayCommand]
         private async Task Move()
         {
-            if (TargetContainerPicker.SelectedContainer == null && TargetLocationPicker.SelectedLocation == null)
-            {
-                await DialogService.ShowAlertAsync("Selection Required", "Please select a destination Container or Location.");
-                return;
-            }
-
             await SafeExecuteAsync(async () =>
             {
                 int? targetContainerId = TargetContainerPicker.SelectedContainer?.Id;
@@ -153,6 +147,10 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                     var location = TargetLocationPicker.AvailableLocations
                                     .FirstOrDefault(l => l.Id == parentLocationId);
                     TargetLocationPicker.SelectedLocation = location;
+                }
+                else
+                {
+                    TargetLocationPicker.ClearLocation();
                 }
             }
         }

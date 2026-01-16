@@ -268,7 +268,8 @@ namespace GearInventoryPacking.UI.Inventory.Items
                     ItemAmount,
                     ItemWeight,
                     parentContainerId,
-                    locationId);
+                    locationId,
+                    ParentContainerPicker.SelectedContainer?.CurrentStorageLocationId);
             }
             else
             {

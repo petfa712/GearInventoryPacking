@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
-using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -278,7 +277,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                     containerDescription,
                     ContainerSize,
                     parentContainerId,
-                    parentLocationId);
+                    parentLocationId,
+                    ParentContainerPicker.SelectedContainer?.CurrentStorageLocationId);
             }
             else
             {

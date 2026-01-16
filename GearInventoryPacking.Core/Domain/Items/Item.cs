@@ -42,6 +42,19 @@ namespace GearInventoryPacking.Core.Domain.Items
             DefaultStorageLocationId = defaultStorageLocationId;
             CurrentStorageLocationId = defaultStorageLocationId;
         }
+
+        public Item(string name, string description, uint? amount, double weightGrams, int? defaultContainerId, int? defaultStorageLocationId, int? currentStorageLocationId)
+        {
+            Name = name;
+            Description = description;
+            Amount = amount;
+            WeightGrams = weightGrams;
+            DefaultContainerId = defaultContainerId;
+            CurrentContainerId = defaultContainerId;
+            DefaultStorageLocationId = defaultStorageLocationId;
+            CurrentStorageLocationId = defaultContainerId != null ? currentStorageLocationId : defaultStorageLocationId;
+
+        }
     }
 
 }

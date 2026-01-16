@@ -50,6 +50,14 @@
 
 	</PropertyGroup>
 
+	<PropertyGroup Condition="$(TargetFramework.Contains('-android')) and '$(Configuration)' == 'Release'">
+		<AndroidKeyStore>True</AndroidKeyStore>
+		<AndroidSigningKeyStore>my-release-key.keystore</AndroidSigningKeyStore>
+		<AndroidSigningStorePass>518442</AndroidSigningStorePass>
+		<AndroidSigningKeyAlias>loadout</AndroidSigningKeyAlias>
+		<AndroidSigningKeyPass>518442</AndroidSigningKeyPass>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />

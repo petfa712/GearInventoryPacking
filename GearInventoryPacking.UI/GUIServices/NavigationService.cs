@@ -122,7 +122,7 @@ namespace GearInventoryPacking.UI.GUIServices
             }
             else if (contentType == InventoryContentType.Item)
             {
-                //when the item detail page is created
+                await GoToViewItemAsync(contentId);
             }
         }
 

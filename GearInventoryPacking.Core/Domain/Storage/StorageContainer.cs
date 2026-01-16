@@ -32,14 +32,14 @@ public class StorageContainer
     public ICollection<StorageContainer> DefaultChildContainers { get; set; } = new List<StorageContainer>();
     public ICollection<StorageContainer> CurrentChildContainers { get; set; } = new List<StorageContainer>();
     public ICollection<ContainerTag> ContainerTags { get; set; } = new List<ContainerTag>();
-    public StorageContainer(string name, string? description, ObjectSize? size, int? parentContainerId, int? parentLocationId)
+    public StorageContainer(string name, string? description, ObjectSize? size, int? parentContainerId, int? parentLocationId, int? currentLocationId)
     {
         Name = name;
         Description = description ?? string.Empty;
         DefaultParentContainerId = parentContainerId;
         CurrentParentContainerId = parentContainerId;
         DefaultStorageLocationId = parentLocationId;
-        CurrentStorageLocationId = parentLocationId;
+        CurrentStorageLocationId = parentContainerId != null ? currentLocationId : parentLocationId;
         ContainerSize = size;
     }
 

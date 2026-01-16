@@ -166,7 +166,7 @@ namespace GearInventoryPacking.Application
 
         private void InitializeCurrentLocations(Item item)
         {
-            item.CurrentStorageLocationId = item.DefaultStorageLocationId;
+            item.CurrentStorageLocationId = item.CurrentStorageLocationId;
             item.CurrentContainerId = item.DefaultContainerId;
             item.CurrentPath = string.Empty;
             item.DefaultPath = string.Empty;
