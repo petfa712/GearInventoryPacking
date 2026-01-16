@@ -9,6 +9,7 @@ using GearInventoryPacking.UI.Converters;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -54,6 +55,18 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private async Task AddNewContainer()
         {
             await NavigationService.GoToAddNewContainerAsync(EntityId, EntityType);
+        }
+
+        [RelayCommand]
+        private async Task AddNewItem()
+        {
+            await NavigationService.GoToAddNewItemAsync(EntityId, EntityType);
+        }
+
+        [RelayCommand]
+        private void BringExisting()
+        {
+            NavigationService.GoToBringContentHereAsync(EntityId, EntityType);
         }
 
         [RelayCommand]

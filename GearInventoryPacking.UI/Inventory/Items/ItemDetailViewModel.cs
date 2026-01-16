@@ -19,8 +19,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
     {
         private Item? currentItem;
         private readonly IItemService itemService;
-        private readonly IStorageContainerService containerService;
-        private readonly IStorageLocationService locationService;
         private readonly IInventoryMovementService movementService;
 
         private bool goBackAfterSave = false;
@@ -31,7 +29,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private uint? originalAmount;
         private double originalWeight;
 
-        // --- Properties ---
         [ObservableProperty]
         private string duplicateNameWarning = string.Empty;
 
@@ -66,7 +63,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
         public bool IsInCorrectLocation => DefaultLocationPathDisplay == CurrentLocationPathDisplay;
 
-        // Pickers
         public ContainerPickerViewModel ParentContainerPicker { get; }
         public LocationPickerViewModel HomeLocationPicker { get; }
 
@@ -95,19 +91,10 @@ namespace GearInventoryPacking.UI.Inventory.Items
             : base(logger, dialogService, navigationService, notificationService)
         {
             this.itemService = itemService;
-            this.containerService = containerService;
-            this.locationService = locationService;
             this.movementService = movementService;
 
             ParentContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
             HomeLocationPicker = new LocationPickerViewModel(locationService, navigationService);
-        }
-
-        // --- Lifecycle ---
-
-        public override async Task OnAppearingAsync()
-        {
-            // For items, we usually just load data once or when navigation params change
         }
 
         public override void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -148,7 +135,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
                 currentItem = item;
 
-                // Paths
                 var currentPath = await itemService.GetReadableCurrentPathAsync(item);
                 var defaultPath = await itemService.GetReadableDefaultPathAsync(item);
 
@@ -163,7 +149,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
                     OnPropertyChanged(nameof(IsInCorrectLocation));
                 });
 
-                // Tags
                 var entityTags = item.ItemTags.Select(it => new TagDTO
                 {
                     Id = it.Tag.Id,
@@ -174,7 +159,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
             }
             else
             {
-                // New Item Defaults
                 TagHelper.Initialize(new List<TagDTO>(), globalTags);
             }
 
@@ -183,15 +167,13 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
         private async Task InitializePickers()
         {
-            await ParentContainerPicker.InitializeAsync(currentItem?.DefaultContainerId, null); // No excluded ID for items
+            await ParentContainerPicker.InitializeAsync(currentItem?.DefaultContainerId, null);
 
             var selectedContainer = ParentContainerPicker.SelectedContainer;
             await HomeLocationPicker.InitializeAsync(selectedContainer == null ?
                 currentItem?.DefaultStorageLocationId :
                 selectedContainer.CurrentStorageLocationId);
         }
-
-        // --- Edit Mode ---
 
         protected override void Edit()
         {
@@ -236,8 +218,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
             OnPropertyChanged(nameof(CanSave));
         }
 
-        // --- CRUD ---
-
         protected override async Task SaveAsync()
         {
             ValidateAllProperties();
@@ -254,12 +234,31 @@ namespace GearInventoryPacking.UI.Inventory.Items
                 if (!confirm) return;
             }
 
+            Item snapshot = CaptureItemSnapshot();
+
+            var savedItem = await itemService.SaveOrUpdateItemAsync(snapshot, TagHelper.Tags);
+
+            currentItem = savedItem;
+            ItemId = savedItem.Id;
+
+            CurrentLocationPathDisplay = await itemService.GetReadableCurrentPathAsync(savedItem);
+            DefaultLocationPathDisplay = await itemService.GetReadableDefaultPathAsync(savedItem);
+            OnPropertyChanged(nameof(IsInCorrectLocation));
+            DuplicateNameWarning = string.Empty;
+
+            if (goBackAfterSave)
+            {
+                await NavigationService.GoBackAsync();
+            }
+        }
+
+        private Item CaptureItemSnapshot()
+        {
             var name = ItemName.Trim() ?? "";
             var description = ItemDescription.Trim() ?? "";
             var parentContainerId = ParentContainerPicker.SelectedContainer?.Id;
-            var locationId  = HomeLocationPicker.SelectedLocation?.Id;
+            var locationId = HomeLocationPicker.SelectedLocation?.Id;
 
-            // Snapshot
             Item snapshot;
             if (currentItem == null)
             {
@@ -282,23 +281,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
                 snapshot.WeightGrams = ItemWeight;
             }
 
-            //Save via Service
-            //Important: Ensure ItemService has SaveOrUpdateItemAsync(Item, IEnumerable<TagDTO>)
-            var savedItem = await itemService.SaveOrUpdateItemAsync(snapshot, TagHelper.Tags);
-
-            currentItem = savedItem;
-            ItemId = savedItem.Id;
-
-            // Refresh Paths
-            CurrentLocationPathDisplay = await itemService.GetReadableCurrentPathAsync(savedItem);
-            DefaultLocationPathDisplay = await itemService.GetReadableDefaultPathAsync(savedItem);
-            OnPropertyChanged(nameof(IsInCorrectLocation));
-            DuplicateNameWarning = string.Empty;
-
-            if (goBackAfterSave)
-            {
-                await NavigationService.GoBackAsync();
-            }
+            return snapshot;
         }
 
         [RelayCommand]

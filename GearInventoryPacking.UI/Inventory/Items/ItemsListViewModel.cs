@@ -95,21 +95,17 @@ namespace GearInventoryPacking.UI.Inventory.Items
                 });
         }
 
-        // --- Navigation Commands ---
-        // Note: Ensure these methods exist in your INavigationService, 
-        // or use the generic NavigateToAsync("ItemDetailPage", ...)
-
         [RelayCommand]
         private async Task GoToAddItem()
         {
-            //await NavigationService.GoToAddNewItemAsync();
+            await NavigationService.GoToAddNewItemAsync();
         }
 
         [RelayCommand]
         private async Task GoToEditItem(Item item)
         {
             if (item == null) return;
-            //await NavigationService.GoToEditItemAsync(item.Id);
+            await NavigationService.GoToEditItemAsync(item.Id);
         }
 
         [RelayCommand]
@@ -123,7 +119,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private async Task MoveItem(Item item)
         {
             if (item == null) return;
-            //await NavigationService.GoToMoveItemAsync(item.Id);
+            await NavigationService.GoToMoveItemAsync(item.Id);
         }
     }
 }

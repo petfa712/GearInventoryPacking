@@ -10,7 +10,6 @@ using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
-using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace GearInventoryPacking.UI.Inventory.Locations
@@ -155,19 +154,6 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         {
             LocationName = originalName;
             LocationDescription = originalDescription;           
-        }
-
-        [RelayCommand]
-        private async Task AddNewItem()
-        {
-#warning TODO: AddNewItem from location view once add item functionality is present in item detail view
-            await Shell.Current.DisplayAlert("Error", "Not implemented see story [2:4] ", "OK");
-        }
-
-        [RelayCommand]
-        private void BringExisting()
-        {
-            NavigationService.GoToBringContentHereAsync(LocationId, EntityType);
         }
 
         [RelayCommand]

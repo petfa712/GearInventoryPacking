@@ -61,6 +61,22 @@ namespace GearInventoryPacking.UI.GUIServices
             }
         }
 
+        public async Task GoToAddNewItemAsync(int? parentId = null, InventoryContentType? contentType = null)
+        {
+            if (parentId == null || contentType == null)
+            {
+                await NavigateInternalAsync(RouteItemDetail, entityId: NewItemId, startEditing: StartInEditMode);
+            }
+            else if (contentType == InventoryContentType.Container)
+            {
+                await NavigateInternalAsync(RouteItemDetail, entityId: NewItemId, parentContainerId: parentId, startEditing: StartInEditMode);
+            }
+            else if (contentType == InventoryContentType.Location)
+            {
+                await NavigateInternalAsync(RouteItemDetail, entityId: NewItemId, parentLocationId: parentId, startEditing: StartInEditMode);
+            }
+        }
+
         public async Task GoToViewContainerAsync(int containerId)
         {
             await NavigateInternalAsync(RouteContainersDetail, entityId: containerId, startEditing: StartInViewMode);
@@ -74,6 +90,11 @@ namespace GearInventoryPacking.UI.GUIServices
         public async Task GoToViewItemAsync(int itemId)
         {
             await NavigateInternalAsync(RouteItemDetail, entityId: itemId, startEditing: StartInViewMode);
+        }
+
+        public async Task GoToEditItemAsync(int itemId)
+        {
+            await NavigateInternalAsync(RouteItemDetail, entityId: itemId, startEditing: StartInEditMode);
         }
 
         public async Task GoToContainerSelectionAsync(int? excludedContainerId = null)

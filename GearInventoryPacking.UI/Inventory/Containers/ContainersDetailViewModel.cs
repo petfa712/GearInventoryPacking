@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -234,13 +235,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             return await containerService.GetContentMissingFromContainerAsync(container);
         }
 
-        // --- CRUD Operations ---
-        [RelayCommand]
-        private void BringExisting()
-        {
-            NavigationService.GoToBringContentHereAsync(ContainerId, EntityType);
-        }
-
         [RelayCommand]
         private async Task CheckNameOnBlur()
         {
@@ -372,12 +366,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
             }, "Failed to return container to home.");
         }
-
-
-        // --- Placeholder Commands ---
-        [RelayCommand]
-        private async Task AddNewItem() => await Shell.Current.DisplayAlert("Error", "Not implemented yet", "OK");
-
 
         partial void OnContainerNameChanged(string value)
         {
