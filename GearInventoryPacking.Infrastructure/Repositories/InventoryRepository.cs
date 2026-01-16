@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
@@ -24,23 +25,58 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             context.ChangeTracker.Clear();
         }
 
+        public async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            return await context.Database.BeginTransactionAsync();
+        }
+
+        public async Task SaveChangesAsync()
+        {
+            await context.SaveChangesAsync();
+        }
+
         // =================================================================
         // ITEMS
         // =================================================================
-        public async Task SaveItemAsync(Item item)
+        public async Task<Item> AddItemAsync(Item item)
         {
-            if (item.Id == 0)
+            try
             {
-                context.Items.Add(item);
-            }
-            else
-            {
-                context.Items.Update(item);
-            }
+                context.Items
+                    .Add(item);
 
-            await context
-                .SaveChangesAsync()
-                .ConfigureAwait(false);
+                await context
+                    .SaveChangesAsync()
+                    .ConfigureAwait(false);
+
+                logger.LogInformation($"Successfully added new item with ID {item.Id}");
+                return item;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Database error adding item: {item.Name}");
+                throw new Exception($"Database error adding item: {ex.Message}", ex);
+            }
+        }
+
+        public async Task UpdateItemAsync(Item item)
+        {
+            try
+            {
+                context.Items
+                    .Update(item);
+
+                await context
+                    .SaveChangesAsync()
+                    .ConfigureAwait(false);
+
+                logger.LogInformation($"Successfully updated item {item.Id} ({item.Name})");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Database error updating item {item.Id} ({item.Name})");
+                throw new Exception($"Database error updating item: {ex.Message}", ex);
+            }
         }
 
         public async Task<string> DeleteItemAsync(int itemId)
@@ -82,6 +118,16 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(i => i.ItemTags)
                     .ThenInclude(it => it.Tag)
                 .FirstOrDefaultAsync(item => item.Id == itemId)
+                .ConfigureAwait(false);
+        }
+
+
+        public async Task<Item?> GetItemWithTrackingByIdAsync(int id)
+        {
+            return await context.Items
+                .Include(i => i.DefaultContainer)
+                .Include(i => i.CurrentContainer)
+                .FirstOrDefaultAsync(i => i.Id == id)
                 .ConfigureAwait(false);
         }
 
@@ -505,11 +551,23 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public async Task UpdateContainerTagsAsync(int containerId, IEnumerable<TagDTO> tags)
         {
-            await ClearExistingTagLinksAsync(containerId);
+            await ClearExistingContainerTagLinksAsync(containerId);
 
             foreach (var tagDto in tags)
             {
-                await AddTagLinkAsync(containerId, tagDto);
+                await AddContainerTagLinkAsync(containerId, tagDto);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        public async Task UpdateItemTagsAsync(int itemId, IEnumerable<TagDTO> tags)
+        {
+            await ClearExistingItemTagLinksAsync(itemId);
+
+            foreach (var tagDto in tags)
+            {
+                await AddItemTagLinkAsync(itemId, tagDto);
             }
 
             await context.SaveChangesAsync();
@@ -517,7 +575,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         // --- Helper Methods ---
 
-        private async Task ClearExistingTagLinksAsync(int containerId)
+        private async Task ClearExistingContainerTagLinksAsync(int containerId)
         {
             var existingLinks = await context.Set<ContainerTag>()
                 .Where(ct => ct.ContainerId == containerId)
@@ -529,29 +587,23 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
-        private async Task AddTagLinkAsync(int containerId, TagDTO tagDto)
+        private async Task ClearExistingItemTagLinksAsync(int itemId)
+        {
+            var existingLinks = await context.Set<ItemTag>()
+                .Where(it => it.ItemId == itemId)
+                .ToListAsync();
+
+            if (existingLinks.Count != 0)
+            {
+                context.Set<ItemTag>().RemoveRange(existingLinks);
+            }
+        }
+
+        private async Task AddContainerTagLinkAsync(int containerId, TagDTO tagDto)
         {
             Tag? tagEntity = null;
 
-            if (tagDto.Id > 0)
-            {
-                tagEntity = context.Tags.Local.FirstOrDefault(t => t.Id == tagDto.Id);
-
-                if (tagEntity == null)
-                {
-                    tagEntity = new Tag { Id = tagDto.Id };
-                    context.Tags.Attach(tagEntity);
-                }
-            }
-            else
-            {
-                tagEntity = new Tag
-                {
-                    Name = tagDto.Name,
-                    ColorHex = tagDto.ColorHex
-                };
-                await context.Tags.AddAsync(tagEntity);
-            }
+            tagEntity = await GetOrCreateTagAsync(tagDto);
 
             var newLink = new ContainerTag
             {
@@ -560,6 +612,39 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             };
 
             await context.Set<ContainerTag>().AddAsync(newLink);
+        }
+
+        private async Task AddItemTagLinkAsync(int itemId, TagDTO tagDto)
+        {
+            Tag? tagEntity = null;
+
+            tagEntity = await GetOrCreateTagAsync(tagDto);
+
+            var newLink = new ItemTag
+            {
+                ItemId = itemId,
+                Tag = tagEntity
+            };
+
+            await context.Set<ItemTag>().AddAsync(newLink);
+        }
+
+        private async Task<Tag> GetOrCreateTagAsync(TagDTO tagDto)
+        {
+            if (tagDto.Id > 0)
+            {
+                var tagEntity = context.Tags.Local.FirstOrDefault(t => t.Id == tagDto.Id);
+                if (tagEntity == null)
+                {
+                    tagEntity = new Tag { Id = tagDto.Id };
+                    context.Tags.Attach(tagEntity);
+                }
+                return tagEntity;
+            }
+
+            var newTag = new Tag { Name = tagDto.Name, ColorHex = tagDto.ColorHex };
+            await context.Tags.AddAsync(newTag);
+            return newTag;
         }
 
     }

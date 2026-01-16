@@ -7,14 +7,14 @@
         <Label Text="{Binding HeaderText, Source={x:Reference this}}" 
                FontSize="10"
                TextColor="{DynamicResource TextSecondaryColor}" 
-               Margin="0,6,0,-6" 
+               Margin="0,6,0,0" 
                CharacterSpacing="1.1"/>
 
         <Grid ColumnDefinitions="28, *, Auto" RowDefinitions="Auto, Auto" RowSpacing="6">
 
             <BoxView Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
                      WidthRequest="2" HorizontalOptions="Start" VerticalOptions="Fill"
-                     Margin="9,10,0,10" Color="{DynamicResource TextSecondaryColor}"
+                     Margin="9,8,0,0" Color="{DynamicResource TextSecondaryColor}"
                      IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
 
             <Border Style="{StaticResource SmallIconBorderStyle}">

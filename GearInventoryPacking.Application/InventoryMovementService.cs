@@ -64,7 +64,7 @@ namespace GearInventoryPacking.Application
 
         private async Task MoveItemInternalAsync(int itemId, int? newParentId, int? newLocationId)
         {
-            var item = await repository.GetItemByIdAsync(itemId).ConfigureAwait(false);
+            var item = await repository.GetItemWithTrackingByIdAsync(itemId).ConfigureAwait(false);
             if (item == null) throw new KeyNotFoundException($"Item {itemId} not found.");
 
             item.CurrentContainerId = newParentId;
@@ -73,7 +73,7 @@ namespace GearInventoryPacking.Application
             item.CurrentContainer = null;
             item.CurrentStorageLocation = null;
 
-            await repository.SaveItemAsync(item).ConfigureAwait(false);
+            await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
     }
 }

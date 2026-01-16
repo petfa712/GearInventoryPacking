@@ -12,5 +12,6 @@ namespace GearInventoryPacking.Core.Interfaces
         Task<string> GetReadableCurrentPathAsync(Item item);
         Task<string> GetReadableDefaultPathAsync(Item item);
         Task<bool> IsItemNameDuplicateAsync(string name, int id);
+        Task<Item> SaveOrUpdateItemAsync(Item item, IEnumerable<TagDTO> tags);
     }
 }

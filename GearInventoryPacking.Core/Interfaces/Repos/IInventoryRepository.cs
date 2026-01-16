@@ -1,16 +1,13 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
-using System.ComponentModel;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace GearInventoryPacking.Core.Interfaces.Repos
 {
     public interface IInventoryRepository
     {
         Task<Item?> GetItemByIdAsync(int itemId);
-
-        Task SaveItemAsync(Item item);
-
         Task<List<StorageLocation>> GetAllStorageLocationsAsync();
         Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId);
         Task BulkUpdateDefaultLocationForItemInContainerAsync(int containerId, int newStorageLocationId);
@@ -42,5 +39,11 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<Tag>> GetAllTagsAsync();
         Task UpdateContainerTagsAsync(int containerId, IEnumerable<TagDTO> tags);
         Task<bool> IsItemNameDuplicate(string itemName, int id);
+        Task<Item> AddItemAsync(Item item);
+        Task UpdateItemAsync(Item item);
+        Task<Item?> GetItemWithTrackingByIdAsync(int id);
+        Task UpdateItemTagsAsync(int itemId, IEnumerable<TagDTO> tags);
+        Task<IDbContextTransaction> BeginTransactionAsync();
+        Task SaveChangesAsync();
     }
 }

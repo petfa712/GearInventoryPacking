@@ -39,6 +39,7 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(container.Name))
                 throw new ArgumentException("Container Name is required.");
 
+            using var transaction = await repository.BeginTransactionAsync();
             try
             {
                 StorageContainer updatedContainer;
@@ -52,10 +53,22 @@ namespace GearInventoryPacking.Application
                 }
 
                 await repository.UpdateContainerTagsAsync(container.Id, tags).ConfigureAwait(false);
+
+                await repository.SaveChangesAsync();
+                await transaction.CommitAsync();
                 return updatedContainer;
             }
-            catch (DbUpdateException)
+
+            catch (DbUpdateException ex)
             {
+                await transaction.RollbackAsync();
+                logger.LogError(ex, "Database failure while saving container {Id}. Transaction rolled back.", container.Id);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                logger.LogError(ex, "Unexpected error saving container {Id}. Transaction rolled back.", container.Id);
                 throw;
             }
         }
@@ -74,6 +87,28 @@ namespace GearInventoryPacking.Application
             await HandlePhysicalMoveAsync(container, newParentContainerId).ConfigureAwait(false);
 
             await repository.UpdateContainerAsync(container).ConfigureAwait(false);
+        }
+
+        public async Task DeleteContainerAsync(int containerId)
+        {
+            try
+            {
+                var containerName = await repository
+                    .DeleteContainerAsync(containerId)
+                    .ConfigureAwait(false);
+
+                logger.LogWarning($"Container {containerName} with ID: {containerId} successfully deleted.");
+            }
+            catch (StorageLocationNotFoundException e)
+            {
+                logger.LogWarning(e, $"Attempted to delete non-exsisten container ID:{containerId}.");
+                throw;
+            }
+            catch (CannotDeleteLocationException e)
+            {
+                logger.LogError(e, $"Failed to delete container ID: {containerId}");
+                throw;
+            }
         }
 
         // =================================================================
@@ -401,30 +436,5 @@ namespace GearInventoryPacking.Application
             return target.CurrentPath.StartsWith(source.CurrentPath);
         }
 
-        // =================================================================
-        // TODOs / NOT IMPLEMENTED
-        // =================================================================
-
-        public async Task DeleteContainerAsync(int containerId)
-        {
-            try
-            {
-                var containerName = await repository
-                    .DeleteContainerAsync(containerId)
-                    .ConfigureAwait(false);
-
-                logger.LogWarning($"Container {containerName} with ID: {containerId} successfully deleted.");
-            }
-            catch (StorageLocationNotFoundException e)
-            {
-                logger.LogWarning(e, $"Attempted to delete non-exsisten container ID:{containerId}.");
-                throw;
-            }
-            catch (CannotDeleteLocationException e)
-            {
-                logger.LogError(e, $"Failed to delete container ID: {containerId}");
-                throw;
-            }
-        }
     }
 }

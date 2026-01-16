@@ -207,8 +207,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             }
 
             else
-            { 
-            TagHelper.Initialize(new List<TagDTO>(), globalTags);
+            {
+                TagHelper.Initialize(new List<TagDTO>(), globalTags);
             }
 
             await InitializePickers();
@@ -256,6 +256,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         protected override async Task SaveAsync()
         {
+            ValidateAllProperties();
+            if (HasErrors) return;
+
             bool isDuplicate = await containerService.IsContainerNameDuplicateAsync(ContainerName.Trim(), ContainerId);
 
             if (isDuplicate)
@@ -296,15 +299,15 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             var savedContainer = await containerService.SaveOrUpdateContainerAsync(snapshot, TagHelper.Tags);
 
             if (currentContainer == null)
-            { 
-            CurrentLocationPathDisplay = await containerService.GetReadableCurrentPathAsync(savedContainer);
+            {
+                CurrentLocationPathDisplay = await containerService.GetReadableCurrentPathAsync(savedContainer);
             }
 
             DefaultLocationPathDisplay = await containerService.GetReadableDefaultPathAsync(savedContainer);
             OnPropertyChanged(nameof(IsInCorrectLocation));
             currentContainer = savedContainer;
             ContainerId = savedContainer.Id;
-            
+
             DuplicateNameWarning = string.Empty;
 
             if (goBackAfterSave)
