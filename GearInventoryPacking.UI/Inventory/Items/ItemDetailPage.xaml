@@ -154,12 +154,26 @@
                                         </Label>
 
                                         <Picker ItemsSource="{Binding HomeLocationPicker.AvailableLocations}"
-                        ItemDisplayBinding="{Binding Name}"
-                        SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
-                        TextColor="{DynamicResource TextPrimaryColor}">
+                                                ItemDisplayBinding="{Binding Name}"
+                                                SelectedItem="{Binding HomeLocationPicker.SelectedLocation}"
+                                                TextColor="{DynamicResource TextPrimaryColor}">
                                             <Picker.IsEnabled>
                                                 <Binding Path="ParentContainerPicker.SelectedContainer" Converter="{StaticResource IsNullConverter}"/>
                                             </Picker.IsEnabled>
+                                            <VisualStateManager.VisualStateGroups>
+                                                <VisualStateGroup x:Name="CommonStates">
+                                                    <VisualState x:Name="Normal">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="Opacity" Value="1.0"/>
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState x:Name="Disabled">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="Opacity" Value="0.6"/>
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                </VisualStateGroup>
+                                            </VisualStateManager.VisualStateGroups>
                                         </Picker>
                                     </Grid>
                                     <Button Grid.Column="1" Style="{StaticResource ClearPickerStyle}" Command="{Binding HomeLocationPicker.ClearLocationCommand}">

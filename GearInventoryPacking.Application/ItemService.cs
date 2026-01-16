@@ -2,6 +2,7 @@
 using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -85,6 +86,20 @@ namespace GearInventoryPacking.Application
                 logger.LogError(e, $"Failed to delete item ID: {itemId}");
                 throw;
             }
+        }
+
+        public async Task MoveItemAsync(int itemId, int? newParentContainerId, int? newStorageLocationId)
+        {
+            var item = await repository.GetItemWithTrackingByIdAsync(itemId).ConfigureAwait(false);
+
+            if (item == null)
+                throw new KeyNotFoundException($"Container {itemId} not found.");
+
+            UpdateLocationReferences(item, newParentContainerId, newStorageLocationId);
+
+            await HandlePhysicalMoveAsync(item, newParentContainerId).ConfigureAwait(false);
+
+            await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
         // =================================================================
@@ -219,5 +234,15 @@ namespace GearInventoryPacking.Application
             target.DefaultContainerId = source.DefaultContainerId;
         }
 
+        private void UpdateLocationReferences(Item item, int? newParentId, int? newLocationId)
+        {
+            item.CurrentContainerId = newParentId;
+            item.CurrentStorageLocationId = newLocationId;
+        }
+        private async Task HandlePhysicalMoveAsync(Item item, int? newParentId)
+        {
+            string newPath = await ConstructPathStringAsync(item.Id, newParentId, isDefaultPath: false);
+            item.CurrentPath = newPath;
+        }
     }
 }

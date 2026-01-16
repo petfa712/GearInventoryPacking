@@ -332,7 +332,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private async Task MoveItem()
         {
             if (currentItem == null) return;
-            //await NavigationService.GoToMoveItemAsync(currentItem.Id);
+            await NavigationService.GoToMoveItemAsync(currentItem.Id);
         }
 
         [RelayCommand]
@@ -340,8 +340,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
         {
             if (currentItem == null) return;
 
-            // Logic similar to container return...
-            if (!await DialogService.ReturnToHomeAsync(currentItem.Name, DefaultLocationPathDisplay))
+            if (!await DialogService.ReturnItemToHomeAsync(currentItem.Name, DefaultLocationPathDisplay))
                 return;
 
             await SafeExecuteAsync(async () =>

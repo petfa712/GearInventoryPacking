@@ -115,7 +115,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnToHomeAsync(content.Name, content.LocationPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.LocationPath))
                 return;
 
             await SafeExecuteAsync(async () =>

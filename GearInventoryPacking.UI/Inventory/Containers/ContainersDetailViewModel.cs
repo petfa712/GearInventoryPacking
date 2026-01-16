@@ -355,7 +355,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (currentContainer == null) return;
 
-            if (!await DialogService.ReturnToHomeAsync(currentContainer.Name, currentContainer.DefaultPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(currentContainer.Name, currentContainer.DefaultPath))
                 return;
 
             await SafeExecuteAsync(async () =>

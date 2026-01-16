@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.Components;
@@ -12,7 +13,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
     public partial class MoveContentViewModel : AppViewModel, IDisposable, IQueryAttributable
     {
         private readonly IStorageContainerService containerService;
-        // private readonly IItemService itemService; 
+        private readonly IItemService itemService; 
 
         [ObservableProperty]
         private string pageTitle = "Move";
@@ -32,7 +33,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         public MoveContentViewModel(
             IStorageContainerService containerService,
             IStorageLocationService storageLocationService,
-            // IItemService itemService,
+            IItemService itemService,
             ILogger<MoveContentViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
@@ -40,7 +41,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             : base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService;
-            // this.itemService = itemService;
+            this.itemService = itemService;
 
             TargetContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
             TargetLocationPicker = new LocationPickerViewModel(storageLocationService, navigationService);
@@ -79,12 +80,20 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                 {
                     var container = await containerService.GetStorageContainerByIdAsync(EntityId);
                     ItemName = container.Name;
-                    PageTitle = $"Move {container.Name}";
 
-                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId, container.Id);
+                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId, excludedId: container.Id);
                     await TargetLocationPicker.InitializeAsync(container.CurrentStorageLocationId);
                 }
-                // else if (ContentType == InventoryContentType.Item) { ... }
+                else if (ContentType == InventoryContentType.Item) 
+                { 
+                    var item = await itemService.GetItemByIdAsync(EntityId);
+                    ItemName = item.Name;
+
+                    await TargetContainerPicker.InitializeAsync(item.CurrentContainerId);
+                    await TargetLocationPicker.InitializeAsync(item.CurrentStorageLocationId);
+                }
+
+                PageTitle = $"Move {ItemName}";
             }, "Failed to load move details");
         }
 
@@ -106,10 +115,10 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                 {
                     await containerService.MoveContainerAsync(EntityId, targetContainerId, targetLocationId);
                 }
-                // else if (ContentType == InventoryContentType.Item)
-                // {
-                //      await itemService.MoveItemAsync(EntityId, targetContainerId, targetLocationId);
-                // }
+                else if (ContentType == InventoryContentType.Item)
+                {
+                    await itemService.MoveItemAsync(EntityId, targetContainerId, targetLocationId);
+                }
 
                 await NotificationService.ShowSnackbarAsync($"{ItemName} moved successfully.");
                 await NavigationService.GoBackAsync();
