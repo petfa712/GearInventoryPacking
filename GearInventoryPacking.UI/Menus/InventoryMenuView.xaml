@@ -6,10 +6,6 @@
              x:Class="GearInventoryPacking.UI.Menus.InventoryMenuView"
              Title="Inventory Home">
 
-    <ContentPage.BindingContext>
-        <vm:InventoryMenuViewModel/>
-    </ContentPage.BindingContext>
-    
     <VerticalStackLayout Padding="20">
 
         <Label Text="Inventory Menu"

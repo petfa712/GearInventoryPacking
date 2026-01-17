@@ -15,6 +15,10 @@ namespace GearInventoryPacking.Infrastructure
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
 
+        public void StampDatabaseVersion()
+        {
+            Database.ExecuteSqlRaw("PRAGMA user_version = 48;");
+        }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<ItemTag>()

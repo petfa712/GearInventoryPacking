@@ -31,7 +31,7 @@ public static class MauiProgram
                 });
 
             // 1. Setup Paths (Cross-platform safe)
-            string baseDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "GearInventoryPacking";
+            string baseDataPath = FileSystem.AppDataDirectory;
             Directory.CreateDirectory(baseDataPath);
 
             string dbPath = Path.Combine(baseDataPath, "gear.db");
@@ -87,6 +87,7 @@ public static class MauiProgram
 
     private static void RegisterServices(IServiceCollection services)
     {
+        services.AddSingleton<IPathProvider, PathProvider>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<INavigationService, NavigationService>();
@@ -102,6 +103,7 @@ public static class MauiProgram
         services.AddTransient<IInventoryMovementService, InventoryMovementService>();
         services.AddTransient<IItemService, ItemService>();
         services.AddTransient<ISharedInventoryService, SharedInventoryService>();
+        services.AddTransient<IDatabaseService, DatabaseService>();
     }
 
     private static void RegisterViewModelsAndPages(IServiceCollection services)

@@ -26,10 +26,9 @@ namespace GearInventoryPacking.Infrastructure
 
                     _logger.LogInformation("Starting Database Migration...");
 
-                    // Applies any pending migrations and creates the database if it does not exist.
                     dbContext.Database.Migrate();
+                    dbContext.StampDatabaseVersion();
 
-                    // You can uncomment this if/when you want to run your seeder
                     //SampleDataSeeder.Seed(dbContext, true);
 
                     _logger.LogInformation("Database Migration Complete.");

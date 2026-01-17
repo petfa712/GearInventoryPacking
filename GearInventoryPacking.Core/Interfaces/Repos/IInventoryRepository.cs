@@ -45,5 +45,8 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task UpdateItemTagsAsync(int itemId, IEnumerable<TagDTO> tags);
         Task<IDbContextTransaction> BeginTransactionAsync();
         Task SaveChangesAsync();
+        Task<string> CreateTemporaryBackupAsync();
+        Task ReplaceDatabaseFileAsync(string sourcePath);
+        Task<bool> ValidateDatabaseSchemaAsync(string filePath);
     }
 }
