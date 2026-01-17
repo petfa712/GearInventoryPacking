@@ -25,6 +25,10 @@ public partial class TagEditorView : ContentView
     public static readonly BindableProperty SearchTextProperty = BindableProperty.Create(
         nameof(SearchText), typeof(string), typeof(TagEditorView), string.Empty, BindingMode.TwoWay);
 
+    public static readonly BindableProperty ShowSuggestionsProperty =
+    BindableProperty.Create(nameof(ShowSuggestions), typeof(bool), typeof(TagEditorView), false);
+
+
     // --- Commands ---
 
     public static readonly BindableProperty RemoveTagCommandProperty = BindableProperty.Create(
@@ -80,6 +84,9 @@ public partial class TagEditorView : ContentView
         set => SetValue(SelectSuggestionCommandProperty, value);
     }
 
-    // --- Helper for Suggestions Visibility ---
-    public bool ShowSuggestions => IsEditing && FilteredTags != null && FilteredTags.Any();
+    public bool ShowSuggestions
+    {
+        get => (bool)GetValue(ShowSuggestionsProperty);
+        set => SetValue(ShowSuggestionsProperty, value);
+    }
 }

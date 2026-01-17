@@ -47,7 +47,35 @@
         <Grid RowDefinitions="Auto, Auto" 
               IsVisible="{Binding IsEditing, Source={x:Reference ThisControl}}">
 
-            <Border Grid.Row="0" Style="{StaticResource ValidatedInputStyle}" Padding="0">
+            <Border Grid.Row="0" 
+        BackgroundColor="{DynamicResource CardBackgroundColor}"
+        Stroke="{DynamicResource BorderColor}"
+        StrokeThickness="1"
+        IsVisible="{Binding ShowSuggestions, Source={x:Reference ThisControl}}"
+        MaximumHeightRequest="150"
+        VerticalOptions="Start"
+        ZIndex="99"
+        TranslationY="2">
+                <CollectionView ItemsSource="{Binding FilteredTags, Source={x:Reference ThisControl}}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:TagDTO">
+                            <Grid Padding="10" BackgroundColor="Transparent">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                            Command="{Binding SelectSuggestionCommand, Source={x:Reference ThisControl}}"
+                            CommandParameter="{Binding .}"/>
+                                </Grid.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="8">
+                                    <BoxView Color="{Binding ColorHex}" WidthRequest="10" HeightRequest="10" CornerRadius="5"/>
+                                    <Label Text="{Binding Name}" TextColor="{DynamicResource TextSecondaryColor}"/>
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource ValidatedInputStyle}" Padding="0">
                 <Grid ColumnDefinitions="*, Auto">
                     <Entry Placeholder="Add a tag..."
                            Text="{Binding SearchText, Source={x:Reference ThisControl}}"
@@ -69,32 +97,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" 
-                    BackgroundColor="{DynamicResource CardBackgroundColor}"
-                    Stroke="{DynamicResource BorderColor}"
-                    StrokeThickness="1"
-                    IsVisible="{Binding ShowSuggestions, Source={x:Reference ThisControl}}"
-                    MaximumHeightRequest="150"
-                    VerticalOptions="Start"
-                    ZIndex="99">
-                <CollectionView ItemsSource="{Binding FilteredTags, Source={x:Reference ThisControl}}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="dto:TagDTO">
-                            <Grid Padding="10" BackgroundColor="Transparent">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer 
-                                        Command="{Binding SelectSuggestionCommand, Source={x:Reference ThisControl}}"
-                                        CommandParameter="{Binding .}"/>
-                                </Grid.GestureRecognizers>
-                                <HorizontalStackLayout Spacing="8">
-                                    <BoxView Color="{Binding ColorHex}" WidthRequest="10" HeightRequest="10" CornerRadius="5"/>
-                                    <Label Text="{Binding Name}" TextColor="{Binding TextColorHex}"/>
-                                </HorizontalStackLayout>
-                            </Grid>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </Border>
+            
         </Grid>
     </VerticalStackLayout>
 </ContentView>

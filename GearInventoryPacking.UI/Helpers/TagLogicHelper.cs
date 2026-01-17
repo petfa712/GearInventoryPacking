@@ -79,7 +79,11 @@ namespace GearInventoryPacking.UI.Helpers
                 .Where(t => !Tags.Any(existing => existing.Id == t.Id))
                 .Take(5);
 
-            FilteredTags = new ObservableCollection<TagDTO>(matches);
+            FilteredTags.Clear();
+            foreach (var match in matches)
+            {
+                FilteredTags.Add(match);
+            }
             OnPropertyChanged(nameof(ShowSuggestions));
         }
 

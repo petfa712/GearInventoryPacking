@@ -292,7 +292,8 @@
                         SearchText="{Binding TagHelper.SearchText}"  
                         AddTagCommand="{Binding TagHelper.AddTagCommand}"
                         RemoveTagCommand="{Binding TagHelper.RemoveTagCommand}"
-                        SelectSuggestionCommand="{Binding TagHelper.SelectSuggestionCommand}"    
+                        SelectSuggestionCommand="{Binding TagHelper.SelectSuggestionCommand}"
+                        ShowSuggestions="{Binding TagHelper.ShowSuggestions}"
                         IsEditing="True" />
 
                     </VerticalStackLayout>
