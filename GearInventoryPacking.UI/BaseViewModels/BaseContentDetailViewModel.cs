@@ -9,7 +9,6 @@ using GearInventoryPacking.UI.Converters;
 using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
@@ -154,7 +153,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
             IsMissingTabActive = tabName == "Missing";
         }
 
-        // --- Helpers ---
 
         protected async Task LoadContentListsAsync()
         {

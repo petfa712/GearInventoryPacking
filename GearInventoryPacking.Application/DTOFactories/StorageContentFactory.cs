@@ -12,12 +12,7 @@ namespace GearInventoryPacking.Application.DTOFactories
         {
             if (container == null) throw new ArgumentNullException(nameof(container));
 
-            var tags = new ObservableCollection<TagDTO>(container.ContainerTags.Select(ct => new TagDTO
-            {
-                Id = ct.Tag.Id,
-                Name = ct.Tag.Name,
-                ColorHex = ct.Tag.ColorHex,
-            }));
+            var tags = new ObservableCollection<TagDTO>(container.ContainerTags.Select(ct => TagFactory.Create(ct.Tag)));
 
             return new StorageContentDTO
             {
@@ -37,12 +32,7 @@ namespace GearInventoryPacking.Application.DTOFactories
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
 
-            var tags = new ObservableCollection<TagDTO>(item.ItemTags.Select(it => new TagDTO
-            {
-                Id = it.Tag.Id,
-                Name = it.Tag.Name,
-                ColorHex = it.Tag.ColorHex,
-            }));
+            var tags = new ObservableCollection<TagDTO>(item.ItemTags.Select(it => TagFactory.Create(it.Tag)));
 
             return new StorageContentDTO
             {

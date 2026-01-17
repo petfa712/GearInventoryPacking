@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.UI.Components;
+using GearInventoryPacking.Application.DTOFactories;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
@@ -149,12 +150,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
                     OnPropertyChanged(nameof(IsInCorrectLocation));
                 });
 
-                var entityTags = item.ItemTags.Select(it => new TagDTO
-                {
-                    Id = it.Tag.Id,
-                    Name = it.Tag.Name,
-                    ColorHex = it.Tag.ColorHex
-                });
+                var entityTags = item.ItemTags.Select(it => TagFactory.Create(it.Tag));
                 TagHelper.Initialize(entityTags, globalTags);
             }
             else

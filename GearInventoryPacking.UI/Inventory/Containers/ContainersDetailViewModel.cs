@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Interfaces;
+using GearInventoryPacking.Application.DTOFactories;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -196,12 +197,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
                 await LoadContentListsAsync();
 
-                var entityTags = currentContainer.ContainerTags.Select(ct => new TagDTO
-                {
-                    Id = ct.Tag.Id,
-                    Name = ct.Tag.Name,
-                    ColorHex = ct.Tag.ColorHex
-                });
+                var entityTags = currentContainer.ContainerTags.Select(ct => TagFactory.Create(ct.Tag));
 
                 TagHelper.Initialize(entityTags, globalTags);
             }
@@ -349,7 +345,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (currentContainer == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(currentContainer.Name, currentContainer.DefaultPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(currentContainer.Name, DefaultLocationPathDisplay))
                 return;
 
             await SafeExecuteAsync(async () =>

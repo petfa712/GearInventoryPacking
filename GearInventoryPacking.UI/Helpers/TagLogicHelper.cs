@@ -2,7 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.Core.DataTransferObjects;
-using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Application.DTOFactories;
 
 namespace GearInventoryPacking.UI.Helpers
 {
@@ -21,8 +21,6 @@ namespace GearInventoryPacking.UI.Helpers
         private string searchText = string.Empty;
 
         public bool ShowSuggestions => FilteredTags.Count > 0;
-
-        // --- Initialization & Lifecycle ---
 
         public void Initialize(IEnumerable<TagDTO> currentTags, IEnumerable<TagDTO> globalTags)
         {
@@ -105,8 +103,7 @@ namespace GearInventoryPacking.UI.Helpers
 
             var existingGlobal = allGlobalTags.FirstOrDefault(t => t.Name.Equals(cleanName, StringComparison.OrdinalIgnoreCase));
 
-            // Random color generator could go here
-            Tags.Add(existingGlobal ?? new TagDTO { Name = cleanName, ColorHex = "#9C27B0" });
+            Tags.Add(existingGlobal ?? TagFactory.GenerateNew(cleanName, TagColorGenerator.Generate(cleanName)));
 
             SearchText = string.Empty;
             FilteredTags.Clear();

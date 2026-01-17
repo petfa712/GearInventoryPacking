@@ -22,7 +22,8 @@
                             <Label Grid.Column="0" 
                                    Text="{Binding Name}" 
                                    Style="{StaticResource TagChipLabelLarge}"
-                                   VerticalOptions="Center"/>
+                                   VerticalOptions="Center"
+                                   TextColor="{Binding TextColorHex}"/>
 
                             <Label Grid.Column="1" 
                                    Text=" ✕" 
@@ -87,7 +88,7 @@
                                 </Grid.GestureRecognizers>
                                 <HorizontalStackLayout Spacing="8">
                                     <BoxView Color="{Binding ColorHex}" WidthRequest="10" HeightRequest="10" CornerRadius="5"/>
-                                    <Label Text="{Binding Name}" TextColor="{DynamicResource TextPrimaryColor}"/>
+                                    <Label Text="{Binding Name}" TextColor="{Binding TextColorHex}"/>
                                 </HorizontalStackLayout>
                             </Grid>
                         </DataTemplate>

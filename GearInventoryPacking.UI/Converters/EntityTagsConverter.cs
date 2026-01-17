@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
@@ -11,20 +12,12 @@ namespace GearInventoryPacking.UI.Converters
         {
             if (value is ICollection<ContainerTag> containerTags)
             {
-                return containerTags.Select(ct => new TagDTO
-                {
-                    Name = ct.Tag.Name,
-                    ColorHex = ct.Tag.ColorHex
-                }).ToList();
+                return containerTags.Select(ct => TagFactory.Create(ct.Tag)).ToList();
             }
 
             if (value is ICollection<ItemTag> itemTags)
             {
-                return itemTags.Select(it => new TagDTO
-                {
-                    Name = it.Tag.Name,
-                    ColorHex = it.Tag.ColorHex
-                }).ToList();
+                return itemTags.Select(it => TagFactory.Create(it.Tag)).ToList();
             }
 
             return null;

@@ -1,5 +1,4 @@
-﻿using GearInventoryPacking.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -29,6 +28,8 @@ namespace GearInventoryPacking.Infrastructure
                     dbContext.Database.Migrate();
                     dbContext.StampDatabaseVersion();
 
+                    //FixTagColors(dbContext);
+
                     //SampleDataSeeder.Seed(dbContext, true);
 
                     _logger.LogInformation("Database Migration Complete.");
@@ -42,6 +43,62 @@ namespace GearInventoryPacking.Infrastructure
                 // Re-throw the exception so the app crashes visibly.
                 throw;
             }
+        }
+
+        private static void FixTagColors(AppDbContext dbContext)
+        {
+            var allTags = dbContext.Tags.ToList();
+            bool hasChanges = false;
+
+            foreach (var tag in allTags)
+            {
+                // Generate what the color SHOULD be
+                var expectedColor = Generate(tag.Name);
+
+                // If the current color is different, update it
+                if (tag.ColorHex != expectedColor)
+                {
+                    tag.ColorHex = expectedColor;
+                    hasChanges = true;
+                }
+            }
+
+            if (hasChanges)
+            {
+                dbContext.SaveChanges();
+            }
+        }
+
+        private static readonly string[] Palette =
+[
+//"#006400",
+//    "#ff4500",
+//    "#ffd700",
+//    "#00ff00",
+//    "#00BCD4",
+//    "#0000ff",
+//    "#1e90ff",
+//            "#ff1493",
+//            "#d400fa"
+"#E6194B", // Red
+    "#3CB44B", // Green
+    "#FFE119", // Yellow (Bright! Needs Black text)
+    "#4363D8", // Blue
+    "#F58231", // Orange
+    "#911EB4", // Purple
+    "#42E4FF", // Sky Blue (Bright! Needs Black text)
+    "#F032E6", // Magenta
+    "#BFEF45", // Lime (Bright! Needs Black text)
+    "#FABEBE"  // Rosy Pink
+                ];
+
+        public static string Generate(string tagName)
+        {
+            if (string.IsNullOrWhiteSpace(tagName)) return "#512BD4";
+
+            int hash = tagName.Trim().ToLower().GetHashCode();
+            int index = Math.Abs(hash) % Palette.Length;
+            return Palette[index];
         }
     }
 }

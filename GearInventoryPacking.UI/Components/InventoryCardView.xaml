@@ -39,7 +39,8 @@
                                 <Border Style="{StaticResource TagChipBorder}"
                                         BackgroundColor="{Binding ColorHex}">
                                     <Label Text="{Binding Name}" 
-                                           Style="{StaticResource TagChipLabel}"/>
+                                           Style="{StaticResource TagChipLabel}"
+                                           TextColor="{Binding TextColorHex}"/>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
