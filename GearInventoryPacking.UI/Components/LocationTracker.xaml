@@ -19,11 +19,12 @@
 
             <Border Style="{StaticResource SmallIconBorderStyle}">
                 <Grid>
+                    <!-- ?? -->
                     <Path Style="{StaticResource PinPathStyle}" 
                           Fill="{DynamicResource TextSecondaryColor}"
                           IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}}"/>
                     <Path Style="{StaticResource WarningPathStyle}" 
-                          Fill="{DynamicResource DangerColor}" 
+                          Fill="{DynamicResource WarningColor}" 
                           IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}"/>
                 </Grid>
             </Border>

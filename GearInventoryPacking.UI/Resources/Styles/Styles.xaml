@@ -380,6 +380,17 @@
         <Setter Property="WidthRequest" Value="20" />
     </Style>
 
+    <!-- FAB MINI BUTTON BORDER STYLE -->
+    <Style x:Key="FabMiniButtonBorderStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="Padding" Value="0,5,0,5" />
+        <!--<Setter Property="Padding" Value="0,5,10,5" />-->
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Shadow" Value="{DynamicResource CardShadow}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource TabContainerColor}" />
+    </Style>
+
 
     <Style x:Key="MiniFabLabelStyle" TargetType="Label">
         <Setter Property="VerticalOptions" Value="Center" />
@@ -387,12 +398,23 @@
         <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Padding" Value="12,6,0,6" />
+    </Style>
+
+
+    <Style x:Key="MiniFabIconStyle" TargetType="Label">
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="Padding" Value="6,0" />
     </Style>
 
     <Style x:Key="MiniFabRowStyle" TargetType="HorizontalStackLayout">
         <Setter Property="HorizontalOptions" Value="End" />
-        <Setter Property="Spacing" Value="4" />
+        <Setter Property="Spacing" Value="0" />
+        <!--<Setter Property="Spacing" Value="4" />-->
         <Setter Property="Opacity" Value="0" />
         <Setter Property="Scale" Value="0.5" />
         <Setter Property="IsVisible" Value="False" />
@@ -462,16 +484,6 @@
         <Setter Property="HeightRequest" Value="32" />
         <Setter Property="WidthRequest" Value="32" />
         <Setter Property="Padding" Value="7" />
-    </Style>
-
-    <!-- FAB MINI BUTTON BORDER STYLE -->
-    <Style x:Key="FabMiniButtonBorderStyle" TargetType="Border">
-        <Setter Property="StrokeShape" Value="RoundRectangle 20" />
-        <Setter Property="Margin" Value="0,0,8,0" />
-        <Setter Property="Padding" Value="0,5,10,5" />
-        <Setter Property="StrokeThickness" Value="0" />
-        <Setter Property="Shadow" Value="{DynamicResource CardShadow}" />
-        <Setter Property="BackgroundColor" Value="{DynamicResource TabContainerColor}" />
     </Style>
 
     <!-- ICON PATHS -->

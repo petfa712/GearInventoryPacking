@@ -40,7 +40,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Name = item.Name ?? "Unnamed Item",
                 Subtitle = item.Description ?? string.Empty,
                 LocationPath = locationPath ?? string.Empty,
-                IconDisplay = "🛠️",
+                IconDisplay = "🥾",//"🧭",
                 ContentType = InventoryContentType.Item,
                 DefaultContainer = item.DefaultContainerId,
                 DefaultLocation = item.DefaultStorageLocationId,

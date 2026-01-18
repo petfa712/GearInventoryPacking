@@ -23,11 +23,15 @@
                 <TapGestureRecognizer Command="{Binding BringExistingCommand, Source={x:Reference rootElement}}" />
             </Border.GestureRecognizers>
                 <HorizontalStackLayout VerticalOptions="Center">
-                <Label Text="Bring here" Style="{StaticResource MiniFabLabelStyle}" />
-                <Path Style="{StaticResource BringHerePathStyle}" />
+                    <Label Text="Bring here" Style="{StaticResource MiniFabLabelStyle}" />
+                    <Label Text="📥" Style="{StaticResource MiniFabIconStyle}" />
+
+                    <!--<Path Style="{StaticResource BringHerePathStyle}" />-->
             </HorizontalStackLayout>
         </Border>
         </HorizontalStackLayout>
+
+        <!-- 📥 -->
 
 
         <!-- Row 1: New Item -->
@@ -38,7 +42,8 @@
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout VerticalOptions="Center">
                     <Label Text="New item" Style="{StaticResource MiniFabLabelStyle}" />
-                    <Path Style="{StaticResource CarabinerPathStyle}" />
+                    <Label Text="🥾" Style="{StaticResource MiniFabIconStyle}" />
+                    <!--<Path Style="{StaticResource CarabinerPathStyle}" />-->
                 </HorizontalStackLayout>
             </Border>
         </HorizontalStackLayout>
@@ -50,8 +55,10 @@
                     <TapGestureRecognizer Command="{Binding AddContainerCommand, Source={x:Reference rootElement}}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout VerticalOptions="Center">
-                <Label Text="New container" Style="{StaticResource MiniFabLabelStyle}" />           
-                <Path Style="{StaticResource ContainerPathStyle}" />
+                    <Label Text="New container" Style="{StaticResource MiniFabLabelStyle}" />
+                    <Label Text="📦" Style="{StaticResource MiniFabIconStyle}" />
+
+                    <!--<Path Style="{StaticResource ContainerPathStyle}" />-->
                 </HorizontalStackLayout>
             </Border>
         </HorizontalStackLayout>
