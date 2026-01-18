@@ -24,7 +24,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private int descriptionMaxLines = 3;
 
         [ObservableProperty]
-        private bool isDescriptionExpanded;
+        private bool isDescriptionExpanded = false;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]

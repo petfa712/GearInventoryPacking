@@ -62,7 +62,7 @@
                 <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="{DynamicResource PageBackgroundColor}"
                         WidthRequest="24" HeightRequest="18" HorizontalOptions="Start" Margin="-2.5,0,0,0">
                     <Path Style="{StaticResource PinPathStyle}" 
-                          Fill="{DynamicResource TextSecondaryColor}" Scale="0.9"/>
+                          Fill="{DynamicResource TextSecondaryColor}"/>
                 </Border>
 
                 <Label Grid.Column="1" LineBreakMode="WordWrap" FontSize="14" VerticalOptions="Center" Margin="-2,0,0,0">

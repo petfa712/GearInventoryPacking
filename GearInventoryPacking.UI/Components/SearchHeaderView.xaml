@@ -3,15 +3,27 @@
              x:Class="GearInventoryPacking.UI.Components.SearchHeaderView"
              x:Name="Root">
 
-    <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
-        <Label Text="{Binding Title, Source={x:Reference Root}}"
+    <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}" >
+    <Grid ColumnDefinitions="*, Auto">
+
+        <VerticalStackLayout Grid.Column="0" Spacing="15">
+            <Label Text="{Binding Title, Source={x:Reference Root}}"
                Style="{StaticResource PageTitleStyle}" 
                VerticalOptions="Center"/>
 
-        <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
-            <SearchBar Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
+                <SearchBar Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
                        Style="{StaticResource SearchBarStyle}"
                        Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"/>
+            </Border>
+        </VerticalStackLayout>
+        <Border Grid.Column="1"
+                Style="{StaticResource DeleteContainerStyle}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding}" />
+            </Border.GestureRecognizers>
+            <Path Style="{StaticResource SettingsPathStyle}" />
         </Border>
+    </Grid>
     </VerticalStackLayout>
 </ContentView>

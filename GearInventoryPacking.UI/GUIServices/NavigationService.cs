@@ -17,7 +17,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteContainerSelection = "ContainerSelectionPage";
         private const string RouteMoveContentModal = "MoveContentPage";
         private const string RouteBringContentHere = "InventorySelectionPage";
-        private const string RouteItemList = "ItemListPage";
+        private const string RouteItemList = "ItemsListPage";
         private const string RouteItemDetail = "ItemDetailPage";
         private const string RouteInventoryMenu = "//InventoryMenuView";
 
@@ -28,6 +28,11 @@ namespace GearInventoryPacking.UI.GUIServices
         }
 
         public async Task GoToPackingListAsync()
+        {
+
+        }
+
+        public async Task GoToSettingsAsync()
         {
 
         }

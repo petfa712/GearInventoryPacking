@@ -34,7 +34,7 @@
                 <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}">
 
                     <Grid ColumnDefinitions="*, Auto">
-                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                        <VerticalStackLayout Grid.Column="0">
                             <Label x:Name="NameLabel" 
                                    Style="{StaticResource PageTitleStyle}"
                                    Text="{Binding LocationName}" 
@@ -48,7 +48,8 @@
 
                         <Border Grid.Column="1"
                                 Style="{StaticResource DeleteContainerStyle}"
-                                IsVisible="{Binding IsDeleteVisible}">
+                                IsVisible="{Binding IsDeleteVisible}"
+                                Padding="7">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding DeleteLocationCommand}" />
                             </Border.GestureRecognizers>

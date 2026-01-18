@@ -1,12 +1,20 @@
+using GearInventoryPacking.Core.Interfaces.Services;
+using System.Windows.Input;
+
 namespace GearInventoryPacking.UI.Components;
 
 public partial class SearchHeaderView : ContentView
 {
-	public static readonly BindableProperty TitleProperty =
+    private INavigationService navigationService;
+
+    public static readonly BindableProperty TitleProperty =
 		BindableProperty.Create(nameof(Title), typeof(string), typeof(SearchHeaderView));
 
 	public static readonly BindableProperty PlaceholderProperty =
 		BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(SearchHeaderView));
+
+    private INavigationService NavigationService =>
+    navigationService ??= Handler?.MauiContext?.Services.GetService<INavigationService>();
 
     public static readonly BindableProperty SearchTextProperty =
     BindableProperty.Create(
@@ -34,6 +42,7 @@ public partial class SearchHeaderView : ContentView
 		set => SetValue(SearchTextProperty, value);
 	}
 
+    public ICommand GoToSettingsCommand => new Command(async () => await NavigationService.GoToSettingsAsync());
     public SearchHeaderView()
 	{
 		InitializeComponent();

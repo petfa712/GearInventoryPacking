@@ -35,5 +35,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoToItemListAsync();
         Task GoToInventoryMenuAsync();
         Task GoToPackingListAsync();
+        Task GoToSettingsAsync();
     }
 }
