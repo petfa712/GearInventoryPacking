@@ -3,37 +3,59 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:GearInventoryPacking.UI.Menus"
              xmlns:model="clr-namespace:GearInventoryPacking.UI.Menus"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              x:Class="GearInventoryPacking.UI.Menus.InventoryMenuView"
-             Title="Inventory Home">
+             x:DataType="vm:InventoryMenuViewModel"
+             Title="Inventory Library"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
 
-    <VerticalStackLayout Padding="20">
+    <Grid RowDefinitions="Auto, *, Auto">
 
-        <Label Text="Inventory Menu"
-               FontSize="Title"
-               HorizontalOptions="Center"
-               Margin="0,0,0,20" />
+        <components:SearchHeaderView Grid.Row="0"
+                                     Title="Inventory"
+                                     Placeholder="Search all gear..."
+                                     SearchText="{Binding SearchText}" />
 
-        <SearchBar Placeholder="Search all inventory..."
-                   Margin="0,0,0,20"
-                   SearchCommand="{Binding GoToGlobalSearchCommand}" />
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding MenuOptions}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
-        <CollectionView ItemsSource="{Binding MenuOptions}" SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
+            </CollectionView.Header>
+
+            <CollectionView.Footer>
+                <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+            </CollectionView.Footer>
+
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="model:MenuItem">
-                    <Frame BorderColor="LightGray" CornerRadius="8" Padding="15" Margin="0, 5">
-                        <Frame.GestureRecognizers>
-                            <TapGestureRecognizer 
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InventoryMenuViewModel}}, Path=HandleSelectionCommand}"
-                                CommandParameter="{Binding .}" />
-                        </Frame.GestureRecognizers>
-                        <StackLayout Orientation="Horizontal" Spacing="15" >
-                            <Label Text="{Binding Title}"
-                                   FontSize="Large"
-                                   VerticalOptions="Center" />
-                        </StackLayout>
-                    </Frame>
+                    <components:InventoryCardView 
+                        Title="{Binding Title}"
+                        Icon="{Binding Icon}"
+                        IsSwipeEnabled="False"  
+                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InventoryMenuViewModel}}, Path=HandleSelectionCommand}"/>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
-    </VerticalStackLayout>
+
+        <components:BackBottomBarView Grid.Row="2" 
+                                      BackCommand="{Binding GoBackCommand}" />
+
+        <components:SpeedDialView Grid.Row="0" Grid.RowSpan="3"
+                                  AddLocationCommand="{Binding AddLocationCommand}"
+                                  AddContainerCommand="{Binding AddContainerCommand}"
+                                  AddItemCommand="{Binding AddItemCommand}" />
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
 </ContentPage>

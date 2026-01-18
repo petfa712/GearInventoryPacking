@@ -1,9 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GearInventoryPacking.UI.Inventory.Locations;
-using GearInventoryPacking.UI.Inventory.Containers;
 using System.Collections.ObjectModel;
-using GearInventoryPacking.UI.Inventory.Items;
 using CommunityToolkit.Maui.Storage;
 using GearInventoryPacking.UI.BaseViewModels;
 using Microsoft.Extensions.Logging;
@@ -18,70 +15,66 @@ namespace GearInventoryPacking.UI.Menus
         [ObservableProperty]
         private ObservableCollection<MenuItem> menuOptions;
 
+        [ObservableProperty]
+        private string searchText = string.Empty;
+
         public InventoryMenuViewModel(ILogger<InventoryMenuView> logger, IDialogService dialogService, INavigationService navigationService, INotificationService notificationService,
             IDatabaseService databaseService)
             : base(logger, dialogService, navigationService, notificationService)
         {
             this.databaseService = databaseService;
 
-            MenuOptions = new ObservableCollection<MenuItem>
-            {
-                new("Add new", "plus.png", "ADD"),
-                new("Locations" , "location.png", "LOCATIONS"),
-                new("Containers" , "box.png", "CONTAINERS"),
-                new("Items", "gear.png", "ITEMS"),
-                new("Search All Inventory", "search.png", "SEARCH"),
-                new("Export", "", "EXPORT"),
-                new("Import", "", "IMPORT")
-            };
+            MenuOptions =
+            [
+                new("Locations" , "📍", "LOCATIONS"),
+                new("Containers" , "📦", "CONTAINERS"),
+                new("Items", "🥾", "ITEMS")
+            ];
         }
+
 
         [RelayCommand]
         private async Task HandleSelection(MenuItem item)
         {
-            switch (item.Action)
+            if (item == null) return;
+
+            await SafeExecuteAsync(async () =>
             {
-                case "SEARCH":
-                    // TODO: Implement
-                    Console.WriteLine("Global Search..");
-                    break;
-                case "LOCATIONS":
-                    await Shell.Current.GoToAsync(nameof(LocationsListPage));
-                    break;
-                case "CONTAINERS":
-                    await Shell.Current.GoToAsync(nameof(ContainersListPage));
-                    break;
-                case "ITEMS":
-                    await Shell.Current.GoToAsync(nameof(ItemsListPage));
-                    break;
-                case "EXPORT":
-                    await ExportData();
-                    break;
-                case "IMPORT":
-                    await ImportData();
-                    break;
-                default:
-                    await Shell.Current.DisplayAlert("Coming Soon", $"{item.Title} is not yet implemented", "OK");
-                    break;
-            }
+                switch (item.Action.ToUpper())
+                {
+                    case "LOCATIONS":
+                        await NavigationService.GoToLocationListAsync();
+                        break;
+                    case "CONTAINERS":
+                        await NavigationService.GoToContainerListAsync();
+                        break;
+                    case "ITEMS":
+                        await NavigationService.GoToItemListAsync();
+                        break;
+                }
+            }, "Failed to navigate to category");
         }
 
-        private async Task GoToAddNew()
+        [RelayCommand]
+        private async Task AddLocation() => await NavigationService.GoToAddNewLocationAsync();
+
+        [RelayCommand]
+        private async Task AddContainer() => await NavigationService.GoToAddNewContainerAsync();
+
+        [RelayCommand]
+        private async Task AddItem() => await NavigationService.GoToAddNewItemAsync();
+
+        partial void OnSearchTextChanged(string value)
         {
-            string action = await Shell.Current.DisplayActionSheet(
-                "Add new",
-                "Cancel",
-                null,
-                "Item", "Container", "Location");
-            switch (action)
-            {
-                case "Location":
-                    await Shell.Current.GoToAsync(nameof(LocationsDetailPage));
-                    break;
-                default:
-                    await Shell.Current.DisplayAlert("Coming Soon", $"Not implemented yet", "OK");
-                    break;
-            }
+            // You could implement "search as you type" here, 
+            // or wait for the SearchCommand to trigger a global search page.
+        }
+
+        [RelayCommand]
+        private async Task GoToGlobalSearch()
+        {
+            if (string.IsNullOrWhiteSpace(SearchText)) return;
+            //await NavigationService.GoToGlobalSearchAsync(SearchText);
         }
 
         [RelayCommand]

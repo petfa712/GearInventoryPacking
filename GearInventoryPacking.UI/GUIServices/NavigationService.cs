@@ -45,6 +45,11 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteContainersList);
         }
 
+        public async Task GoToItemListAsync()
+        {
+            await NavigateInternalAsync(RouteItemList);
+        }
+
         public async Task GoToAddNewContainerAsync(int? parentId = null, InventoryContentType? contentType = null)
         {
             if (parentId == null || contentType == null)
