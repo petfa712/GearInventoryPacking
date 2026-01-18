@@ -2,6 +2,7 @@
 using GearInventoryPacking.UI.Inventory.Items;
 using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
+using GearInventoryPacking.UI.Menus;
 
 namespace GearInventoryPacking.UI
 {
@@ -10,6 +11,7 @@ namespace GearInventoryPacking.UI
         public AppShell()
         {
             InitializeComponent();
+            Routing.RegisterRoute(nameof(InventoryMenuView), typeof(InventoryMenuView));
             Routing.RegisterRoute(nameof(LocationsDetailPage), typeof(LocationsDetailPage));
             Routing.RegisterRoute(nameof(LocationsListPage), typeof(LocationsListPage));
             Routing.RegisterRoute(nameof(ContainersListPage), typeof(ContainersListPage));

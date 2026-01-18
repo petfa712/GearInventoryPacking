@@ -19,7 +19,7 @@
             </Border>
 
             <Border Grid.Column="1" 
-                    Style="{StaticResource MoveContainerStyle}" 
+                    Style="{StaticResource MoveContainerStyle}"
                     HorizontalOptions="Center"
                     IsVisible="False">
                 <Border.GestureRecognizers>

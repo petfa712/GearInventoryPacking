@@ -19,7 +19,18 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteBringContentHere = "InventorySelectionPage";
         private const string RouteItemList = "ItemListPage";
         private const string RouteItemDetail = "ItemDetailPage";
+        private const string RouteInventoryMenu = "//InventoryMenuView";
 
+
+        public async Task GoToInventoryMenuAsync()
+        {
+            await NavigateInternalAsync(RouteInventoryMenu);
+        }
+
+        public async Task GoToPackingListAsync()
+        {
+
+        }
 
         public async Task GoToLocationListAsync()
         {

@@ -45,8 +45,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <components:BackBottomBarView Grid.Row="2" 
-                                      BackCommand="{Binding GoBackCommand}" />
+        <components:MainBottomTabBarView Grid.Row="2" />
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="3"
                                   AddLocationCommand="{Binding AddLocationCommand}"

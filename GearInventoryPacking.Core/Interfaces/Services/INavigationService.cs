@@ -33,5 +33,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoToAddNewItemAsync(int? parentId = null, InventoryContentType? contentType = null);
         Task GoToEditItemAsync(int itemId);
         Task GoToItemListAsync();
+        Task GoToInventoryMenuAsync();
+        Task GoToPackingListAsync();
     }
 }
