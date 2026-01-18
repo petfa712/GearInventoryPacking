@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <!-- Row 0: Bring Content Here -->
-        <HorizontalStackLayout x:Name="BringRow" Grid.Row="2" Style="{StaticResource MiniFabRowStyle}">
+        <HorizontalStackLayout x:Name="BringRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}">
         <Border  Style="{StaticResource FabMiniButtonBorderStyle}" >
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding BringExistingCommand, Source={x:Reference rootElement}}" />
@@ -31,7 +31,7 @@
 
 
         <!-- Row 1: New Item -->
-        <HorizontalStackLayout x:Name="ItemRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}">
+        <HorizontalStackLayout x:Name="ItemRow" Grid.Row="2" Style="{StaticResource MiniFabRowStyle}">
             <Border Style="{StaticResource FabMiniButtonBorderStyle}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding AddItemCommand, Source={x:Reference rootElement}}" />

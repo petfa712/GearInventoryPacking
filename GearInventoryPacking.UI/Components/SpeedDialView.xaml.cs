@@ -81,9 +81,9 @@ namespace GearInventoryPacking.UI.Components
 
                 // 2. Staggered Pop-up and Slide-in
                 await Task.WhenAll(
-                    BringRow.FadeTo(1, duration),
-                    BringRow.ScaleTo(1, duration, Easing.CubicOut),
-                    BringRow.TranslateTo(0, 0, duration, Easing.CubicOut)
+                    ItemRow.FadeTo(1, duration),
+                    ItemRow.ScaleTo(1, duration, Easing.CubicOut),
+                    ItemRow.TranslateTo(0, 0, duration, Easing.CubicOut)
                 );
 
                 await Task.Delay(50);
@@ -95,27 +95,26 @@ namespace GearInventoryPacking.UI.Components
 
                 await Task.Delay(50);
                 await Task.WhenAll(
-                    ItemRow.FadeTo(1, duration),
-                    ItemRow.ScaleTo(1, duration, Easing.CubicOut),
-                    ItemRow.TranslateTo(0, 0, duration, Easing.CubicOut)
+                    BringRow.FadeTo(1, duration),
+                    BringRow.ScaleTo(1, duration, Easing.CubicOut),
+                    BringRow.TranslateTo(0, 0, duration, Easing.CubicOut)
                 );
             }
             else
             {
                 // 3. Reverse collapse
                 await Task.WhenAll(
-                    BringRow.FadeTo(0, duration / 2),
-                    BringRow.ScaleTo(0.5, duration / 2),
-                    BringRow.TranslateTo(30, 0, duration / 2),
+                    ItemRow.FadeTo(0, duration / 2),
+                    ItemRow.ScaleTo(0.5, duration / 2),
+                    ItemRow.TranslateTo(30, 0, duration / 2),
 
                     ContainerRow.FadeTo(0, duration / 2),
                     ContainerRow.ScaleTo(0.5, duration / 2),
                     ContainerRow.TranslateTo(30, 0, duration / 2),
 
-                    ItemRow.FadeTo(0, duration / 2),
-                    ItemRow.ScaleTo(0.5, duration / 2),
-                    ItemRow.TranslateTo(30, 0, duration / 2)
-
+                    BringRow.FadeTo(0, duration / 2),
+                    BringRow.ScaleTo(0.5, duration / 2),
+                    BringRow.TranslateTo(30, 0, duration / 2)
                 );
 
                 ContainerRow.IsVisible = ItemRow.IsVisible = BringRow.IsVisible = false;
