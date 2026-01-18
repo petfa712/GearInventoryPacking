@@ -462,7 +462,7 @@
         <Setter Property="Padding" Value="5" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
-    
+
     <!-- BACK ARROW -->
     <Style x:Key="BackContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
         <Setter Property="HorizontalOptions" Value="Start" />
@@ -505,8 +505,20 @@
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
-    
-    
+
+    <Style x:Key="ImportPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Data" Value="M12 3v12 M17 8l-5-5-5 5 M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
+
+    <Style x:Key="ExportPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
+        <Setter Property="Data" Value="M12 15V3 M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5" />
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+    </Style>
 
     <Style x:Key="BackArrowPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
         <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />

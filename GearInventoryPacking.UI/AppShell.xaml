@@ -7,6 +7,7 @@
     xmlns:inventory="clr-namespace:GearInventoryPacking.UI.Inventory.Locations"
     Shell.NavBarIsVisible="False">
 
+    
     <TabBar>
         <Tab Route="InventoryMenu">
             <ShellContent ContentTemplate="{DataTemplate menus:InventoryMenuView}" />
@@ -16,5 +17,4 @@
             <!--<ShellContent ContentTemplate="{DataTemplate menus:PackingMenuView}" />-->
         </Tab>
     </TabBar>
-
 </Shell>

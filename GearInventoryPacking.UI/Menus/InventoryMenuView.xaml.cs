@@ -11,17 +11,13 @@ public partial class InventoryMenuView : ContentPage
         this.viewModel = viewModel;
     }
 
-    //private void MenuItem_Tapped(object sender, TappedEventArgs e)
-    //{
-    //    var itemText = e.Parameter as string;
-
-    //    if (itemText == "📍 Manage Locations")
-    //    {
-    //        viewModel.GoToLocationsCommand.Execute(null);
-    //    }
-    //    else if (itemText == "+ Add new")
-    //    {
-    //        viewModel.GoToAddNewCommand.Execute(null);
-    //    }
-    //}
+    protected override bool OnBackButtonPressed()
+    {
+        if (viewModel.IsSettingsOpen)
+        {
+            viewModel.IsSettingsOpen = false;
+            return true;
+        }
+        return base.OnBackButtonPressed();
+    }
 }

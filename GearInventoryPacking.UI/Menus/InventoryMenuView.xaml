@@ -9,13 +9,15 @@
              Title="Inventory Library"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-
+<Grid>
     <Grid RowDefinitions="Auto, *, Auto">
 
         <components:SearchHeaderView Grid.Row="0"
                                      Title="Inventory"
                                      Placeholder="Search all gear..."
-                                     SearchText="{Binding SearchText}" />
+                                     SearchText="{Binding SearchText}"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}" />
+
 
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding MenuOptions}"
@@ -56,5 +58,7 @@
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+    <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
     </Grid>
 </ContentPage>

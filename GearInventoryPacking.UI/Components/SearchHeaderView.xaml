@@ -20,8 +20,8 @@
         <Border Grid.Column="1"
                 Style="{StaticResource DeleteContainerStyle}">
             <Border.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding}" />
-            </Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SettingsCommand, Source={x:Reference Root}, Mode=TwoWay}" />
+                </Border.GestureRecognizers>
             <Path Style="{StaticResource SettingsPathStyle}" />
         </Border>
     </Grid>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.SettingsTrayView"
+             x:Name="this">
+
+    <Grid IsVisible="{Binding IsOpen, Source={x:Reference this}}"
+          HorizontalOptions="Fill"
+          VerticalOptions="Fill">
+
+        <BoxView Color="Black" Opacity="0.7">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseCommand, Source={x:Reference this}}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border VerticalOptions="End" 
+                BackgroundColor="{DynamicResource PageBackgroundColor}"
+                Padding="20,10,20,40"
+                StrokeThickness="0">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="24,24,0,0" />
+            </Border.StrokeShape>
+
+            <VerticalStackLayout Spacing="20">
+                <BoxView WidthRequest="40" HeightRequest="4" 
+                         CornerRadius="2" Color="{DynamicResource TextSecondaryColor}" 
+                         Opacity="0.3" HorizontalOptions="Center"/>
+
+                <Label Text="App Settings" Style="{DynamicResource PageTitleStyle}" FontSize="20"/>
+
+                <Grid ColumnDefinitions="*, Auto">
+                    <Label Text="Appearance" VerticalOptions="Center" Style="{DynamicResource ListTitleStyle}"/>
+
+                    <Border Grid.Column="1"
+            BackgroundColor="{DynamicResource EntryBackgroundColor}"
+            HeightRequest="44"
+            WidthRequest="120"
+            StrokeThickness="0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="22" />
+                        </Border.StrokeShape>
+
+                        <Grid ColumnDefinitions="*, *">
+                            <Border Grid.Column="{Binding IsDarkMode, Source={x:Reference this}, Converter={StaticResource BoolToIntConverter}}"
+                    BackgroundColor="{DynamicResource PrimaryColor}"
+                    Margin="4"
+                    StrokeThickness="0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                            </Border>
+
+                            <Label Grid.Column="0" 
+                   Text="LIGHT" 
+                   HorizontalOptions="Center" 
+                   VerticalOptions="Center"
+                   FontAttributes="Bold" 
+                   FontSize="11" 
+                   CharacterSpacing="1">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="light" />
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsLightMode, Source={x:Reference this}}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsLightMode, Source={x:Reference this}}" Value="False">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Label Grid.Column="1" 
+                   Text="DARK" 
+                   HorizontalOptions="Center" 
+                   VerticalOptions="Center"
+                   FontAttributes="Bold" 
+                   FontSize="11" 
+                   CharacterSpacing="1">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="dark" />
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDarkMode, Source={x:Reference this}}" Value="True">
+                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDarkMode, Source={x:Reference this}}" Value="False">
+                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <BoxView HeightRequest="1" Color="{DynamicResource TextSecondaryColor}" Opacity="0.1" />
+
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Data Management" 
+           Style="{DynamicResource ListTitleStyle}" 
+           FontAttributes="Bold" 
+           Margin="0,10,0,0"/>
+
+                    <Border BackgroundColor="{DynamicResource PageBackgroundColor}"
+            StrokeThickness="1"
+            Padding="16,12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ExportCommand, Source={x:Reference this}}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Ellipse Grid.Column="0" WidthRequest="36" HeightRequest="36" 
+                     Fill="{DynamicResource PrimaryColor}" Opacity="0.1" />
+                            <Path Style="{StaticResource ExportPathStyle}"
+                                  HeightRequest="20"
+                                  WidthRequest="20"/>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="15,0">
+                                <Label Text="Export Database" Style="{DynamicResource ListTitleStyle}" FontSize="15"/>
+                                <Label Text="Save a backup of your gear inventory" 
+                       TextColor="{DynamicResource TextSecondaryColor}" FontSize="12"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border BackgroundColor="{DynamicResource PageBackgroundColor}"
+            StrokeThickness="1"
+            Padding="16,12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ImportCommand, Source={x:Reference this}}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Ellipse Grid.Column="0" WidthRequest="36" HeightRequest="36" 
+                     Fill="{DynamicResource PrimaryColor}" Opacity="0.1" />
+                            <Path Style="{StaticResource ImportPathStyle}"
+                                  HeightRequest="20"
+                                  WidthRequest="20"/>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="15,0">
+                                <Label Text="Import Database" Style="{StaticResource ListTitleStyle}" FontSize="15"/>
+                                <Label Text="Restore gear from an existing backup" 
+                       TextColor="{DynamicResource TextSecondaryColor}" FontSize="12"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

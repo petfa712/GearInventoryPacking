@@ -138,6 +138,9 @@
 	  <MauiXaml Update="Components\SearchHeaderView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Components\SettingsTrayView.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Components\SpeedDialView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

@@ -16,6 +16,12 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [NotifyPropertyChangedFor(nameof(IsNotBusy))]
         private bool isBusy;
 
+        [ObservableProperty]
+            private bool isSettingsOpen = false;
+
+        [RelayCommand]
+        private void ToggleSettings() => IsSettingsOpen = !IsSettingsOpen;
+
         public bool IsNotBusy => !IsBusy;
 
         protected AppViewModel(ILogger logger,
