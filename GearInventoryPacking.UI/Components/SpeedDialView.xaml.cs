@@ -16,6 +16,10 @@ namespace GearInventoryPacking.UI.Components
         public static readonly BindableProperty AddContainerCommandProperty =
             BindableProperty.Create(nameof(AddContainerCommand), typeof(ICommand), typeof(SpeedDialView));
 
+        public static readonly BindableProperty AddLocationCommandProperty =
+            BindableProperty.Create(nameof(AddLocationCommand), typeof(ICommand), typeof(SpeedDialView));
+
+
         public bool IsOpened
         {
             get => (bool)GetValue(IsOpenedProperty);
@@ -40,6 +44,13 @@ namespace GearInventoryPacking.UI.Components
             set => SetValue(AddContainerCommandProperty, value);
         }
 
+
+        public ICommand AddLocationCommand
+        {
+            get => (ICommand)GetValue(AddLocationCommandProperty);
+            set => SetValue(AddLocationCommandProperty, value);
+        }
+
         public SpeedDialView()
         {
             InitializeComponent();
@@ -60,7 +71,7 @@ namespace GearInventoryPacking.UI.Components
 
         private async Task AnimateState(bool opened)
         {
-            if (MainFab == null || ContainerRow == null || ItemRow == null || BringRow == null)
+            if (MainFab == null || ContainerRow == null || ItemRow == null || BringRow == null || LocationRow == null)
                 return;
 
             uint duration = 250;
@@ -68,16 +79,22 @@ namespace GearInventoryPacking.UI.Components
 
             // 1. Rotate Main Button (+ to x)
             _ = MainFab.RotateTo(rotation, duration, Easing.CubicInOut);
+            ContainerRow.IsVisible = ItemRow.IsVisible = true;
+
+            var activeRows = new List<View>();
+            if (AddItemCommand != null) activeRows.Add(ItemRow);
+            if (AddContainerCommand != null) activeRows.Add(ContainerRow);
+            if (BringExistingCommand != null) activeRows.Add(BringRow);
+            if (AddLocationCommand != null) activeRows.Add(LocationRow);
 
             if (opened)
             {
-                // Set initial hidden state for animation
-                ContainerRow.Opacity = ItemRow.Opacity = BringRow.Opacity = 0;
-                ContainerRow.Scale = ItemRow.Scale = BringRow.Scale = 0.5;
-                ContainerRow.TranslationX = ItemRow.TranslationX = BringRow.TranslationX = 30; // Slide from right
-
-                // Show the elements
-                ContainerRow.IsVisible = ItemRow.IsVisible = BringRow.IsVisible = true;
+                foreach (var row in activeRows)
+                {
+                    row.Opacity = 0;
+                    row.Scale = 0.5;
+                    row.TranslationX = 30;
+                }
 
                 // 2. Staggered Pop-up and Slide-in
                 await Task.WhenAll(
@@ -97,7 +114,10 @@ namespace GearInventoryPacking.UI.Components
                 await Task.WhenAll(
                     BringRow.FadeTo(1, duration),
                     BringRow.ScaleTo(1, duration, Easing.CubicOut),
-                    BringRow.TranslateTo(0, 0, duration, Easing.CubicOut)
+                    BringRow.TranslateTo(0, 0, duration, Easing.CubicOut),
+                    LocationRow.FadeTo(1, duration),
+                    LocationRow.ScaleTo(1, duration, Easing.CubicOut),
+                    LocationRow.TranslateTo(0, 0, duration, Easing.CubicOut)                    
                 );
             }
             else
@@ -114,10 +134,11 @@ namespace GearInventoryPacking.UI.Components
 
                     BringRow.FadeTo(0, duration / 2),
                     BringRow.ScaleTo(0.5, duration / 2),
-                    BringRow.TranslateTo(30, 0, duration / 2)
+                    BringRow.TranslateTo(30, 0, duration / 2),
+                    LocationRow.FadeTo(0, duration / 2),
+                    LocationRow.ScaleTo(0.5, duration / 2),
+                    LocationRow.TranslateTo(30, 0, duration / 2)
                 );
-
-                ContainerRow.IsVisible = ItemRow.IsVisible = BringRow.IsVisible = false;
             }
         }
     }

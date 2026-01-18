@@ -17,7 +17,9 @@
         </Grid.RowDefinitions>
 
         <!-- Row 0: Bring Content Here -->
-        <HorizontalStackLayout x:Name="BringRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}">
+        <HorizontalStackLayout x:Name="BringRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}"
+                               IsVisible="{Binding BringExistingCommand, Source={x:Reference rootElement}, 
+            Converter={StaticResource IsNotNullConverter}}">
         <Border  Style="{StaticResource FabMiniButtonBorderStyle}" >
             <Border.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding BringExistingCommand, Source={x:Reference rootElement}}" />
@@ -31,7 +33,21 @@
         </Border>
         </HorizontalStackLayout>
 
-        <!-- 📥 -->
+        <!-- Location -->
+        <HorizontalStackLayout x:Name="LocationRow" Grid.Row="0" Style="{StaticResource MiniFabRowStyle}"
+            IsVisible="{Binding AddLocationCommand, Source={x:Reference rootElement}, 
+                Converter={StaticResource IsNotNullConverter}}">
+            <Border  Style="{StaticResource FabMiniButtonBorderStyle}" >
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddLocationCommand, Source={x:Reference rootElement}}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout VerticalOptions="Center">
+                    <Label Text="New location" Style="{StaticResource MiniFabLabelStyle}" />
+                    <Label Text="📍" Style="{StaticResource MiniFabIconStyle}" />
+                    <!--<Path Style="{StaticResource LocationPathStyle}" />-->
+                </HorizontalStackLayout>
+            </Border>
+        </HorizontalStackLayout>
 
 
         <!-- Row 1: New Item -->
