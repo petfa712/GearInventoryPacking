@@ -6,14 +6,9 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.Application
 {
-    public class SharedInventoryService : ISharedInventoryService
+    public class SharedInventoryService(IInventoryRepository repository) : ISharedInventoryService
     {
-        private readonly IInventoryRepository repository;
-
-        public SharedInventoryService(IInventoryRepository repository)
-        {
-            this.repository = repository;
-        }
+        private readonly IInventoryRepository repository = repository;
 
         public async Task<List<StorageContentDTO>> GetAllStorageContent(int parentId, InventoryContentType parentType)
         {
@@ -63,7 +58,20 @@ namespace GearInventoryPacking.Application
             }
 
             return result;
+        }
 
+        public async Task<List<StorageContentDTO>> GetAllGlobalInventoryAsync()
+        {
+            List<StorageContentDTO> result = [];
+            var allContainers = await repository.GetAllContainersAsync();
+            var allItems = await repository.GetAllItemsAsync();
+            var allLocations = await repository.GetAllStorageLocationsAsync();
+
+            result.AddRange(allContainers.Select(container => StorageContentFactory.Create(container)));
+            result.AddRange(allItems.Select(item => StorageContentFactory.Create(item)));
+            result.AddRange(allLocations.Select(location => StorageContentFactory.Create(location)));
+
+            return result;
         }
     }
 }

@@ -4,6 +4,12 @@ namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface INavigationService
     {
+        // --- Menus ---
+        Task GoToInventoryMenuAsync();
+        Task GoToPackingListAsync();
+        Task GoToGlobalSearchAsync();
+
+        // --- Locations ---
         Task GoToLocationListAsync();
         Task GoToAddNewLocationAsync();
         Task GoToViewLocationAsync(int locationId);
@@ -23,18 +29,16 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoToMoveContentAsync(int entityId, InventoryContentType contentType);
         Task GoToBringContentHereAsync(int parentId, InventoryContentType parentContentType);
 
-
-
-        // --- Universal Back ---
-        Task GoBackAsync();
-        Task GoBackWithSelectedContainerAsync(int containerId);
+        // --- Item ---
         Task GoToViewItemAsync(int itemId);
         Task GoToMoveItemAsync(int itemId);
         Task GoToAddNewItemAsync(int? parentId = null, InventoryContentType? contentType = null);
         Task GoToEditItemAsync(int itemId);
         Task GoToItemListAsync();
-        Task GoToInventoryMenuAsync();
-        Task GoToPackingListAsync();
-        Task GoToSettingsAsync();
+
+        // --- Universal Back ---
+        Task GoBackAsync();
+        Task GoBackWithSelectedContainerAsync(int containerId);
+        Task CloseModalAsync();
     }
 }

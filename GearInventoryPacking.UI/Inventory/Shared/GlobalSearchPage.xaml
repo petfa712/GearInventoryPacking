@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Shared"
+             xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Inventory.Shared.GlobalSearchPage"
+             x:DataType="vm:GlobalSearchViewModel"
+             Title="Search inventory"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid>
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <components:SearchHeaderView x:Name="SearchHeaderView"
+                                         Grid.Row="0"
+                                         Title="Global Search"
+                                         Placeholder="Search everything..."
+                                         SearchText="{Binding SearchText}"
+                                         SettingsCommand="{Binding ToggleSettingsCommand}" />
+
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding FilteredContent}"
+                            SelectionMode="None"
+                            Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                                              IsVisible="{Binding IsListEmpty}" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.Header>
+                    <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
+                </CollectionView.Header>
+
+                <CollectionView.Footer>
+                    <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+                </CollectionView.Footer>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:StorageContentDTO">
+                        <components:InventoryCardView 
+                            Title="{Binding Name}"
+                            Description="{Binding Subtitle}"
+                            Icon="{Binding IconDisplay}"                            
+                            Tags="{Binding Tags}"
+                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
+
+            <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Style="{StaticResource PageBusyIndicatorStyle}"/>
+        </Grid>
+
+        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
+    </Grid>
+</ContentPage>

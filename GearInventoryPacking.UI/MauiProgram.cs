@@ -119,6 +119,7 @@ public static class MauiProgram
         services.AddTransient<InventorySelectionViewModel>();
         services.AddTransient<ItemsListViewModel>();
         services.AddTransient<ItemDetailViewModel>();
+        services.AddTransient<GlobalSearchViewModel>();
 
         // Pages
         services.AddTransient<InventoryMenuView>();
@@ -131,6 +132,7 @@ public static class MauiProgram
         services.AddTransient<InventorySelectionPage>();
         services.AddTransient<ItemsListPage>();
         services.AddTransient<ItemDetailPage>();
+        services.AddTransient<GlobalSearchPage>();
     }
 
     private static void ConfigureHandlers()

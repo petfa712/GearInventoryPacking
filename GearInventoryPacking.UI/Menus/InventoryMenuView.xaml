@@ -10,16 +10,23 @@
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
 <Grid>
-    <Grid RowDefinitions="Auto, *, Auto">
-
-        <components:SearchHeaderView Grid.Row="0"
+        <Grid RowDefinitions="Auto, *, Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="*, 60">
+                <components:SearchHeaderView Grid.ColumnSpan="2"
                                      Title="Inventory"
                                      Placeholder="Search all gear..."
                                      SearchText="{Binding SearchText}"
-                                     SettingsCommand="{Binding ToggleSettingsCommand}" />
+                                     SettingsCommand="{Binding ToggleSettingsCommand}">
 
+                </components:SearchHeaderView>
+                <BoxView Grid.Column="0" BackgroundColor="Transparent">
+                    <BoxView.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToGlobalSearchCommand}" />
+                    </BoxView.GestureRecognizers>
+                </BoxView>
+            </Grid>
 
-        <CollectionView Grid.Row="1"
+            <CollectionView Grid.Row="1"
                         ItemsSource="{Binding MenuOptions}"
                         SelectionMode="None"
                         Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">

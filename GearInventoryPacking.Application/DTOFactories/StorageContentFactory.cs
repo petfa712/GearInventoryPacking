@@ -10,7 +10,7 @@ namespace GearInventoryPacking.Application.DTOFactories
     {
         public static StorageContentDTO Create(StorageContainer container, string? locationPath = null)
         {
-            if (container == null) throw new ArgumentNullException(nameof(container));
+            ArgumentNullException.ThrowIfNull(container);
 
             var tags = new ObservableCollection<TagDTO>(container.ContainerTags.Select(ct => TagFactory.Create(ct.Tag)));
 
@@ -30,7 +30,7 @@ namespace GearInventoryPacking.Application.DTOFactories
 
         public static StorageContentDTO Create(Item item, string? locationPath = null)
         {
-            if (item == null) throw new ArgumentNullException(nameof(item));
+            ArgumentNullException.ThrowIfNull(item);
 
             var tags = new ObservableCollection<TagDTO>(item.ItemTags.Select(it => TagFactory.Create(it.Tag)));
 
@@ -45,6 +45,21 @@ namespace GearInventoryPacking.Application.DTOFactories
                 DefaultContainer = item.DefaultContainerId,
                 DefaultLocation = item.DefaultStorageLocationId,
                 Tags = tags
+            };
+        }
+
+        public static StorageContentDTO Create(StorageLocation location)
+        {
+            ArgumentNullException.ThrowIfNull(location);
+
+            return new StorageContentDTO
+            {
+                Id = location.Id,
+                Name = location.Name ?? "Unnamed location",
+                Subtitle = location.Description ?? string.Empty,
+                IconDisplay = "📍",
+                ContentType = InventoryContentType.Location,
+                Tags = []
             };
         }
     }

@@ -9,20 +9,15 @@ namespace GearInventoryPacking.UI.Menus
 {
     public partial class InventoryMenuViewModel : AppViewModel
     {
-        private readonly IDatabaseService databaseService;
-
         [ObservableProperty]
         private ObservableCollection<MenuItem> menuOptions;
 
         [ObservableProperty]
         private string searchText = string.Empty;
 
-        public InventoryMenuViewModel(ILogger<InventoryMenuView> logger, IDialogService dialogService, INavigationService navigationService, INotificationService notificationService,
-            IDatabaseService databaseService)
+        public InventoryMenuViewModel(ILogger<InventoryMenuView> logger, IDialogService dialogService, INavigationService navigationService, INotificationService notificationService)
             : base(logger, dialogService, navigationService, notificationService)
         {
-            this.databaseService = databaseService;
-
             MenuOptions =
             [
                 new("Locations" , "📍", "LOCATIONS"),
@@ -63,17 +58,10 @@ namespace GearInventoryPacking.UI.Menus
         [RelayCommand]
         private async Task AddItem() => await NavigationService.GoToAddNewItemAsync();
 
-        partial void OnSearchTextChanged(string value)
-        {
-            // You could implement "search as you type" here, 
-            // or wait for the SearchCommand to trigger a global search page.
-        }
-
         [RelayCommand]
         private async Task GoToGlobalSearch()
         {
-            if (string.IsNullOrWhiteSpace(SearchText)) return;
-            //await NavigationService.GoToGlobalSearchAsync(SearchText);
+            await NavigationService.GoToGlobalSearchAsync();
         }
     }
 }
