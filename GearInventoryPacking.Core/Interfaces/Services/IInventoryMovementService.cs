@@ -1,6 +1,6 @@
 ﻿using GearInventoryPacking.Core.Domain.Enums;
 
-namespace GearInventoryPacking.Core.Interfaces
+namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface IInventoryMovementService
     {

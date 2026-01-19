@@ -228,6 +228,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.Containers
                 .AsNoTracking()
                 .Include(container => container.CurrentStorageLocation)
+                .Include(container => container.DefaultStorageLocation)
                 .Include(c => c.ContainerTags)
                     .ThenInclude(ct => ct.Tag)
                 .ToListAsync()

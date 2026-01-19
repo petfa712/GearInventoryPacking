@@ -1,54 +1,35 @@
-﻿using GearInventoryPacking.Core.Domain.Storage;
-using GearInventoryPacking.Core.Interfaces;
+﻿using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
-using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class MaterializedPathsService : IMaterializedPathsService
+    public class MaterializedPathsService(IInventoryRepository repository, ILogger<MaterializedPathsService> logger) : IMaterializedPathsService
     {
-        private readonly IInventoryRepository repository;
-        private readonly ILogger<MaterializedPathsService> logger;
-
-        public MaterializedPathsService(IInventoryRepository repository, ILogger<MaterializedPathsService> logger)
-        {
-            this.repository = repository;
-            this.logger = logger;
-        }
-
-        public async Task<string> ConstructPathStringAsync(int entityId, int? parentId)
-        {
-            if (!parentId.HasValue) return $"/{entityId}/";
-
-            var parent = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
-            if (parent == null) throw new InvalidOperationException("Parent container not found.");
-
-            return $"{parent.CurrentPath}{entityId}/";
-        }
+        private readonly IInventoryRepository repository = repository;
+        private readonly ILogger<MaterializedPathsService> logger = logger;
 
         public async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
         {
             var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
             var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
 
-            // Exclude the root container we just moved manually
             var subContainers = affectedContainers.Where(c => c.Id != rootMovedId).ToList();
 
             foreach (var c in subContainers)
             {
-                c.CurrentPath = newPrefix + c.CurrentPath.Substring(oldPrefix.Length);
+                c.CurrentPath = string.Concat(newPrefix, c.CurrentPath.AsSpan(oldPrefix.Length));
                 c.CurrentStorageLocationId = newLocationId;
             }
 
             foreach (var i in affectedItems)
             {
-                i.CurrentPath = newPrefix + i.CurrentPath.Substring(oldPrefix.Length);
+                i.CurrentPath = string.Concat(newPrefix, i.CurrentPath.AsSpan(oldPrefix.Length));
                 i.CurrentStorageLocationId = newLocationId;
             }
 
-            if (subContainers.Any()) await repository.UpdateContainersRangeAsync(subContainers).ConfigureAwait(false);
-            if (affectedItems.Any()) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
+            if (subContainers.Count != 0) await repository.UpdateContainersRangeAsync(subContainers).ConfigureAwait(false);
+            if (affectedItems.Count != 0) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
         public async Task<string> GetReadablePathAsync(int? locationId, string? pathString, int entityId)
@@ -84,7 +65,7 @@ namespace GearInventoryPacking.Application
                 ids.RemoveAt(ids.Count - 1);
             }
 
-            if (!ids.Any()) return new List<string>();
+            if (ids.Count == 0) return [];
 
             var containers = await repository.GetContainersByIdsAsync(ids).ConfigureAwait(false);
 
@@ -95,9 +76,11 @@ namespace GearInventoryPacking.Application
                 .ToList();
         }
 
+#pragma warning disable CA1822 // Mark members as static
         private List<int> ParsePathToIds(string pathString)
+#pragma warning restore CA1822 // Mark members as static
         {
-            if (string.IsNullOrEmpty(pathString)) return new List<int>();
+            if (string.IsNullOrEmpty(pathString)) return [];
 
             return pathString
                 .Split('/', StringSplitOptions.RemoveEmptyEntries)

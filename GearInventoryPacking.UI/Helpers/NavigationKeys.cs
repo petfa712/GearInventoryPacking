@@ -9,5 +9,6 @@
         public const string ParentLocationId = "ParentLocationId";
 
         public const string ContentType = "ContentType";
+        public const string IsDefault = "IsDefault";
     }
 }

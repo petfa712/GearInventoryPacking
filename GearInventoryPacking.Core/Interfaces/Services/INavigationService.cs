@@ -20,7 +20,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoToViewContainerAsync(int containerId);
         Task GoToEditContainerAsync(int containerId);
         Task GoToMoveContainerAsync(int containerId);
-        Task GoToContainerSelectionAsync(int? excludedContainerId = null);
+        Task GoToContainerSelectionAsync(bool isDefaultContainer, int? excludedContainerId = null);
 
         Task GoToAddNewContainerAsync(int? parentId = null, InventoryContentType? contentType = null);
 

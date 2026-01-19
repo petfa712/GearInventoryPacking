@@ -92,9 +92,9 @@ namespace GearInventoryPacking.UI.GUIServices
             await NavigateInternalAsync(RouteContainersDetail, entityId: containerId, startEditing: StartInEditMode);
         }
 
-        public async Task GoToContainerSelectionAsync(int? excludedContainerId = null)
+        public async Task GoToContainerSelectionAsync(bool isDefaultContainer, int? excludedContainerId = null)
         {
-            await NavigateInternalAsync(RouteContainerSelection, entityId: excludedContainerId);
+            await NavigateInternalAsync(RouteContainerSelection, entityId: excludedContainerId, isDefault: isDefaultContainer);
         }
 
 
@@ -190,7 +190,9 @@ namespace GearInventoryPacking.UI.GUIServices
         }
 
         // --- Internal ---
-        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, int? parentLocationId = null, InventoryContentType ? contentType = null, bool? startEditing = null)
+#pragma warning disable CA1822 // Mark members as static
+        private async Task NavigateInternalAsync(string route, int? entityId = null, int? parentContainerId = null, int? parentLocationId = null, InventoryContentType ? contentType = null, bool? startEditing = null, bool? isDefault = null)
+#pragma warning restore CA1822 // Mark members as static
         {
             var parameters = new Dictionary<string, object>();
 
@@ -199,6 +201,7 @@ namespace GearInventoryPacking.UI.GUIServices
             if (startEditing.HasValue) parameters.Add(NavigationKeys.StartEditing, startEditing.Value);
             if(parentContainerId.HasValue) parameters.Add(NavigationKeys.ParentContainerId, parentContainerId.Value);
             if(parentLocationId.HasValue) parameters.Add(NavigationKeys.ParentLocationId, parentLocationId.Value);
+            if(isDefault.HasValue) parameters.Add(NavigationKeys.IsDefault, isDefault.Value);
             //TODO: Introduce logging here
             await Shell.Current.GoToAsync(route, parameters);
         }

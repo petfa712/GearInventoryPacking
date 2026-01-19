@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.Components;
@@ -13,7 +12,8 @@ namespace GearInventoryPacking.UI.Inventory.Shared
     public partial class MoveContentViewModel : AppViewModel, IDisposable, IQueryAttributable
     {
         private readonly IStorageContainerService containerService;
-        private readonly IItemService itemService; 
+        private readonly IItemService itemService;
+        private readonly IInventoryMovementService movementService;
 
         [ObservableProperty]
         private string pageTitle = "Move";
@@ -37,11 +37,13 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             ILogger<MoveContentViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            IInventoryMovementService movementService)
             : base(logger, dialogService, navigationService, notificationService)
         {
             this.containerService = containerService;
             this.itemService = itemService;
+            this.movementService = movementService;
 
             TargetContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
             TargetLocationPicker = new LocationPickerViewModel(storageLocationService, navigationService);
@@ -81,7 +83,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                     var container = await containerService.GetStorageContainerByIdAsync(EntityId);
                     ItemName = container.Name;
 
-                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId, excludedId: container.Id);
+                    await TargetContainerPicker.InitializeAsync(container.CurrentParentContainerId, isDefaultContainer: false, excludedId: container.Id);
                     await TargetLocationPicker.InitializeAsync(container.CurrentStorageLocationId);
                 }
                 else if (ContentType == InventoryContentType.Item) 
@@ -89,7 +91,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                     var item = await itemService.GetItemByIdAsync(EntityId);
                     ItemName = item.Name;
 
-                    await TargetContainerPicker.InitializeAsync(item.CurrentContainerId);
+                    await TargetContainerPicker.InitializeAsync(item.CurrentContainerId, isDefaultContainer: false);
                     await TargetLocationPicker.InitializeAsync(item.CurrentStorageLocationId);
                 }
 
@@ -105,14 +107,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                 int? targetContainerId = TargetContainerPicker.SelectedContainer?.Id;
                 int? targetLocationId = TargetLocationPicker.SelectedLocation?.Id;
 
-                if (ContentType == InventoryContentType.Container)
-                {
-                    await containerService.MoveContainerAsync(EntityId, targetContainerId, targetLocationId);
-                }
-                else if (ContentType == InventoryContentType.Item)
-                {
-                    await itemService.MoveItemAsync(EntityId, targetContainerId, targetLocationId);
-                }
+                await movementService.MoveContentAsync(EntityId, ContentType, targetContainerId, targetLocationId);
 
                 await NotificationService.ShowSnackbarAsync($"{ItemName} moved successfully.");
                 await NavigationService.GoBackAsync();

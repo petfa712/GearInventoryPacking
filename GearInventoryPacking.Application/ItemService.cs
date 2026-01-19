@@ -2,28 +2,19 @@
 using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
-using GearInventoryPacking.Core.Interfaces;
+using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class ItemService : IItemService
+    public class ItemService(IInventoryRepository repository, ILogger<ItemService> logger, IMaterializedPathsService materializedPathsService) : IItemService
     {
-        private readonly IInventoryRepository repository;
-        private readonly ILogger<ItemService> logger;
-        private readonly IMaterializedPathsService pathsService;
-
-        public ItemService(IInventoryRepository repository, ILogger<ItemService> logger, IMaterializedPathsService materializedPathsService)
-        {
-            this.repository = repository;
-            this.logger = logger;
-            pathsService = materializedPathsService;
-        }
-
+        private readonly IInventoryRepository repository = repository;
+        private readonly ILogger<ItemService> logger = logger;
+        private readonly IMaterializedPathsService pathsService = materializedPathsService;
 
         // =================================================================
         // PUBLIC API: WRITE OPERATIONS
@@ -74,32 +65,18 @@ namespace GearInventoryPacking.Application
                 .DeleteItemAsync(itemId)
                 .ConfigureAwait(false);
 
-                logger.LogWarning($"Item {containerName} with ID: {itemId} successfully deleted.");
+                logger.LogWarning("Item {containerName} with ID: {itemId} successfully deleted.", containerName, itemId);
             }
             catch (StorageLocationNotFoundException e)
             {
-                logger.LogWarning(e, $"Attempted to delete non-exsisten item ID:{itemId}.");
+                logger.LogWarning(e, "Attempted to delete non-exsisten item ID:{itemId}.", itemId);
                 throw;
             }
             catch (CannotDeleteLocationException e)
             {
-                logger.LogError(e, $"Failed to delete item ID: {itemId}");
+                logger.LogError(e, "Failed to delete item ID: {itemId}", itemId);
                 throw;
             }
-        }
-
-        public async Task MoveItemAsync(int itemId, int? newParentContainerId, int? newStorageLocationId)
-        {
-            var item = await repository.GetItemWithTrackingByIdAsync(itemId).ConfigureAwait(false);
-
-            if (item == null)
-                throw new KeyNotFoundException($"Container {itemId} not found.");
-
-            UpdateLocationReferences(item, newParentContainerId, newStorageLocationId);
-
-            await HandlePhysicalMoveAsync(item, newParentContainerId).ConfigureAwait(false);
-
-            await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
         // =================================================================
@@ -126,14 +103,14 @@ namespace GearInventoryPacking.Application
 
         public async Task<string> GetReadableCurrentPathAsync(Item item)
         {
-            if (item == null) throw new ArgumentNullException("GetReadableCurrentPathAsync called with null container.");
+            ArgumentNullException.ThrowIfNull(item);
 
             return await pathsService.GetReadablePathAsync(item.CurrentStorageLocationId, item.CurrentPath, item.Id);
         }
 
         public async Task<string> GetReadableDefaultPathAsync(Item item)
         {
-            if (item == null) throw new ArgumentNullException("GetReadableCurrentPathAsync called with null container.");
+            ArgumentNullException.ThrowIfNull(item);
 
             return await pathsService.GetReadablePathAsync(item.DefaultStorageLocationId, item.DefaultPath, item.Id);
         }
@@ -155,29 +132,17 @@ namespace GearInventoryPacking.Application
 
         private async Task<Item> CreateNewItemAsync(Item item)
         {
-            InitializeCurrentLocations(item);
-
             var savedItem = await repository.AddItemAsync(item).ConfigureAwait(false);
 
-            await GenerateAndSaveDefaultPathAsync(item).ConfigureAwait(false);
+            await GenerateAndSavePathsAsync(item).ConfigureAwait(false);
 
             return savedItem;
         }
 
-        private void InitializeCurrentLocations(Item item)
+        private async Task GenerateAndSavePathsAsync(Item item)
         {
-            item.CurrentStorageLocationId = item.CurrentStorageLocationId;
-            item.CurrentContainerId = item.DefaultContainerId;
-            item.CurrentPath = string.Empty;
-            item.DefaultPath = string.Empty;
-        }
-
-        private async Task GenerateAndSaveDefaultPathAsync(Item item)
-        {
-            string newPath = await ConstructPathStringAsync(item.Id, item.DefaultContainerId, isDefaultPath: true);
-
-            item.DefaultPath = newPath;
-            item.CurrentPath = newPath;
+            item.DefaultPath = await ConstructPathStringAsync(item.Id, item.DefaultContainerId, isDefaultPath: true);
+            item.CurrentPath = await ConstructPathStringAsync(item.Id, item.CurrentContainerId, isDefaultPath: false);
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
@@ -187,10 +152,7 @@ namespace GearInventoryPacking.Application
             if (IsFreeStanding(parentId)) return $"/{entityId}/";
 
 #pragma warning disable CS8629 // That is what IsFreeStanding checks
-            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false);
-#pragma warning restore CS8629 
-
-            if (parentContainer == null)
+            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ?? 
                 throw new InvalidOperationException("Parent container not found.");
 
             string parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
@@ -200,11 +162,7 @@ namespace GearInventoryPacking.Application
 
         private async Task<Item> UpdateItemDefinitionAsync(Item item)
         {
-            var existingItem = await repository.GetItemWithTrackingByIdAsync(item.Id).ConfigureAwait(false);
-
-            if (existingItem == null)
-                throw new KeyNotFoundException($"Item {item.Id} not found.");
-
+            var existingItem = await repository.GetItemWithTrackingByIdAsync(item.Id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item {item.Id} not found.");
             bool homeHasChanged = HasDefaultParentChanged(existingItem, item);
 
             UpdateItemProperties(existingItem, item);
@@ -219,6 +177,7 @@ namespace GearInventoryPacking.Application
             return existingItem;
         }
 
+#pragma warning disable CA1822 // Mark members as static
         private bool HasDefaultParentChanged(Item existing, Item updated)
         {
             return existing.DefaultContainerId != updated.DefaultContainerId;
@@ -232,17 +191,6 @@ namespace GearInventoryPacking.Application
             target.Amount = source.Amount;
             target.DefaultStorageLocationId = source.DefaultStorageLocationId;
             target.DefaultContainerId = source.DefaultContainerId;
-        }
-
-        private void UpdateLocationReferences(Item item, int? newParentId, int? newLocationId)
-        {
-            item.CurrentContainerId = newParentId;
-            item.CurrentStorageLocationId = newLocationId;
-        }
-        private async Task HandlePhysicalMoveAsync(Item item, int? newParentId)
-        {
-            string newPath = await ConstructPathStringAsync(item.Id, newParentId, isDefaultPath: false);
-            item.CurrentPath = newPath;
         }
     }
 }

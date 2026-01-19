@@ -10,16 +10,23 @@ using GearInventoryPacking.UI.Components;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Application.DTOFactories;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
-    public partial class ContainersDetailViewModel : BaseContentDetailViewModel<StorageContainer>, IDisposable
+    public partial class ContainersDetailViewModel(
+        IStorageContainerService containerService,
+        IStorageLocationService locationService,
+        ILogger<ContainersDetailViewModel> logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService,
+        IInventoryMovementService inventoryMovementService,
+        IItemService itemService) : BaseContentDetailViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService), IDisposable
     {
         private StorageContainer? currentContainer;
-        private readonly IStorageContainerService containerService;
-        private readonly IInventoryMovementService movementService;
+        private readonly IStorageContainerService containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
+        private readonly IInventoryMovementService movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
         private string originalDescription = string.Empty;
         private string originalName = string.Empty;
         private ObjectSize? originalSize = null;
@@ -28,8 +35,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private bool goBackAfterSave = false;
 
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
-        public ContainerPickerViewModel ParentContainerPicker { get; }
-        public LocationPickerViewModel HomeLocationPicker { get; }
+        public ContainerPickerViewModel ParentContainerPicker { get; } = new ContainerPickerViewModel(containerService, navigationService);
+        public LocationPickerViewModel HomeLocationPicker { get; } = new LocationPickerViewModel(locationService, navigationService);
         protected override StorageContainer? Entity => currentContainer;
         protected override int EntityId
         {
@@ -46,7 +53,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             HomeLocationPicker.SelectedLocation?.Id != originalDefaultStorageLocationId ||
             TagHelper.HasChanges;
 
-        public bool IsInCorrectLocation => DefaultLocationPathDisplay == CurrentLocationPathDisplay;
+        public bool IsInCorrectLocation => currentContainer is not null && currentContainer.CurrentParentContainerId.HasValue?
+        currentContainer?.CurrentParentContainerId == currentContainer?.DefaultParentContainerId :
+            currentContainer?.DefaultParentContainerId == null  && currentContainer?.CurrentStorageLocationId == currentContainer?.DefaultStorageLocationId;
 
 
         // --- Observable Properties ---
@@ -80,25 +89,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private Color statusBackgroundColor = Colors.Transparent;
         [ObservableProperty]
         private TagLogicHelper tagHelper = new();
-
-        // --- Constructor ---
-        public ContainersDetailViewModel(
-            IStorageContainerService containerService,
-            IStorageLocationService locationService,
-            ILogger<ContainersDetailViewModel> logger,
-            IDialogService dialogService,
-            INavigationService navigationService,
-            INotificationService notificationService,
-            IInventoryMovementService inventoryMovementService,
-            IItemService itemService)
-            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService)
-        {
-            this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
-            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
-
-            ParentContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
-            HomeLocationPicker = new LocationPickerViewModel(locationService, navigationService);
-        }
 
         public override void ApplyQueryAttributes(IDictionary<string, object> query)
         {
@@ -204,7 +194,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
             else
             {
-                TagHelper.Initialize(new List<TagDTO>(), globalTags);
+                TagHelper.Initialize(currentTags: [], globalTags);
             }
 
             await InitializePickers();
@@ -212,11 +202,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         private async Task InitializePickers()
         {
-            await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId, currentContainer?.Id);
+            await ParentContainerPicker.InitializeAsync(currentContainer?.DefaultParentContainerId, isDefaultContainer: true, currentContainer?.Id);
             var selectedContainer = ParentContainerPicker?.SelectedContainer;
             await HomeLocationPicker.InitializeAsync(selectedContainer == null ?
                 currentContainer?.DefaultStorageLocationId :
-                selectedContainer.CurrentStorageLocationId);
+                selectedContainer.DefaultStorageLocationId);
         }
 
         // --- Content Lists ---

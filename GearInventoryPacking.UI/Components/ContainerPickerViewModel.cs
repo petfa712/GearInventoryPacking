@@ -5,11 +5,14 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.UI.Components
 {
-    public partial class ContainerPickerViewModel : ObservableObject
+    public partial class ContainerPickerViewModel(
+        IStorageContainerService containerService,
+        INavigationService navigationService) : ObservableObject
     {
-        private readonly IStorageContainerService containerService;
-        private readonly INavigationService navigationService;
+        private readonly IStorageContainerService containerService = containerService;
+        private readonly INavigationService navigationService = navigationService;
         private int? excludedContainerId;
+        private bool isDefaultContainer;
 
         [ObservableProperty]
         private StorageContainer? selectedContainer;
@@ -17,17 +20,10 @@ namespace GearInventoryPacking.UI.Components
         [ObservableProperty]
         private string displayText = "None (Top Level)";
 
-        public ContainerPickerViewModel(
-            IStorageContainerService containerService,
-            INavigationService navigationService)
-        {
-            this.containerService = containerService;
-            this.navigationService = navigationService;
-        }
-
-        public async Task InitializeAsync(int? initialContainerId, int? excludedId = null)
+        public async Task InitializeAsync(int? initialContainerId, bool isDefaultContainer, int? excludedId = null)
         {
             excludedContainerId = excludedId;
+            this.isDefaultContainer = isDefaultContainer;
 
             if (initialContainerId.HasValue)
             {
@@ -38,7 +34,7 @@ namespace GearInventoryPacking.UI.Components
         [RelayCommand]
         private async Task PickContainer()
         {
-            await navigationService.GoToContainerSelectionAsync(excludedContainerId);
+            await navigationService.GoToContainerSelectionAsync(isDefaultContainer, excludedContainerId);
         }
 
         [RelayCommand]

@@ -1,7 +1,7 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 
-namespace GearInventoryPacking.Core.Interfaces
+namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface IItemService
     {
@@ -12,7 +12,6 @@ namespace GearInventoryPacking.Core.Interfaces
         Task<string> GetReadableCurrentPathAsync(Item item);
         Task<string> GetReadableDefaultPathAsync(Item item);
         Task<bool> IsItemNameDuplicateAsync(string name, int id);
-        Task MoveItemAsync(int itemId, int? newParentContainerId, int? newStorageLocationId);
         Task<Item> SaveOrUpdateItemAsync(Item item, IEnumerable<TagDTO> tags);
     }
 }

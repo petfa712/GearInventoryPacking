@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -13,12 +12,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 {
     public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>, IQueryAttributable
     {
+        private readonly List<StorageContainer> allContainers = [];
+        protected override List<StorageContainer> AllItemsTarget => allContainers;
+
         private readonly IStorageContainerService containerService;
         private int? excludedId;
 
         [ObservableProperty]
-        private ObservableCollection<StorageContainer> filteredContainers = new();
-        private readonly List<StorageContainer> allContainers = new();
+        private ObservableCollection<StorageContainer> filteredContainers = [];
 
         protected override ObservableCollection<StorageContainer> FilteredItemsTarget
         {
@@ -26,7 +27,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             set => FilteredContainers = value;
         }
 
-        protected override List<StorageContainer> AllItemsTarget => allContainers;
+
+        [ObservableProperty]
+        private bool isSelectingDefaultLocation = false;
 
         public ContainerSelectionViewModel(
             IStorageContainerService containerService,
@@ -46,6 +49,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 int.TryParse(idObj?.ToString(), out int id))
             {
                 excludedId = id;
+                query.Remove(NavigationKeys.EntityId);
+
+            }
+            if (query.TryGetValue(NavigationKeys.IsDefault, out var defaultObj) &&
+                bool.TryParse(defaultObj?.ToString(), out bool isDefault))
+            {
+                IsSelectingDefaultLocation = isDefault;
+                query.Remove(NavigationKeys.IsDefault);
             }
         }
 
