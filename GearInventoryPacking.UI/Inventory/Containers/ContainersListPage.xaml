@@ -10,13 +10,14 @@
              Title="Containers"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-
-    <Grid RowDefinitions="Auto, *, Auto">
+    <Grid>
+        <Grid RowDefinitions="Auto, *, Auto">
 
         <components:SearchHeaderView Grid.Row="0"
-                             Title="Containers"
-                             Placeholder="Search containers..."
-                             SearchText="{Binding SearchText}" />           
+                                     Title="Containers"
+                                     Placeholder="Search containers..."
+                                     SearchText="{Binding SearchText}"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}"   />
 
         <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredContainers}"
@@ -66,5 +67,8 @@
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Style="{StaticResource PageBusyIndicatorStyle}"/>
+
+    </Grid>
+        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
     </Grid>
 </ContentPage>

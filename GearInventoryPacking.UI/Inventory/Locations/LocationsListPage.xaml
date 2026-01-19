@@ -10,39 +10,40 @@
              Title="Storage Locations"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
+    <Grid>
+        <Grid RowDefinitions="Auto, *, Auto">
 
-    <Grid RowDefinitions="Auto, *, Auto">
+            <components:SearchHeaderView Grid.Row="0"
+                                     Title="Storage locations"
+                                     Placeholder="Search locations..."
+                                     SearchText="{Binding SearchText}"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}"/>
 
-        <components:SearchHeaderView Grid.Row="0"
-                             Title="Storage locations"
-                             Placeholder="Search locations..."
-                             SearchText="{Binding SearchText}" />
-
-        <CollectionView Grid.Row="1"
+            <CollectionView Grid.Row="1"
                         ItemsSource="{Binding FilteredLocations}"
                         SelectionMode="None"
                         Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
-            </CollectionView.ItemsLayout>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                </CollectionView.ItemsLayout>
 
-            <CollectionView.EmptyView>
-                <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                <CollectionView.EmptyView>
+                    <components:ListEmptyView Message="{Binding EmptyStateMessage}"
                                           IsVisible="{Binding IsListEmpty}" />
-            </CollectionView.EmptyView>
+                </CollectionView.EmptyView>
 
-            <CollectionView.Header>
-                <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
-            </CollectionView.Header>
+                <CollectionView.Header>
+                    <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
+                </CollectionView.Header>
 
-            <CollectionView.Footer>
-                <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
-            </CollectionView.Footer>
+                <CollectionView.Footer>
+                    <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+                </CollectionView.Footer>
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="model:StorageLocation">
-                    <components:InventoryCardView 
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:StorageLocation">
+                        <components:InventoryCardView 
                         Title="{Binding Name}"
                         Description="{Binding Description}"
                         ContentMargin="0"
@@ -51,21 +52,23 @@
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToLocationDetailsCommand}"
                         LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=GoToEditLocationCommand}"
                         RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:LocationsListViewModel}}, Path=DeleteLocationCommand}" />
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
 
 
-        <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
+            <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
 
-        <Button Grid.Row="0" Grid.RowSpan="3"
+            <Button Grid.Row="0" Grid.RowSpan="3"
                 Command="{Binding GoToAddLocationCommand}"
                 Style="{StaticResource FabButtonStyle}"
                 Text="+"/>
 
-        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+            <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Style="{StaticResource PageBusyIndicatorStyle}" />
+        </Grid>
+        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
     </Grid>
 </ContentPage>

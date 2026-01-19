@@ -11,8 +11,8 @@
              Title="{Binding PageTitle}"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-
-    <Grid RowDefinitions="*, Auto" 
+    <Grid>
+        <Grid RowDefinitions="*, Auto" 
           Padding="0" 
           BackgroundColor="{DynamicResource PageBackgroundColor}">
 
@@ -38,8 +38,17 @@
                                 <TapGestureRecognizer Command="{Binding DeleteItemCommand}" />
                             </Border.GestureRecognizers>
                             <Path Style="{StaticResource DeleteTrashPathStyle}" />
-                        </Border>
-                    </Grid>
+                            </Border>
+                        
+                            <Border Grid.Column="1"
+                                Style="{StaticResource DeleteContainerStyle}"
+                                IsVisible="{Binding IsDeleteVisible, Converter={StaticResource InvertedBoolConverter}}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleSettingsCommand}" />
+                                </Border.GestureRecognizers>
+                                <Path Style="{StaticResource SettingsPathStyle}" />
+                            </Border>
+                        </Grid>
 
                     <VerticalStackLayout IsVisible="{Binding IsNotEditing}" Spacing="15">
 
@@ -258,5 +267,7 @@
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+    <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
     </Grid>
 </ContentPage>

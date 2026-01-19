@@ -12,8 +12,8 @@
              Title="{Binding PageTitle}"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-
-    <Grid RowDefinitions="*, Auto" 
+    <Grid>
+        <Grid RowDefinitions="*, Auto" 
           Padding="0" 
           BackgroundColor="{DynamicResource PageBackgroundColor}">
 
@@ -54,6 +54,15 @@
                                 <TapGestureRecognizer Command="{Binding DeleteLocationCommand}" />
                             </Border.GestureRecognizers>
                             <Path Style="{StaticResource DeleteTrashPathStyle}" />
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Style="{StaticResource DeleteContainerStyle}"
+                                IsVisible="{Binding IsDeleteVisible, Converter={StaticResource InvertedBoolConverter}}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleSettingsCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource SettingsPathStyle}" />
                         </Border>
                     </Grid>
 
@@ -181,7 +190,7 @@
                                         EditCommand="{Binding EditCommand}"
                                         CancelEditCommand="{Binding CancelEditCommand}"
                                         SaveCommand="{Binding SaveCommand}"
-                                        IsMoveVisible="False" />      
+                                        IsMoveVisible="False" />
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
                           IsVisible="{Binding IsFabVisible}"
@@ -193,5 +202,7 @@
                            IsRunning="{Binding IsBusy}"
                            IsVisible="{Binding IsBusy}"
                            Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+    <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
     </Grid>
 </ContentPage>
