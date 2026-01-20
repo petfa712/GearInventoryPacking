@@ -13,16 +13,32 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding GoToInventoryCommand, Source={x:Reference this}}" />
                     </Border.GestureRecognizers>
-                    <Path Style="{StaticResource InventoryPathStyle}" 
-                      Stroke="{Binding InventoryTabColor, Source={x:Reference this}}"
-                      HorizontalOptions="Center" />
+                    <Path HorizontalOptions="Center" >
+                        <Path.Style>
+                            <Style TargetType="Path" BasedOn="{StaticResource InventoryPathStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Path" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Inventory">
+                                        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                        </Path>
                 </Border>
                 <Label Text="INVENTORY" 
-                   Style="{StaticResource MiniFabLabelStyle}"
                    FontSize="9"
                    HorizontalOptions="Center" 
-                   TextColor="{Binding InventoryTabColor, Source={x:Reference this}}"
-                    Padding="0"/>
+                    Padding="0">
+                    <Label.Style>
+                        <Style TargetType="Label" BasedOn="{StaticResource MiniFabLabelStyle}">
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Inventory">
+                                    <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Label.Style>
+                </Label>
             </VerticalStackLayout>
 
             <VerticalStackLayout Grid.Column="2" Spacing="0" VerticalOptions="Center" HorizontalOptions="Start">
@@ -31,21 +47,46 @@
                         <TapGestureRecognizer Command="{Binding GoToPackingCommand, Source={x:Reference this}}" />
                     </Border.GestureRecognizers>
                     <Grid >
-                        <Path Style="{StaticResource PackListPathStyle1}" 
-                              Stroke="{Binding PackingTabColor, Source={x:Reference this}}"/>
+                        <Path>
+                            <Path.Style>
+                                <Style TargetType="Path" BasedOn="{StaticResource PackListPathStyle1}">
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Path" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Packing">
+                                            <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Path.Style>
+                        </Path>
 
-                        <Path Style="{StaticResource PackListPathStyle2}"
-                              Fill="{Binding PackingTabColor, Source={x:Reference this}}"
-                              Scale="0.6"/>
+                        <Path Scale="0.6">
+                        <Path.Style>
+                            <Style TargetType="Path" BasedOn="{StaticResource PackListPathStyle2}">
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="Path" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Packing">
+                                        <Setter Property="Fill" Value="{DynamicResource PrimaryColor}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                        </Path>
                     </Grid>
                 </Border>
                 <Label Text="PACKING" 
-                   Style="{StaticResource MiniFabLabelStyle}"
                    FontSize="9"
                    HorizontalOptions="Center" 
-                   TextColor="{Binding PackingTabColor, Source={x:Reference this}}"
                        Margin="0"
-                       Padding="0"/>
+                       Padding="0">
+                <Label.Style>
+                    <Style TargetType="Label" BasedOn="{StaticResource MiniFabLabelStyle}">
+                        <Style.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Packing">
+                                <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Label.Style>
+                </Label>
             </VerticalStackLayout>
 
         </Grid>

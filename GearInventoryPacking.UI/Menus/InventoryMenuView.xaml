@@ -54,7 +54,8 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <components:MainBottomTabBarView Grid.Row="2" />
+        <components:MainBottomTabBarView Grid.Row="2"
+                                         ActiveTab="Inventory"/>
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="3"
                                   AddLocationCommand="{Binding AddLocationCommand}"
