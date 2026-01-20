@@ -84,13 +84,14 @@
                                 ReturnHomeCommand="{Binding ReturnToHomeCommand}" />
 
 
-                            <Label Text="Size" 
+                                <Label Text="Size" 
                                    FontSize="10"
                                    TextColor="{DynamicResource TextSecondaryColor}" 
                                    Margin="0,0,0,-6" 
-                                   CharacterSpacing="1.1"/>
+                                   CharacterSpacing="1.1"
+                                  IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}"/>
 
-                            <Grid ColumnDefinitions="28, *" 
+                                <Grid ColumnDefinitions="28, *" 
                                   IsVisible="{Binding ContainerSize, Converter={StaticResource IsNotNullConverter}}">
 
                                 <Border Style="{StaticResource SmallIconBorderStyle}">
