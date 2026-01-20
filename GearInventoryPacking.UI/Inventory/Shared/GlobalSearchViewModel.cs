@@ -22,7 +22,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             set => FilteredContent = value;
         }
 
-        private List<StorageContentDTO> allContent = [];
+        private readonly List<StorageContentDTO> allContent = [];
         protected override List<StorageContentDTO> AllItemsTarget => allContent;
 
         public GlobalSearchViewModel(

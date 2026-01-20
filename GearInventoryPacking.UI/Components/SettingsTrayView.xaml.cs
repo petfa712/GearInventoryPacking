@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel;
+using System.Windows.Input;
 
 namespace GearInventoryPacking.UI.Components;
 
@@ -10,10 +11,20 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
 {
     public static readonly BindableProperty IsOpenProperty =
         BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(SettingsTrayView), false, BindingMode.TwoWay);
+
+    public static readonly BindableProperty IsDetailPageProperty =
+        BindableProperty.Create(nameof(IsDetailPage), typeof(bool), typeof(SettingsTrayView), false);
+
     private IDatabaseService? DatabaseService => Handler?.MauiContext?.Services.GetService<IDatabaseService>();
     private INotificationService? NotificationService => Handler?.MauiContext?.Services.GetService<INotificationService>();
     private ILogger<SettingsTrayView>? Logger => Handler?.MauiContext?.Services.GetService<ILogger<SettingsTrayView>>();
+    private INavigationService? NavigationService => Handler?.MauiContext?.Services.GetService<INavigationService>();
 
+    public bool IsDetailPage
+    {
+        get => (bool)GetValue(IsDetailPageProperty);
+        set => SetValue(IsDetailPageProperty, value);
+    }
     public bool IsOpen
     {
         get => (bool)GetValue(IsOpenProperty);
@@ -47,6 +58,16 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     {
         IsDarkMode = theme == "dark";
     }
+
+    public ICommand GoToInventoryCommand => new Command(async () =>
+    {
+        if (NavigationService is not null) await NavigationService.GoToInventoryMenuAsync();
+    });
+
+    public ICommand GoToPackingCommand => new Command(async () =>
+    {
+        if (NavigationService is not null) await NavigationService.GoToPackingListAsync();
+    });
 
     public SettingsTrayView()
     {

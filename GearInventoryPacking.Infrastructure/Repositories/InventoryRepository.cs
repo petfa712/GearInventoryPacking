@@ -11,11 +11,18 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
 {
-    public class InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider) : IInventoryRepository
+    public class InventoryRepository : IInventoryRepository
     {
-        private readonly AppDbContext context = appDbContext;
-        private readonly ILogger<InventoryRepository> logger = logger;
-        private readonly IPathProvider pathProvider = pathProvider;
+        private readonly AppDbContext context;
+        private readonly ILogger<InventoryRepository> logger;
+        private readonly IPathProvider pathProvider;
+
+        public InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider)
+        {
+            context = appDbContext;
+            this.logger = logger;
+            this.pathProvider = pathProvider;
+        }
 
         public void ClearTracker()
         {
@@ -144,8 +151,10 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public async Task<bool> IsItemNameDuplicate(string itemName, int id)
         {
+#pragma warning disable CA1862 // Use the 'StringComparison' method overloads to perform case-insensitive string comparisons
+            //Not applicable in db contexts. Will cause crashes. 
             return await context.Items
-                .AnyAsync(item => item.Name.Equals(itemName, StringComparison.CurrentCultureIgnoreCase) && item.Id != id)
+                .AnyAsync(item => item.Name.ToLower() == itemName.ToLower() && item.Id != id)
                 .ConfigureAwait(false);
         }
 
@@ -375,8 +384,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<bool> IsContainerNameDuplicate(string containerName, int id)
         {
             return await context.Containers
-                .AnyAsync(container => container.Name.Equals(
-                    containerName, StringComparison.CurrentCultureIgnoreCase) && container.Id != id)
+                .AnyAsync(container => container.Name.ToLower() == containerName.ToLower() && container.Id != id)
                 .ConfigureAwait(false);
         }
 
@@ -512,8 +520,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<bool> IsLocationNameDuplicate(string locationName, int id)
         {
             return await context.StorageLocations
-                .AnyAsync(location => location.Name.Equals(
-                    locationName, StringComparison.CurrentCultureIgnoreCase) && location.Id != id)
+                .AnyAsync(location => location.Name.ToLower() == locationName.ToLower() && location.Id != id)
                 .ConfigureAwait(false);
         }
 

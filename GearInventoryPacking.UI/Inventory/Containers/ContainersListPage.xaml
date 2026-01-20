@@ -69,6 +69,7 @@
                            Style="{StaticResource PageBusyIndicatorStyle}"/>
 
     </Grid>
-        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" />
+        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" 
+                                 IsDetailPage="False"/>
     </Grid>
 </ContentPage>

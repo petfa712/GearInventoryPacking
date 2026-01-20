@@ -4,12 +4,10 @@ using System.Windows.Input;
 namespace GearInventoryPacking.UI.Components;
 public partial class MainBottomTabBarView : ContentView
 {
-    private INavigationService? navigationService;
 
     public static readonly BindableProperty ActiveTabProperty =
         BindableProperty.Create(nameof(ActiveTab), typeof(string), typeof(MainBottomTabBarView), default(string));
-    private INavigationService? NavigationService =>
-        navigationService ??= Handler?.MauiContext?.Services.GetService<INavigationService>();
+    private INavigationService? NavigationService => Handler?.MauiContext?.Services.GetService<INavigationService>();
     public string ActiveTab
     {
         get => (string)GetValue(ActiveTabProperty);

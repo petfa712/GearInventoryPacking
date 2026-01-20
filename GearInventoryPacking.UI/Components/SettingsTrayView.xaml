@@ -27,13 +27,74 @@
                          CornerRadius="2" Color="{DynamicResource TextSecondaryColor}" 
                          Opacity="0.3" HorizontalOptions="Center"/>
 
-                <Label Text="App Settings" Style="{DynamicResource PageTitleStyle}" FontSize="20"/>
+
+                <VerticalStackLayout Spacing="12"
+                                     IsVisible="{Binding IsDetailPage, Source={x:Reference this}}">
+                    <Label Text="Quick Navigation" 
+                           Style="{DynamicResource ListTitleStyle}"
+                           Margin="0,10,0,0"/>
+
+                    <Border BackgroundColor="{DynamicResource PageBackgroundColor}"
+                            StrokeThickness="1"
+                            Padding="16,12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToInventoryCommand, Source={x:Reference this}}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Ellipse Grid.Column="0" WidthRequest="36" HeightRequest="36" 
+                                     Fill="Transparent" />
+                            <Path Style="{StaticResource InventoryPathStyle}"
+                                  HeightRequest="20"
+                                  WidthRequest="20"
+                                  Stroke="{DynamicResource PrimaryColor}"/>
+
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="15,0">
+                                <Label Text="Inventory" Style="{DynamicResource ListTitleStyle}" FontSize="15"/>
+                                <Label Text="Go to inventory menu." TextColor="{DynamicResource TextSecondaryColor}" FontSize="12"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <Border BackgroundColor="{DynamicResource PageBackgroundColor}"
+                            StrokeThickness="1"
+                            Padding="16,12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToPackingCommand, Source={x:Reference this}}" />
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="Auto, *, Auto">
+                            <Ellipse Grid.Column="0" WidthRequest="36" HeightRequest="36" 
+                                     Fill="Transparent" />
+                            <Path Style="{StaticResource PackListPathStyle1}"
+                                  HeightRequest="20"
+                                  WidthRequest="20"
+                                  Stroke="{DynamicResource PrimaryColor}"/>
+                            <Path Scale="0.6" Style="{StaticResource PackListPathStyle2}"
+                                  HeightRequest="20"
+                                  WidthRequest="20"
+                                  Fill="{DynamicResource AccentColor}"/>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="15,0">
+                                <Label Text="Packing list" Style="{StaticResource ListTitleStyle}" FontSize="15"/>
+                                <Label Text="Go to packing list menu." TextColor="{DynamicResource TextSecondaryColor}" FontSize="12"/>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="1" Color="{DynamicResource TextSecondaryColor}" Opacity="0.1" />
 
                 <Grid ColumnDefinitions="*, Auto">
-                    <Label Text="Appearance" VerticalOptions="Center" Style="{DynamicResource ListTitleStyle}"/>
+                    <Label Text="Appearance" Style="{DynamicResource ListTitleStyle}"/>
 
                     <Border Grid.Column="1"
-            BackgroundColor="{DynamicResource EntryBackgroundColor}"
+            BackgroundColor="{DynamicResource InputBackgroundColor}"
             HeightRequest="44"
             WidthRequest="120"
             StrokeThickness="0">
@@ -97,10 +158,8 @@
                 <BoxView HeightRequest="1" Color="{DynamicResource TextSecondaryColor}" Opacity="0.1" />
 
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="Data Management" 
-           Style="{DynamicResource ListTitleStyle}" 
-           FontAttributes="Bold" 
-           Margin="0,10,0,0"/>
+                    <Label Text="Data Management" Style="{DynamicResource ListTitleStyle}" />
+                    
 
                     <Border BackgroundColor="{DynamicResource PageBackgroundColor}"
             StrokeThickness="1"

@@ -11,9 +11,13 @@ using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Inventory.Locations
 {
-    public partial class LocationsListViewModel : BaseListViewModel<StorageLocation>
+    public partial class LocationsListViewModel(IStorageLocationService locationService,
+        ILogger<LocationsListViewModel> logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService) : BaseListViewModel<StorageLocation>(logger, dialogService, navigationService, notificationService)
     {
-        private readonly IStorageLocationService locationService;
+        private readonly IStorageLocationService locationService = locationService;
         [ObservableProperty]
         private ObservableCollection<StorageLocation> filteredLocations = [];
         protected override ObservableCollection<StorageLocation> FilteredItemsTarget
@@ -22,18 +26,8 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         set => FilteredLocations = value;
         }
 
-        private List<StorageLocation> allLocations = [];
+        private readonly List<StorageLocation> allLocations = [];
         protected override List<StorageLocation> AllItemsTarget => allLocations;
-
-        public LocationsListViewModel(IStorageLocationService locationService,
-            ILogger<LocationsListViewModel> logger,
-            IDialogService dialogService,
-            INavigationService navigationService,
-            INotificationService notificationService)
-        : base(logger, dialogService, navigationService, notificationService)
-        {
-            this.locationService = locationService;
-        }
 
         [RelayCommand]
         public async Task LoadLocations()
@@ -45,7 +39,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 EmptyStateMessage = UserMessages.GetEmptyStateMessage("locations", locationList.Count);
 
                     SetData(locationList, x => x.Name);
-                    Logger.LogInformation($"Loaded {locationList.Count} locations.");           
+                    Logger.LogInformation("Loaded {locationList.Count} locations.", locationList.Count);           
             }, 
             "Failed to load locations");
 
@@ -54,8 +48,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
 
         protected override bool FilterCriterion(StorageLocation location, string searchTerm)
         {
-            return location.Name.ToLower().Contains(searchTerm) ||
-                   (location.Description != null && location.Description.ToLower().Contains(searchTerm));
+            return location.Name.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase) ||
+                   (location.Description != null && 
+                   location.Description.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
         }
 
         protected override string? EvaluateException(Exception ex)
@@ -73,7 +68,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         {
             if (location == null) return;
 
-            Logger.LogInformation($"Deleting location {location.Name} with ID: {location.Id}.");
+            Logger.LogInformation("Deleting location {location.Name} with ID: {location.Id}.", location.Name, location.Id);
             await DeleteEntityAsync(location,
                 location.Name,
                 location.Id,
@@ -83,7 +78,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 {
                     allLocations.Remove(location);
                     ApplyFilter();
-                    Logger.LogInformation($"Deleted location {location.Name} with ID: {location.Id}.");
+                    Logger.LogInformation("Deleted location {location.Name} with ID: {location.Id}.", location.Name, location.Id);
                 });
         }
 

@@ -11,9 +11,14 @@ using GearInventoryPacking.Core.Interfaces;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
-    public partial class ItemsListViewModel : BaseListViewModel<Item>
+    public partial class ItemsListViewModel(
+        IItemService itemService,
+        ILogger<ItemsListViewModel> logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService) : BaseListViewModel<Item>(logger, dialogService, navigationService, notificationService)
     {
-        private readonly IItemService itemService;
+        private readonly IItemService itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
 
         [ObservableProperty]
         private ObservableCollection<Item> filteredItems = [];
@@ -26,17 +31,6 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
         private readonly List<Item> allItems = [];
         protected override List<Item> AllItemsTarget => allItems;
-
-        public ItemsListViewModel(
-            IItemService itemService,
-            ILogger<ItemsListViewModel> logger,
-            IDialogService dialogService,
-            INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
-        {
-            this.itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
-        }
 
         public override async Task OnAppearingAsync()
         {
@@ -53,11 +47,11 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
                 var itemList = await itemService.GetAllItemsAsync();
 
-                EmptyStateMessage = UserMessages.GetEmptyStateMessage("items", itemList.Count());
+                EmptyStateMessage = UserMessages.GetEmptyStateMessage("items", itemList.Count);
 
                 SetData(itemList, x => x.Name, new NaturalStringComparer());
 
-                Logger.LogInformation($"Loaded {allItems.Count} items.");
+                Logger.LogInformation("Loaded {allItems.Count} items.", allItems.Count);
 
             }, "Failed to load items.");
         }
