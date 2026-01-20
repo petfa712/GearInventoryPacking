@@ -136,7 +136,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [RelayCommand]
         protected virtual async Task GoBack()
         {
-            await NavigationService.GoBackAsync();
+            if (IsSettingsOpen)
+            {
+                await NavigationService.CloseModalAsync();
+            }
+            else
+            {
+                await NavigationService.GoBackAsync();
+            }
         }
     }
 }
