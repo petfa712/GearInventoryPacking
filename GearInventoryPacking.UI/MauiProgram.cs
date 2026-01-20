@@ -5,7 +5,6 @@ using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
 using GearInventoryPacking.Infrastructure.Repositories;
-using GearInventoryPacking.UI;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory.Containers;
 using GearInventoryPacking.UI.Inventory.Items;
@@ -15,157 +14,161 @@ using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
-public static class MauiProgram
+namespace GearInventoryPacking.UI
 {
-    public static MauiApp CreateMauiApp()
+    public static class MauiProgram
     {
-        try
+        public static MauiApp CreateMauiApp()
         {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .UseMauiCommunityToolkit()
-                .ConfigureFonts(fonts => {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
-
-            // 1. Setup Paths (Cross-platform safe)
-            string baseDataPath = FileSystem.AppDataDirectory;
-            Directory.CreateDirectory(baseDataPath);
-
-            string dbPath = Path.Combine(baseDataPath, "gear.db");
-            string logPath = Path.Combine(baseDataPath, "GearInventoryPacking_logs.txt");
-
-            // 2. Configure Core Systems
-            ConfigureLogging(builder, logPath);
-            ConfigureDatabase(builder, dbPath);
-
-            // 3. Register Dependencies
-            RegisterServices(builder.Services);
-            RegisterViewModelsAndPages(builder.Services);
-
-            var app = builder.Build();
-
-            // 4. Post-Build Configuration
-            ConfigureHandlers();
-
-            return app;
-        }
-        catch (Exception ex)
-        {
-            if (Log.Logger != null)
+            try
             {
-                Log.Fatal(ex, "Application failed to build/start.");
+                var builder = MauiApp.CreateBuilder();
+                builder
+                    .UseMauiApp<App>()
+                    .UseMauiCommunityToolkit()
+                    .ConfigureFonts(fonts =>
+                    {
+                        fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                        fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                    });
+
+                // 1. Setup Paths (Cross-platform safe)
+                string baseDataPath = FileSystem.AppDataDirectory;
+                Directory.CreateDirectory(baseDataPath);
+
+                string dbPath = Path.Combine(baseDataPath, "gear.db");
+                string logPath = Path.Combine(baseDataPath, "GearInventoryPacking_logs.txt");
+
+                // 2. Configure Core Systems
+                ConfigureLogging(builder, logPath);
+                ConfigureDatabase(builder, dbPath);
+
+                // 3. Register Dependencies
+                RegisterServices(builder.Services);
+                RegisterViewModelsAndPages(builder.Services);
+
+                var app = builder.Build();
+
+                // 4. Post-Build Configuration
+                ConfigureHandlers();
+
+                return app;
             }
-            else
+            catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"CRITICAL STARTUP ERROR: {ex}");
+                if (Log.Logger != null)
+                {
+                    Log.Fatal(ex, "Application failed to build/start.");
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"CRITICAL STARTUP ERROR: {ex}");
+                }
+                throw;
             }
-            throw;
         }
-    }
 
-    private static void ConfigureLogging(MauiAppBuilder builder, string logPath)
-    {
-        Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Debug()
-            .WriteTo.Debug()
-            .WriteTo.File(
-                logPath,
-                rollingInterval: RollingInterval.Day)
-            .CreateLogger();
-
-        builder.Logging.AddSerilog(Log.Logger);
-    }
-
-    private static void ConfigureDatabase(MauiAppBuilder builder, string dbPath)
-    {
-        builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlite($"Filename={dbPath}"));
-    }
-
-    private static void RegisterServices(IServiceCollection services)
-    {
-        services.AddSingleton<IPathProvider, PathProvider>();
-        services.AddSingleton<IDialogService, DialogService>();
-        services.AddSingleton<INotificationService, NotificationService>();
-        services.AddSingleton<INavigationService, NavigationService>();
-        services.AddSingleton<IContentHierarchyService, ContentHierarchyService>();
-
-        services.AddTransient<IStorageLocationService, StorageLocationService>();
-        services.AddTransient<IInventoryRepository, InventoryRepository>();
-        services.AddTransient<AppShell>();
-        services.AddSingleton<IDebounceService, DebounceService>();
-        services.AddTransient<DatabaseMigrationService>();
-        services.AddTransient<IStorageContainerService, StorageContainerService>();
-        services.AddTransient<IMaterializedPathsService , MaterializedPathsService>();
-        services.AddTransient<IInventoryMovementService, InventoryMovementService>();
-        services.AddTransient<IItemService, ItemService>();
-        services.AddTransient<ISharedInventoryService, SharedInventoryService>();
-        services.AddTransient<IDatabaseService, DatabaseService>();
-    }
-
-    private static void RegisterViewModelsAndPages(IServiceCollection services)
-    {
-        // ViewModels
-        services.AddTransient<InventoryMenuViewModel>();
-        services.AddTransient<LocationsListViewModel>();
-        services.AddTransient<LocationsDetailViewModel>();
-        services.AddTransient<ContainersListViewModel>();
-        services.AddTransient<ContainersDetailViewModel>();
-        services.AddTransient<ContainerSelectionViewModel>();
-        services.AddTransient<MoveContentViewModel>();
-        services.AddTransient<InventorySelectionViewModel>();
-        services.AddTransient<ItemsListViewModel>();
-        services.AddTransient<ItemDetailViewModel>();
-        services.AddTransient<GlobalSearchViewModel>();
-
-        // Pages
-        services.AddTransient<InventoryMenuView>();
-        services.AddTransient<LocationsListPage>();
-        services.AddTransient<LocationsDetailPage>();
-        services.AddTransient<ContainersListPage>();
-        services.AddTransient<ContainersDetailPage>();
-        services.AddTransient<ContainerSelectionPage>();
-        services.AddTransient<MoveContentPage>();
-        services.AddTransient<InventorySelectionPage>();
-        services.AddTransient<ItemsListPage>();
-        services.AddTransient<ItemDetailPage>();
-        services.AddTransient<GlobalSearchPage>();
-    }
-
-    private static void ConfigureHandlers()
-    {
-        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+        private static void ConfigureLogging(MauiAppBuilder builder, string logPath)
         {
-#if WINDOWS
-            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
-            handler.PlatformView.UseSystemFocusVisuals = false;
-            handler.PlatformView.FocusVisualMargin = new Microsoft.UI.Xaml.Thickness(0);
-#elif ANDROID
-            handler.PlatformView.Background = null;
-            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
-            handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
-#elif IOS || MACCATALYST
-            handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
-#endif
-        });
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Debug()
+                .WriteTo.Debug()
+                .WriteTo.File(
+                    logPath,
+                    rollingInterval: RollingInterval.Day)
+                .CreateLogger();
 
-        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+            builder.Logging.AddSerilog(Log.Logger);
+        }
+
+        private static void ConfigureDatabase(MauiAppBuilder builder, string dbPath)
         {
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlite($"Filename={dbPath}"));
+        }
+
+        private static void RegisterServices(IServiceCollection services)
+        {
+            services.AddSingleton<IPathProvider, PathProvider>();
+            services.AddSingleton<IDialogService, DialogService>();
+            services.AddSingleton<INotificationService, NotificationService>();
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IContentHierarchyService, ContentHierarchyService>();
+
+            services.AddTransient<IStorageLocationService, StorageLocationService>();
+            services.AddTransient<IInventoryRepository, InventoryRepository>();
+            services.AddTransient<AppShell>();
+            services.AddSingleton<IDebounceService, DebounceService>();
+            services.AddTransient<DatabaseMigrationService>();
+            services.AddTransient<IStorageContainerService, StorageContainerService>();
+            services.AddTransient<IMaterializedPathsService, MaterializedPathsService>();
+            services.AddTransient<IInventoryMovementService, InventoryMovementService>();
+            services.AddTransient<IItemService, ItemService>();
+            services.AddTransient<ISharedInventoryService, SharedInventoryService>();
+            services.AddTransient<IDatabaseService, DatabaseService>();
+        }
+
+        private static void RegisterViewModelsAndPages(IServiceCollection services)
+        {
+            // ViewModels
+            services.AddTransient<InventoryMenuViewModel>();
+            services.AddTransient<LocationsListViewModel>();
+            services.AddTransient<LocationsDetailViewModel>();
+            services.AddTransient<ContainersListViewModel>();
+            services.AddTransient<ContainersDetailViewModel>();
+            services.AddTransient<ContainerSelectionViewModel>();
+            services.AddTransient<MoveContentViewModel>();
+            services.AddTransient<InventorySelectionViewModel>();
+            services.AddTransient<ItemsListViewModel>();
+            services.AddTransient<ItemDetailViewModel>();
+            services.AddTransient<GlobalSearchViewModel>();
+
+            // Pages
+            services.AddTransient<InventoryMenuView>();
+            services.AddTransient<LocationsListPage>();
+            services.AddTransient<LocationsDetailPage>();
+            services.AddTransient<ContainersListPage>();
+            services.AddTransient<ContainersDetailPage>();
+            services.AddTransient<ContainerSelectionPage>();
+            services.AddTransient<MoveContentPage>();
+            services.AddTransient<InventorySelectionPage>();
+            services.AddTransient<ItemsListPage>();
+            services.AddTransient<ItemDetailPage>();
+            services.AddTransient<GlobalSearchPage>();
+        }
+
+        private static void ConfigureHandlers()
+        {
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+            {
 #if WINDOWS
-            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
-            handler.PlatformView.UseSystemFocusVisuals = false;
-            handler.PlatformView.FocusVisualMargin = new Microsoft.UI.Xaml.Thickness(0);
+                handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+                handler.PlatformView.UseSystemFocusVisuals = false;
+                handler.PlatformView.FocusVisualMargin = new Microsoft.UI.Xaml.Thickness(0);
 #elif ANDROID
-            handler.PlatformView.Background = null;
-            handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
-            handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+                handler.PlatformView.Background = null;
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
 #elif IOS || MACCATALYST
-            //  the background to clear is usually sufficient to remove default styling if any.
-            handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
 #endif
-        });
+            });
+
+            Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+            {
+#if WINDOWS
+                handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+                handler.PlatformView.UseSystemFocusVisuals = false;
+                handler.PlatformView.FocusVisualMargin = new Microsoft.UI.Xaml.Thickness(0);
+#elif ANDROID
+                handler.PlatformView.Background = null;
+                handler.PlatformView.SetBackgroundColor(Android.Graphics.Color.Transparent);
+                handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#elif IOS || MACCATALYST
+                //  the background to clear is usually sufficient to remove default styling if any.
+                handler.PlatformView.BackgroundColor = UIKit.UIColor.Clear;
+#endif
+            });
+        }
     }
 }

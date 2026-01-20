@@ -7,13 +7,10 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.Application
 {
-    public class ContentHierarchyService : IContentHierarchyService
+    public class ContentHierarchyService(IMaterializedPathsService materializedPathsService) : IContentHierarchyService
     {
-        private readonly IMaterializedPathsService pathsService;
-        public ContentHierarchyService(IMaterializedPathsService materializedPathsService)
-        {
-            this.pathsService = materializedPathsService;
-        }
+        private readonly IMaterializedPathsService pathsService = materializedPathsService;
+
         public async Task<IEnumerable<StorageContentDTO>> DetermineMissingContentAsync(
             IEnumerable<StorageContainer> containers,
             IEnumerable<Item> items,
@@ -24,6 +21,7 @@ namespace GearInventoryPacking.Application
             return await FindMissingContentWithPruning(sortedNodes, isPhysicallyMissingPredicate);
         }
 
+#pragma warning disable CA1822 // Mark members as static
         private List<HierarchyNode> CreateSortedHierarchy(IEnumerable<StorageContainer> containers, IEnumerable<Item> items)
         {
             var nodes = new List<HierarchyNode>();
@@ -31,7 +29,7 @@ namespace GearInventoryPacking.Application
             nodes.AddRange(containers.Select(c => new HierarchyNode(c)));
             nodes.AddRange(items.Select(i => new HierarchyNode(i)));
 
-            return nodes.OrderBy(x => x.DefaultPath?.Length ?? 0).ToList();
+            return [.. nodes.OrderBy(x => x.DefaultPath?.Length ?? 0)];
         }
 
         private async Task<List<StorageContentDTO>> FindMissingContentWithPruning(

@@ -11,18 +11,11 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
 {
-    public class InventoryRepository : IInventoryRepository
+    public class InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider) : IInventoryRepository
     {
-        private readonly AppDbContext context;
-        private readonly ILogger<InventoryRepository> logger;
-        private readonly IPathProvider pathProvider;
-
-        public InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider)
-        {
-            context = appDbContext;
-            this.logger = logger;
-            this.pathProvider = pathProvider;
-        }
+        private readonly AppDbContext context = appDbContext;
+        private readonly ILogger<InventoryRepository> logger = logger;
+        private readonly IPathProvider pathProvider = pathProvider;
 
         public void ClearTracker()
         {
@@ -53,12 +46,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                     .SaveChangesAsync()
                     .ConfigureAwait(false);
 
-                logger.LogInformation($"Successfully added new item with ID {item.Id}");
+                logger.LogInformation("Successfully added new item with ID {item.Id}", item.Id);
                 return item;
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, $"Database error adding item: {item.Name}");
+                logger.LogError(ex, "Database error adding item: {item.Name}", item.Name);
                 throw new Exception($"Database error adding item: {ex.Message}", ex);
             }
         }
@@ -74,11 +67,11 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                     .SaveChangesAsync()
                     .ConfigureAwait(false);
 
-                logger.LogInformation($"Successfully updated item {item.Id} ({item.Name})");
+                logger.LogInformation("Successfully updated item {item.Id} ({item.Name})", item.Id, item.Name);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, $"Database error updating item {item.Id} ({item.Name})");
+                logger.LogError(ex, "Database error updating item {item.Id} ({item.Name})", item.Id, item.Name);
                 throw new Exception($"Database error updating item: {ex.Message}", ex);
             }
         }
@@ -98,7 +91,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
             catch (DbUpdateException ex)
             {
-                logger.LogError(ex, $"Database error deleting item {item.Name}. Likely due to foreign key constraint.", itemId);
+                logger.LogError(ex, "Database error deleting item with ID: {item.Id} and Name: {item.Name}. Likely due to foreign key constraint.", item.Name, itemId);
 
                 throw new CannotDeleteItemException(
                 $"Database error deleting item {item.Name}. Likely due to foreign key constraint.", ex);
@@ -152,7 +145,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<bool> IsItemNameDuplicate(string itemName, int id)
         {
             return await context.Items
-                .AnyAsync(item => item.Name.ToLower() == itemName.ToLower() && item.Id != id)
+                .AnyAsync(item => item.Name.Equals(itemName, StringComparison.CurrentCultureIgnoreCase) && item.Id != id)
                 .ConfigureAwait(false);
         }
 
@@ -171,12 +164,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                     .SaveChangesAsync()
                     .ConfigureAwait(false);
 
-                logger.LogInformation($"Successfully added new container with ID {container.Id}");
+                logger.LogInformation("Successfully added new container with ID {container.Id}", container.Id);
                 return container;
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, $"Database error adding container: {container.Name}");
+                logger.LogError(ex, "Database error adding container: {container.Name}", container.Name);
                 throw new Exception($"Database error adding container: {ex.Message}", ex);
             }
         }
@@ -192,11 +185,11 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                     .SaveChangesAsync()
                     .ConfigureAwait(false);
 
-                logger.LogInformation($"Successfully updated container {container.Id} ({container.Name})");
+                logger.LogInformation("Successfully updated container {container.Id} ({container.Name})", container.Id, container.Name);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, $"Database error updating container {container.Id} ({container.Name})");
+                logger.LogError(ex, "Database error updating container {container.Id} ({container.Name})", container.Id, container.Name);
                 throw new Exception($"Database error updating container: {ex.Message}", ex);
             }
         }
@@ -216,7 +209,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
             catch (DbUpdateException ex)
             {
-                logger.LogError(ex, $"Database error deleting container {container.Name}. Likely due to foreign key constraint.", containerId);
+                logger.LogError(ex, "Database error deleting container with ID: {containerId} and Name: {container.Name}. Likely due to foreign key constraint.", containerId, container.Name);
 
                 throw new CannotDeleteContainerException(
                 $"Container {container.Name} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", ex);
@@ -256,7 +249,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
             if (container == null)
             {
-                logger.LogError($"Failed to find storageContainer with ID {id}.");
+                logger.LogError("Failed to find storageContainer with ID {id}.", id);
                 throw new StorageLocationNotFoundException($"Storage container with ID {id} not found.");
             }
             return container;
@@ -382,7 +375,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<bool> IsContainerNameDuplicate(string containerName, int id)
         {
             return await context.Containers
-                .AnyAsync(container => container.Name.ToLower() == containerName.ToLower() && container.Id != id)
+                .AnyAsync(container => container.Name.Equals(
+                    containerName, StringComparison.CurrentCultureIgnoreCase) && container.Id != id)
                 .ConfigureAwait(false);
         }
 
@@ -509,7 +503,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
             if (location == null)
             {
-                logger.LogError($"Failed to find storagelocation with ID {id}.");
+                logger.LogError("Failed to find storagelocation with ID {id}.", id);
                 throw new StorageLocationNotFoundException($"Storage location with ID {id} not found.");
             }
             return location;
@@ -518,7 +512,8 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public async Task<bool> IsLocationNameDuplicate(string locationName, int id)
         {
             return await context.StorageLocations
-                .AnyAsync(location => location.Name.ToLower() == locationName.ToLower() && location.Id != id)
+                .AnyAsync(location => location.Name.Equals(
+                    locationName, StringComparison.CurrentCultureIgnoreCase) && location.Id != id)
                 .ConfigureAwait(false);
         }
 
@@ -537,7 +532,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
             catch (DbUpdateException ex)
             {
-                logger.LogError(ex, $"Database error deleting location {location.Name}. Likely due to foreign key constraint.", locationId);
+                logger.LogError(ex, "Database error deleting location with ID: {locationID} and NAme: {location.Name}. Likely due to foreign key constraint.", locationId, location.Name);
 
                 throw new CannotDeleteLocationException(
                 $"Location {location.Name} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", ex);
@@ -606,7 +601,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         private async Task AddContainerTagLinkAsync(int containerId, TagDTO tagDto)
         {
-            Tag? tagEntity = null;
+            Tag? tagEntity;
 
             tagEntity = await GetOrCreateTagAsync(tagDto);
 

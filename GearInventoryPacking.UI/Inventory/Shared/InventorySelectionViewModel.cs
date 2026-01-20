@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Helpers;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.Helpers;
@@ -22,7 +21,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
 
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> filteredItems = [];
-        private List<StorageContentDTO> allItems = [];
+        private readonly List<StorageContentDTO> allItems = [];
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ConfirmMoveCommand))]

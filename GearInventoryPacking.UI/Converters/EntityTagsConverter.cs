@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using GearInventoryPacking.Application.DTOFactories;
-using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 
@@ -8,7 +7,7 @@ namespace GearInventoryPacking.UI.Converters
 {
     public class EntityTagsConverter : IValueConverter
     {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is ICollection<ContainerTag> containerTags)
             {
@@ -23,7 +22,7 @@ namespace GearInventoryPacking.UI.Converters
             return null;
         }
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotImplementedException();
     }
 }

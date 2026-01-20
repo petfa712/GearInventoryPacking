@@ -14,7 +14,7 @@ namespace GearInventoryPacking.UI.Converters
                 isSelected = !isSelected;
             }
 
-            bool isDark = false;
+            bool isDark;
             try
             {
                 isDark = App.Current?.RequestedTheme == AppTheme.Dark;

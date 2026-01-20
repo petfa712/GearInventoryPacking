@@ -7,14 +7,12 @@ namespace GearInventoryPacking.UI.Helpers
     {
         public static string GetDescription(this Enum value)
         {
-            FieldInfo field = value.GetType().GetField(value.ToString());
+            FieldInfo? field = value.GetType().GetField(value.ToString());
 
-            if (field == null) return value.ToString();
-
-            var attribute = Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute))
-                            as DescriptionAttribute;
-
-            return attribute == null ? value.ToString() : attribute.Description;
+            return field == null || 
+                Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is not DescriptionAttribute attribute ? 
+                    value.ToString() : 
+                    attribute.Description;
         }
     }
 }

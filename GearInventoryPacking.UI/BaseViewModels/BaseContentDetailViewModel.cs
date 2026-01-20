@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Helpers;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.Converters;
 using GearInventoryPacking.UI.Helpers;
@@ -12,12 +11,16 @@ using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
-    public abstract partial class BaseContentDetailViewModel<TEntity> : BaseDetailViewModel
+    public abstract partial class BaseContentDetailViewModel<TEntity>(ILogger logger, IDialogService dialogService,
+        INavigationService navigationService, INotificationService notificationService,
+        IInventoryMovementService inventoryMovementService,
+        IStorageContainerService storageContainerService,
+        IItemService itemService) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService)
         where TEntity : class
     {
-        private readonly IInventoryMovementService movementService;
-        private readonly IStorageContainerService containerService;
-        private readonly IItemService itemService;
+        private readonly IInventoryMovementService movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
+        private readonly IStorageContainerService containerService = storageContainerService ?? throw new ArgumentNullException(nameof(storageContainerService));
+        private readonly IItemService itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
         protected abstract TEntity? Entity { get; }
 
         private List<StorageContentDTO> visibleContentList = [];
@@ -34,18 +37,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private bool isMissingTabActive = false;
         [ObservableProperty]
         private bool isListEmpty;
-
-        protected BaseContentDetailViewModel(ILogger logger, IDialogService dialogService,
-            INavigationService navigationService, INotificationService notificationService, 
-            IInventoryMovementService inventoryMovementService,
-            IStorageContainerService storageContainerService,
-            IItemService itemService)
-            : base(logger, dialogService, navigationService, notificationService) 
-        {
-            this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
-            this.containerService = storageContainerService ?? throw new ArgumentNullException(nameof(storageContainerService));
-            this.itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
-        }
 
         protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
         protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
@@ -159,7 +150,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             if (IsNewItem || Entity == null) return;
 
             var entityTypeName = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
-            Logger.LogInformation($"Loading content for {entityTypeName} {EntityId}.");
+            Logger.LogInformation("Loading content for {entityTypeName} {EntityId}.", entityTypeName, EntityId);
 
             var visibleRaw = GetVisibleContent(Entity);
             var missingRaw = await GetMissingContentAsync(Entity);
@@ -177,7 +168,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 UpdateContentList();
             });
 
-            Logger.LogInformation($"Loaded {visibleContentList.Count} items.");
+            Logger.LogInformation("Loaded {visibleContentList.Count} items.", visibleContentList.Count);
         }
 
         partial void OnIsMissingTabActiveChanged(bool value) => UpdateContentList();

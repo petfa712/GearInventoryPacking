@@ -18,20 +18,20 @@ public class StorageContainer
     public StorageLocation? CurrentStorageLocation { get; set; }
 
 
-    public ICollection<Item> DefaultItems { get; set; } = new List<Item>();
-    public ICollection<Item> CurrentItems { get; set; } = new List<Item>();
+    public ICollection<Item> DefaultItems { get; set; } = [];
+    public ICollection<Item> CurrentItems { get; set; } = [];
 
-    public ICollection<StorageContainer> DefaultContainers { get; set; } = new List<StorageContainer>();
-    public ICollection<StorageContainer> CurrentStorageContainers { get; set; } = new List<StorageContainer>();
+    public ICollection<StorageContainer> DefaultContainers { get; set; } = [];
+    public ICollection<StorageContainer> CurrentStorageContainers { get; set; } = [];
 
     public int? DefaultParentContainerId { get; set; }
     public StorageContainer? DefaultParentContainer { get; set; }
     public int? CurrentParentContainerId { get; set; }
     public StorageContainer? CurrentParentContainer { get; set; }
 
-    public ICollection<StorageContainer> DefaultChildContainers { get; set; } = new List<StorageContainer>();
-    public ICollection<StorageContainer> CurrentChildContainers { get; set; } = new List<StorageContainer>();
-    public ICollection<ContainerTag> ContainerTags { get; set; } = new List<ContainerTag>();
+    public ICollection<StorageContainer> DefaultChildContainers { get; set; } = [];
+    public ICollection<StorageContainer> CurrentChildContainers { get; set; } = [];
+    public ICollection<ContainerTag> ContainerTags { get; set; } = [];
     public StorageContainer(string name, string? description, ObjectSize? size, int? parentContainerId, int? parentLocationId, int? currentLocationId)
     {
         Name = name;

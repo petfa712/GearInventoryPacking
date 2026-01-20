@@ -29,7 +29,7 @@ namespace GearInventoryPacking.Core.Domain.Items
 
         public bool IsInDefaultLocation { get; set; } = true;
 
-        public List<ItemTag> ItemTags { get; set; } = new List<ItemTag>();
+        public List<ItemTag> ItemTags { get; set; } = [];
 
         public Item(string name, string description, uint? amount, double weightGrams, int? defaultContainerId, int? defaultStorageLocationId) 
         { 

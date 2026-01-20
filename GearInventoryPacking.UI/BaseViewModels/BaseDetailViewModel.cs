@@ -8,7 +8,8 @@ using GearInventoryPacking.UI.Converters;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
-    public abstract partial class BaseDetailViewModel : AppViewModel, IQueryAttributable
+    public abstract partial class BaseDetailViewModel(ILogger logger, IDialogService dialogService,
+        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService), IQueryAttributable
     {
         public virtual bool CanSave => !HasErrors && IsEditing;
         public bool IsNotEditing => !IsEditing;
@@ -30,10 +31,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]
         [NotifyPropertyChangedFor(nameof(CanSave))]
         protected bool isEditing;
-
-        protected BaseDetailViewModel(ILogger logger, IDialogService dialogService,
-            INavigationService navigationService, INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService) { }
 
         public virtual void ApplyQueryAttributes(IDictionary<string, object> query)
         {
@@ -132,7 +129,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             var entityTypeString = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
 
-            Logger.LogInformation($"Loading {entityTypeString} with ID: {id}");
+            Logger.LogInformation("Loading {entityTypeString} with ID: {id}", entityTypeString, id);
             var success = await SafeExecuteAsync(async () =>
             {
                     await LoadDataAsync(id);
@@ -149,7 +146,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             if (!success)
             {
-                Logger.LogInformation($"Loaded {entityTypeString} with ID: {id}");
+                Logger.LogInformation("Loaded {entityTypeString} with ID: {id}",entityTypeString, id);
                 await GoBack();
             }
         }

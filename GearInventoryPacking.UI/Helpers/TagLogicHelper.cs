@@ -8,14 +8,14 @@ namespace GearInventoryPacking.UI.Helpers
 {
     public partial class TagLogicHelper : ObservableObject
     {
-        private List<TagDTO> originalSnapshot = new();
-        private List<TagDTO> allGlobalTags = new();
+        private List<TagDTO> originalSnapshot = [];
+        private List<TagDTO> allGlobalTags = [];
 
         [ObservableProperty]
-        private ObservableCollection<TagDTO> tags = new();
+        private ObservableCollection<TagDTO> tags = [];
 
         [ObservableProperty]
-        private ObservableCollection<TagDTO> filteredTags = new();
+        private ObservableCollection<TagDTO> filteredTags = [];
 
         [ObservableProperty]
         private string searchText = string.Empty;
@@ -25,7 +25,7 @@ namespace GearInventoryPacking.UI.Helpers
         public void Initialize(IEnumerable<TagDTO> currentTags, IEnumerable<TagDTO> globalTags)
         {
             Tags = new ObservableCollection<TagDTO>(currentTags);
-            allGlobalTags = globalTags.ToList();
+            allGlobalTags = [.. globalTags];
 
             SearchText = string.Empty;
             FilteredTags.Clear();
@@ -33,7 +33,7 @@ namespace GearInventoryPacking.UI.Helpers
 
         public void CreateSnapshot()
         {
-            originalSnapshot = Tags.ToList();
+            originalSnapshot = [.. Tags];
         }
 
         public void UndoChanges()
@@ -90,7 +90,7 @@ namespace GearInventoryPacking.UI.Helpers
         [RelayCommand]
         private void RemoveTag(TagDTO tag)
         {
-            if (Tags.Contains(tag)) Tags.Remove(tag);
+            Tags.Remove(tag);
         }
 
         [RelayCommand]
@@ -117,7 +117,7 @@ namespace GearInventoryPacking.UI.Helpers
         [RelayCommand]
         private void SelectSuggestion(TagDTO tag)
         {
-            if (!Tags.Contains(tag)) Tags.Add(tag);
+            if (!Tags.Any(t => t.Id == tag.Id)) Tags.Add(tag);
             SearchText = string.Empty;
             FilteredTags.Clear();
             OnPropertyChanged(nameof(ShowSuggestions));

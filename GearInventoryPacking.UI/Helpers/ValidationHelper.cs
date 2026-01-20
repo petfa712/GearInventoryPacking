@@ -1,6 +1,4 @@
-﻿using Microsoft.Maui.Controls;
-
-namespace GearInventoryPacking.UI.Helpers
+﻿namespace GearInventoryPacking.UI.Helpers
 {
     public static class ValidationHelper
     {

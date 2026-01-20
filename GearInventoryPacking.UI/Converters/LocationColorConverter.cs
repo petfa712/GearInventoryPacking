@@ -1,15 +1,18 @@
-﻿using GearInventoryPacking.UI;
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace GearInventoryPacking.UI.Converters;
 public class LocationColorConverter : IValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        bool isInCorrectLocation = (bool)value;
+        bool isInCorrectLocation = value is true;
+
+        var resources = App.Current?.Resources;
+        if (resources == null) return false;
+
         return isInCorrectLocation
-            ? App.Current.Resources["TextPrimaryColor"]
-            : App.Current.Resources["DangerColor"];
+            ? resources["TextPrimaryColor"]
+            : resources["DangerColor"];
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

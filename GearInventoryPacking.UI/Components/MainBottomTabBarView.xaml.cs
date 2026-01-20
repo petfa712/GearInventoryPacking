@@ -4,11 +4,11 @@ using System.Windows.Input;
 namespace GearInventoryPacking.UI.Components;
 public partial class MainBottomTabBarView : ContentView
 {
-    private INavigationService navigationService;
+    private INavigationService? navigationService;
 
     public static readonly BindableProperty ActiveTabProperty =
         BindableProperty.Create(nameof(ActiveTab), typeof(string), typeof(MainBottomTabBarView), "Inventory", propertyChanged: OnActiveTabChanged);
-    private INavigationService NavigationService =>
+    private INavigationService? NavigationService =>
         navigationService ??= Handler?.MauiContext?.Services.GetService<INavigationService>();
     public string ActiveTab
     {
@@ -16,16 +16,24 @@ public partial class MainBottomTabBarView : ContentView
         set => SetValue(ActiveTabProperty, value);
     }
 
-    // Color definitions
-    private Color ActiveColor => (Color)App.Current.Resources["PrimaryColor"];
-    private Color InactiveColor => (Color)App.Current.Resources["TextSecondaryColor"];
+#pragma warning disable CA1822 // Mark members as static
+    private Color ActiveColor => (Color?)App.Current?.Resources["PrimaryColor"] ?? Colors.Green;
+    private Color InactiveColor => (Color?)App.Current?.Resources["TextSecondaryColor"] ?? Colors.Grey;
+#pragma warning restore CA1822 // Mark members as static
+
 
     public Color InventoryTabColor => ActiveTab == "Inventory" ? ActiveColor : InactiveColor;
     public Color PackingTabColor => ActiveTab == "Packing" ? ActiveColor : InactiveColor;
 
-    // Navigation Commands - Using // to reset navigation stack to the tab root
-    public ICommand GoToInventoryCommand => new Command(async () => await NavigationService.GoToInventoryMenuAsync());
-    public ICommand GoToPackingCommand => new Command(async () => await NavigationService.GoToPackingListAsync());
+    public ICommand GoToInventoryCommand => new Command(async () =>
+    {
+        if (NavigationService is not null) await NavigationService.GoToInventoryMenuAsync();
+    });
+
+    public ICommand GoToPackingCommand => new Command(async () =>
+    {
+        if (NavigationService is not null) await NavigationService.GoToPackingListAsync();
+    });
 
     public MainBottomTabBarView()
     {
