@@ -1,13 +1,9 @@
-using CommunityToolkit.Mvvm.Input;
-using GearInventoryPacking.Core.Interfaces.Services;
 using System.Windows.Input;
 
 namespace GearInventoryPacking.UI.Components;
 
 public partial class SearchHeaderView : ContentView
 {
-    private INavigationService navigationService;
-
     public static readonly BindableProperty TitleProperty =
 		BindableProperty.Create(nameof(Title), typeof(string), typeof(SearchHeaderView));
 

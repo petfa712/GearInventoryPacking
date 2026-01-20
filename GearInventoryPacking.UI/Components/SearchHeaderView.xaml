@@ -4,26 +4,24 @@
              x:Name="Root">
 
     <VerticalStackLayout Style="{StaticResource PageHeaderContainerStyle}" >
-    <Grid ColumnDefinitions="*, Auto">
-
-        <VerticalStackLayout Grid.Column="0" Spacing="15">
-            <Label Text="{Binding Title, Source={x:Reference Root}}"
+        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto" RowSpacing="15">
+            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Title, Source={x:Reference Root}}"
                Style="{StaticResource PageTitleStyle}" 
                VerticalOptions="Center"/>
 
-            <Border Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
-                    <SearchBar x:Name="InternalSearchBar" Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+            <Border Grid.Row="0" Grid.Column="1"
+                Style="{StaticResource DeleteContainerStyle}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SettingsCommand, Source={x:Reference Root}, Mode=TwoWay}" />
+                </Border.GestureRecognizers>
+                <Path Style="{StaticResource SettingsPathStyle}" />
+            </Border>
+
+            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
+                <SearchBar x:Name="InternalSearchBar" Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
                        Style="{StaticResource SearchBarStyle}"
                        Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"/>
             </Border>
-        </VerticalStackLayout>
-        <Border Grid.Column="1"
-                Style="{StaticResource DeleteContainerStyle}">
-            <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding SettingsCommand, Source={x:Reference Root}, Mode=TwoWay}" />
-                </Border.GestureRecognizers>
-            <Path Style="{StaticResource SettingsPathStyle}" />
-        </Border>
-    </Grid>
+        </Grid>
     </VerticalStackLayout>
 </ContentView>
