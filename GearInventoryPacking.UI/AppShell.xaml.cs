@@ -11,7 +11,6 @@ namespace GearInventoryPacking.UI
         public AppShell()
         {
             InitializeComponent();
-            Routing.RegisterRoute(nameof(InventoryMenuView), typeof(InventoryMenuView));
             Routing.RegisterRoute(nameof(LocationsDetailPage), typeof(LocationsDetailPage));
             Routing.RegisterRoute(nameof(LocationsListPage), typeof(LocationsListPage));
             Routing.RegisterRoute(nameof(ContainersListPage), typeof(ContainersListPage));
