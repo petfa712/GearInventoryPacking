@@ -8,6 +8,16 @@
     <Grid Style="{StaticResource BottomBarContainerStyle}">
         <Grid ColumnDefinitions="*, *, *" Padding="15,0">
 
+            <Border Grid.Column="0" 
+                    Style="{StaticResource BackContainerStyle}" 
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding HasBackArrow, Source={x:Reference this}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding BackCommand, Source={x:Reference this}}" />
+                </Border.GestureRecognizers>
+                <Path Style="{StaticResource BackArrowPathStyle}" />
+            </Border>
+
             <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center" HorizontalOptions="End">
                 <Border Style="{StaticResource NavigationContainerStyle}" >
                     <Border.GestureRecognizers>

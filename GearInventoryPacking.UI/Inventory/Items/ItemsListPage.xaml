@@ -59,9 +59,12 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
-
-        <Button Grid.Row="0" Grid.RowSpan="3"
+            <components:MainBottomTabBarView Grid.Row="2" 
+                                 ActiveTab="Inventory"
+                                 HasBackArrow="True"/>
+        
+        
+            <Button Grid.Row="0" Grid.RowSpan="3"
                 Command="{Binding GoToAddItemCommand}"
                 Style="{StaticResource FabButtonStyle}"
                 Text="+"/>
