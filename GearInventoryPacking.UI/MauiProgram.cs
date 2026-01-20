@@ -32,11 +32,16 @@ namespace GearInventoryPacking.UI
                     });
 
                 // 1. Setup Paths (Cross-platform safe)
-                string baseDataPath = FileSystem.AppDataDirectory;
-                Directory.CreateDirectory(baseDataPath);
+                string basePath = FileSystem.AppDataDirectory;
 
-                string dbPath = Path.Combine(baseDataPath, "gear.db");
-                string logPath = Path.Combine(baseDataPath, "GearInventoryPacking_logs.txt");
+                string dataDirectoryPath = Path.Combine(basePath, "Database");
+                string logDirectoryPath = Path.Combine(basePath, "Logs");
+
+                Directory.CreateDirectory(dataDirectoryPath);
+                Directory.CreateDirectory(logDirectoryPath);
+
+                string dbPath = Path.Combine(dataDirectoryPath, "gear.db");
+                string logPath = Path.Combine(logDirectoryPath, "GearInventoryPacking_logs.txt");
 
                 // 2. Configure Core Systems
                 ConfigureLogging(builder, logPath);
