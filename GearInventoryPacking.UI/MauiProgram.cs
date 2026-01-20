@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Maui;
 using GearInventoryPacking.Application;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;

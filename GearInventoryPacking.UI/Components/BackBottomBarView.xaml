@@ -13,7 +13,17 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding BackCommand, Source={x:Reference this}}" />
                 </Border.GestureRecognizers>
-                <Path Style="{StaticResource BackArrowPathStyle}" />
+                <Path>
+                    <Path.Style>
+                        <Style TargetType="Path" BasedOn="{StaticResource BackArrowPathStyle}">
+                            <Style.Triggers>
+                                <DataTrigger TargetType="Path" Binding="{Binding IsModal, Source={x:Reference this}}" Value="True">
+                                    <Setter Property="Data" Value="M7,10L12,15L17,10" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style> 
+                    </Path>
             </Border>
 
         </Grid>

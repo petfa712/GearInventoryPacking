@@ -565,6 +565,10 @@
         <Setter Property="Data" Value="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z" />
     </Style>
 
+    <!--<Style x:Key="DownchevronData" TargetType="Data">
+        <Setter Property="Data" Value="M7,10L12,15L17,10"/>
+    </Style>-->
+
     <Style x:Key="DeleteTrashPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
         <Setter Property="Stroke" Value="{DynamicResource DangerColor}" />
         <Setter Property="Data" Value="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6" />

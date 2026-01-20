@@ -55,7 +55,7 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <components:BackBottomBarView Grid.Row="2" BackCommand="{Binding GoBackCommand}" />
+            <components:BackBottomBarView Grid.Row="2" />
 
             <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
                                IsRunning="{Binding IsBusy}"
