@@ -59,7 +59,7 @@
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding ToggleSettingsCommand}" />
                                 </Border.GestureRecognizers>
-                                <Path Style="{StaticResource SettingsPathStyle}" />
+                                <Path Style="{StaticResource MoreActionsPathStyle}" />
                             </Border>
                         </Grid>
 
@@ -409,6 +409,6 @@
                            Style="{StaticResource PageBusyIndicatorStyle}" />
     </Grid>
         <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}" 
-                                 IsDetailPage="False"/>
+                                 IsDetailPage="True"/>
     </Grid>
 </ContentPage>

@@ -31,6 +31,7 @@
                     Padding="0">
                     <Label.Style>
                         <Style TargetType="Label" BasedOn="{StaticResource MiniFabLabelStyle}">
+                            <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}"/>
                             <Style.Triggers>
                                 <DataTrigger TargetType="Label" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Inventory">
                                     <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
@@ -79,7 +80,8 @@
                        Padding="0">
                 <Label.Style>
                     <Style TargetType="Label" BasedOn="{StaticResource MiniFabLabelStyle}">
-                        <Style.Triggers>
+                            <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}"/>
+                            <Style.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding ActiveTab, Source={x:Reference this}}" Value="Packing">
                                 <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
                             </DataTrigger>
