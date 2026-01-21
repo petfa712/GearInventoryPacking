@@ -30,10 +30,15 @@ namespace GearInventoryPacking.Application.DTOFactories
         {
             if (string.IsNullOrWhiteSpace(hexColor)) return "#DEFFFFFF";
 
-            string hex = hexColor.Replace("#", "");
-            int r = int.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber);
-            int g = int.Parse(hex.Substring(2, 2), System.Globalization.NumberStyles.HexNumber);
-            int b = int.Parse(hex.Substring(4, 2), System.Globalization.NumberStyles.HexNumber);
+            ReadOnlySpan<char> span = hexColor.AsSpan();
+            if (span.StartsWith("#")) span = span[1..];
+
+            if (span.Length == 8) span = span[2..];
+            if (span.Length != 6) return "#DEFFFFFF";
+
+            int r = int.Parse(span[0..2], System.Globalization.NumberStyles.HexNumber);
+            int g = int.Parse(span[2..4], System.Globalization.NumberStyles.HexNumber);
+            int b = int.Parse(span[4..6], System.Globalization.NumberStyles.HexNumber);
 
             double luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 

@@ -40,7 +40,7 @@
                                         BackgroundColor="{Binding ColorHex}">
                                     <Label Text="{Binding Name}" 
                                            Style="{StaticResource TagChipLabel}"
-                                           TextColor="{Binding TextColorHex}"/>
+                                           TextColor="{DynamicResource TextPrimaryColor}"/>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>

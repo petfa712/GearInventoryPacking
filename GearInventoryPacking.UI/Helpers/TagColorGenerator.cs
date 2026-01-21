@@ -3,16 +3,13 @@ public static class TagColorGenerator
 {
     private static readonly string[] Palette =
     [
-"#E6194B", // Red
-    "#3CB44B", // Green
-    "#FFE119", // Yellow (Bright! Needs Black text)
-    "#4363D8", // Blue
-    "#F58231", // Orange
-    "#911EB4", // Purple
-    "#42E4FF", // Sky Blue (Bright! Needs Black text)
-    "#F032E6", // Magenta
-    "#BFEF45", // Lime (Bright! Needs Black text)
-    "#FABEBE"  // Rosy Pink
+            "#FF7F11", // Orange
+            "#FFD200", // Yellow (Bright! Needs Black text)
+            "#0F992F", // Green #098205
+            "#0BA2B3", // Cyan/Turquoise
+            "#2948FF", // Blue
+            "#C22CE6", // Purple
+            "#F33D73", // Pink   ##c9247c, #de2626
     ];
 
     public static string Generate(string tagName)

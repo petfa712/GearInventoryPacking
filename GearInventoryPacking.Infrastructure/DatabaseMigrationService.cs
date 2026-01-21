@@ -28,7 +28,7 @@ namespace GearInventoryPacking.Infrastructure
                     dbContext.Database.Migrate();
                     dbContext.StampDatabaseVersion();
 
-                    //FixTagColors(dbContext);
+                    FixTagColors(dbContext);
 
                     //SampleDataSeeder.Seed(dbContext, true);
 
@@ -71,25 +71,13 @@ namespace GearInventoryPacking.Infrastructure
 
         private static readonly string[] Palette =
 [
-//"#006400",
-//    "#ff4500",
-//    "#ffd700",
-//    "#00ff00",
-//    "#00BCD4",
-//    "#0000ff",
-//    "#1e90ff",
-//            "#ff1493",
-//            "#d400fa"
-"#E6194B", // Red
-    "#3CB44B", // Green
-    "#FFE119", // Yellow (Bright! Needs Black text)
-    "#4363D8", // Blue
-    "#F58231", // Orange
-    "#911EB4", // Purple
-    "#42E4FF", // Sky Blue (Bright! Needs Black text)
-    "#F032E6", // Magenta
-    "#BFEF45", // Lime (Bright! Needs Black text)
-    "#FABEBE"  // Rosy Pink
+            "#FF7F11", // Orange
+            "#FFD200", // Yellow (Bright! Needs Black text)
+            "#0F992F", // Green #098205
+            "#0BA2B3", // Cyan/Turquoise
+            "##2948ff", // Blue
+            "#C22CE6", // Purple
+            "#F33D73", // Pink   ##c9247c, #de2626
                 ];
 
         public static string Generate(string tagName)
