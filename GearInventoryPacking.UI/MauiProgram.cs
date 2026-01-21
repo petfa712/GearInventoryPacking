@@ -40,8 +40,8 @@ namespace GearInventoryPacking.UI
                 Directory.CreateDirectory(dataDirectoryPath);
                 Directory.CreateDirectory(logDirectoryPath);
 
-                string dbPath = Path.Combine(dataDirectoryPath, "gear.db");
-                string logPath = Path.Combine(logDirectoryPath, "GearInventoryPacking_logs.txt");
+                string dbPath = Path.Combine(dataDirectoryPath, "Loadout.db");
+                string logPath = Path.Combine(logDirectoryPath, "Loadout_logs.txt");
 
                 // 2. Configure Core Systems
                 ConfigureLogging(builder, logPath);

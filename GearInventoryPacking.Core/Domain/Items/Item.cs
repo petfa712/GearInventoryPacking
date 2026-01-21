@@ -53,8 +53,6 @@ namespace GearInventoryPacking.Core.Domain.Items
             CurrentContainerId = defaultContainerId;
             DefaultStorageLocationId = defaultStorageLocationId;
             CurrentStorageLocationId = defaultContainerId != null ? currentStorageLocationId : defaultStorageLocationId;
-
         }
     }
-
 }

@@ -26,6 +26,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private List<StorageContentDTO> visibleContentList = [];
         private List<StorageContentDTO> missingContentList = [];
 
+        public bool HasMissingContent => missingContentList.Count > 0;
+
         public bool IsFabVisible => !IsEditing && !IsMissingTabActive;
 
         [ObservableProperty]
@@ -141,6 +143,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [RelayCommand]
         protected void SwitchTab(string tabName)
         {
+            var isSwitchToEmptyMissingTab = !IsMissingTabActive && !HasMissingContent;
+            if (isSwitchToEmptyMissingTab) return;
+
             IsMissingTabActive = tabName == "Missing";
         }
 
@@ -164,6 +169,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             {
                 visibleContentList = sortedVisible;
                 missingContentList = sortedMissing;
+                OnPropertyChanged(nameof(HasMissingContent));
 
                 UpdateContentList();
             });
@@ -211,6 +217,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
                 missingContentList.Remove(content);
                 DisplayContentList.Remove(content);
+                OnPropertyChanged(nameof(IsFabVisible));
                 IsListEmpty = DisplayContentList.Count == 0;
             });
         }

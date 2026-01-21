@@ -670,6 +670,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 sourceConnection.BackupDatabase(destinationConnection);
             }
 
+
             SqliteConnection.ClearPool(new SqliteConnection($"Data Source={tempPath}"));
 
             return tempPath;
@@ -697,7 +698,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public async Task ReplaceDatabaseFileAsync(string sourcePath)
         {
-            string targetPath = pathProvider.GetDatabasePath();
+            string targetPath = context.Database.GetDbConnection().DataSource;
 
             await context.Database.CloseConnectionAsync();
             SqliteConnection.ClearAllPools();
