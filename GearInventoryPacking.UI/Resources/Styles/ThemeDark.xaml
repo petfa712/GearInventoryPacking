@@ -29,6 +29,15 @@
     <Shadow x:Key="FabShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
     <Shadow x:Key="BottomBarShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
     <Shadow x:Key="PillShadow" Brush="Transparent" Offset="0,0" Radius="0" Opacity="0" />
-
+    
+    <!-- Tag Colors -->
+    <Color x:Key="TagRed">#c05e4f</Color>
+    <Color x:Key="TagOrange">#7f8000</Color>
+    <Color x:Key="TagYellow">#ad6d00</Color>
+    <Color x:Key="TagGreen">#308c4c</Color>
+    <Color x:Key="TagCyan">#008b85</Color>
+    <Color x:Key="TagBlue">#357ec4</Color>
+    <Color x:Key="TagPurple">#9767b9</Color>
+    <Color x:Key="TagPink">#b85c8b</Color>
 
 </ResourceDictionary>

@@ -36,15 +36,14 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     {
         get
         {
-            return App.Current?.UserAppTheme == AppTheme.Dark ||
-                   (App.Current?.UserAppTheme == AppTheme.Unspecified &&
-                    App.Current?.RequestedTheme == AppTheme.Dark);
+            return App.Current?.RequestedTheme == AppTheme.Dark;
         }
         set
         {
             if (App.Current != null)
             {
-                App.Current.UserAppTheme = value ? AppTheme.Dark : AppTheme.Light;
+                var userAppTheme = App.Current.UserAppTheme = value ? AppTheme.Dark : AppTheme.Light;
+                Preferences.Default.Set("App_Theme", (int)userAppTheme);
                 OnPropertyChanged(nameof(IsDarkMode));
                 OnPropertyChanged(nameof(IsLightMode));
             }
@@ -52,6 +51,11 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     }
 
     public bool IsLightMode => !IsDarkMode;
+    private void OnViewLoaded(object sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(IsDarkMode));
+        OnPropertyChanged(nameof(IsLightMode));
+    }
 
     [RelayCommand]
     private void SetTheme(string theme)

@@ -16,18 +16,15 @@
                     Margin="0,6,0,0">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="dto:TagDTO">
-                    <Border Style="{StaticResource TagChipBorderLarge}"
-                            BackgroundColor="{Binding ColorHex}">
+                    <Border Style="{StaticResource TagChipBorderLarge}">
                         <Grid ColumnDefinitions="Auto, Auto">
                             <Label Grid.Column="0" 
                                    Text="{Binding Name}" 
-                                   Style="{StaticResource TagChipLabelLarge}"
-                                   VerticalOptions="Center"
-                                   TextColor="{Binding TextColorHex}"/>
+                                   Style="{StaticResource TagChipLabelLarge}"/>
 
                             <Label Grid.Column="1" 
                                    Text=" ✕" 
-                                   TextColor="White"
+                                   TextColor="{DynamicResource TextPrimaryColor}"
                                    FontSize="11" 
                                    FontAttributes="Bold"
                                    Margin="4,0,0,0"
@@ -62,12 +59,12 @@
                             <Grid Padding="10" BackgroundColor="Transparent">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer 
-                            Command="{Binding SelectSuggestionCommand, Source={x:Reference ThisControl}}"
-                            CommandParameter="{Binding .}"/>
+                                        Command="{Binding SelectSuggestionCommand, Source={x:Reference ThisControl}}"
+                                        CommandParameter="{Binding .}"/>
                                 </Grid.GestureRecognizers>
                                 <HorizontalStackLayout Spacing="8">
-                                    <BoxView Color="{Binding ColorHex}" WidthRequest="10" HeightRequest="10" CornerRadius="5"/>
-                                    <Label Text="{Binding Name}" TextColor="{DynamicResource TextSecondaryColor}"/>
+                                    <BoxView Style="{StaticResource TagBox}"/>
+                                    <Label Text="{Binding Name}" TextColor="{DynamicResource TextPrimaryColor}"/>
                                 </HorizontalStackLayout>
                             </Grid>
                         </DataTemplate>

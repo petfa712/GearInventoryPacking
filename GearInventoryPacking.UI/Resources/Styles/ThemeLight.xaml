@@ -40,5 +40,15 @@
     <Shadow x:Key="FabShadow" Brush="{DynamicResource PrimaryColor}" Offset="0,4" Radius="10" Opacity="0.3" />
     <Shadow x:Key="BottomBarShadow" Brush="Black" Offset="0,-2" Radius="5" Opacity="0.1" />
     <Shadow x:Key="PillShadow" Brush="Black" Offset="0,2" Opacity="0.1" Radius="3" />
+    
+    <!-- Tag colors -->
+    <Color x:Key="TagRed">#ffa99a</Color>
+    <Color x:Key="TagOrange">#f0b671</Color>
+    <Color x:Key="TagYellow">#c4c670</Color>
+    <Color x:Key="TagGreen">#88d197</Color>
+    <Color x:Key="TagCyan">#58d3cc</Color>
+    <Color x:Key="TagBlue">#89c6ff</Color>
+    <Color x:Key="TagPurple">#dab1fa</Color>
+    <Color x:Key="TagPink">#fba8cf</Color>
 
 </ResourceDictionary>

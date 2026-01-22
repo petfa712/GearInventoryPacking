@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              x:Class="GearInventoryPacking.UI.Components.SettingsTrayView"
-             x:Name="this">
+             x:Name="this"
+             Loaded="OnViewLoaded">
 
     <Grid IsVisible="{Binding IsOpen, Source={x:Reference this}}"
           HorizontalOptions="Fill"
@@ -98,19 +99,19 @@
                     <Label Text="Appearance" Style="{DynamicResource ListTitleStyle}"/>
 
                     <Border Grid.Column="1"
-            BackgroundColor="{DynamicResource InputBackgroundColor}"
-            HeightRequest="44"
-            WidthRequest="120"
-            StrokeThickness="0">
+                            BackgroundColor="{DynamicResource InputBackgroundColor}"
+                            HeightRequest="44"
+                            WidthRequest="120"
+                            StrokeThickness="0">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="22" />
                         </Border.StrokeShape>
 
                         <Grid ColumnDefinitions="*, *">
                             <Border Grid.Column="{Binding IsDarkMode, Source={x:Reference this}, Converter={StaticResource BoolToIntConverter}}"
-                    BackgroundColor="{DynamicResource PrimaryColor}"
-                    Margin="4"
-                    StrokeThickness="0">
+                                    BackgroundColor="{DynamicResource PrimaryColor}"
+                                    Margin="4"
+                                    StrokeThickness="0">
                                 <Border.StrokeShape>
                                     <RoundRectangle CornerRadius="18" />
                                 </Border.StrokeShape>

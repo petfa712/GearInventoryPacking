@@ -194,29 +194,83 @@
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="8,2"/>
         <Setter Property="Margin" Value="0,0,6,6"/>
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagRed">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagRed}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagOrange">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagOrange}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagYellow">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagYellow}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagGreen">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagGreen}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagCyan">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagCyan}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagBlue">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagBlue}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagPurple">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagPurple}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding ColorHex}" Value="TagPink">
+                <Setter Property="BackgroundColor" Value="{DynamicResource TagPink}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style x:Key="TagChipLabel" TargetType="Label">
-        <Setter Property="TextColor" Value="White"/>
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimaryColor}"/>
         <Setter Property="FontSize" Value="10"/>
         <Setter Property="FontAttributes" Value="Bold"/>
         <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
 
-    <Style x:Key="TagChipBorderLarge" TargetType="Border">
+    <Style x:Key="TagChipBorderLarge" TargetType="Border" BasedOn="{StaticResource TagChipBorder}">
         <Setter Property="StrokeShape" Value="RoundRectangle 14"/>
-        <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="Margin" Value="2,2,8,8"/>
     </Style>
 
-    <Style x:Key="TagChipLabelLarge" TargetType="Label">
-        <Setter Property="TextColor" Value="White"/>
+    <Style x:Key="TagChipLabelLarge" TargetType="Label" BasedOn="{StaticResource TagChipLabel}">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontAttributes" Value="Bold"/>
-        <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
 
+    <Style x:Key="TagBox" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="10"/>
+        <Setter Property="HeightRequest" Value="10"/>
+        <Setter Property="CornerRadius" Value="5"/>
+        <Style.Triggers>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagRed">
+                <Setter Property="Color" Value="{DynamicResource TagRed}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagOrange">
+                <Setter Property="Color" Value="{DynamicResource TagOrange}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagYellow">
+                <Setter Property="Color" Value="{DynamicResource TagYellow}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagGreen">
+                <Setter Property="Color" Value="{DynamicResource TagGreen}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagCyan">
+                <Setter Property="Color" Value="{DynamicResource TagCyan}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagBlue">
+                <Setter Property="Color" Value="{DynamicResource TagBlue}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagPurple">
+                <Setter Property="Color" Value="{DynamicResource TagPurple}" />
+            </DataTrigger>
+            <DataTrigger TargetType="BoxView" Binding="{Binding ColorHex}" Value="TagPink">
+                <Setter Property="Color" Value="{DynamicResource TagPink}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    
     <!-- TAB CONTAINER -->
     <Style x:Key="TabContainerStyle" TargetType="Border">
         <Setter Property="StrokeThickness" Value="0"/>

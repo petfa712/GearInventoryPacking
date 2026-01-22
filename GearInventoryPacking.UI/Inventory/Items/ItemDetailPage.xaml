@@ -217,9 +217,9 @@
                                 <Label Text="Weight (g)" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                                 <Border Style="{StaticResource ValidatedInputStyle}">
                                     <Entry Text="{Binding ItemWeight}" 
-                   Placeholder="0" 
-                   Keyboard="Numeric"
-                   TextColor="{DynamicResource TextPrimaryColor}"/>
+                                           Placeholder="0" 
+                                           Keyboard="Numeric"
+                                           TextColor="{DynamicResource TextPrimaryColor}"/>
                                 </Border>
                             </VerticalStackLayout>
 
@@ -227,9 +227,9 @@
                                 <Label Text="Amount" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
                                 <Border Style="{StaticResource ValidatedInputStyle}">
                                     <Entry Text="{Binding ItemAmount}" 
-                   Placeholder="1" 
-                   Keyboard="Numeric"
-                   TextColor="{DynamicResource TextPrimaryColor}"/>
+                                           Placeholder="1" 
+                                           Keyboard="Numeric"
+                                           TextColor="{DynamicResource TextPrimaryColor}"/>
                                 </Border>
                             </VerticalStackLayout>
                         </Grid>
