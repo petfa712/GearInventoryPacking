@@ -101,58 +101,57 @@
                     <Border Grid.Column="1"
                             BackgroundColor="{DynamicResource InputBackgroundColor}"
                             HeightRequest="44"
-                            WidthRequest="120"
+                            WidthRequest="160"
                             StrokeThickness="0">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="22" />
+                            <RoundRectangle CornerRadius="20" />
                         </Border.StrokeShape>
 
-                        <Grid ColumnDefinitions="*, *">
-                            <Border Grid.Column="{Binding IsDarkMode, Source={x:Reference this}, Converter={StaticResource BoolToIntConverter}}"
+                        <Grid ColumnDefinitions="*, *, *">
+                            <Border Grid.Column="{Binding AppThemeGridColum, Source={x:Reference this}}"
                                     BackgroundColor="{DynamicResource PrimaryColor}"
                                     Margin="4"
                                     StrokeThickness="0">
                                 <Border.StrokeShape>
-                                    <RoundRectangle CornerRadius="18" />
+                                    <RoundRectangle CornerRadius="16" />
                                 </Border.StrokeShape>
                             </Border>
 
                             <Label Grid.Column="0" 
-                   Text="LIGHT" 
-                   HorizontalOptions="Center" 
-                   VerticalOptions="Center"
-                   FontAttributes="Bold" 
-                   FontSize="11" 
-                   CharacterSpacing="1">
+                                   Text="LIGHT" 
+                                   Style="{StaticResource ThemeChoiceLabelStyle}">
                                 <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="light" />
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Light" />
                                 </Label.GestureRecognizers>
                                 <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsLightMode, Source={x:Reference this}}" Value="True">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Light">
                                         <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsLightMode, Source={x:Reference this}}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>
 
                             <Label Grid.Column="1" 
-                   Text="DARK" 
-                   HorizontalOptions="Center" 
-                   VerticalOptions="Center"
-                   FontAttributes="Bold" 
-                   FontSize="11" 
-                   CharacterSpacing="1">
+                                   Text="AUTO" 
+                                   Style="{StaticResource ThemeChoiceLabelStyle}">
                                 <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="dark" />
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Unspecified" />
                                 </Label.GestureRecognizers>
                                 <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsDarkMode, Source={x:Reference this}}" Value="True">
+                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Unspecified">
                                         <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
                                     </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsDarkMode, Source={x:Reference this}}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                </Label.Triggers>
+                            </Label>
+
+                            <Label Grid.Column="2" 
+                                   Text="DARK"   
+                                   Style="{StaticResource ThemeChoiceLabelStyle}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Dark" />
+                                </Label.GestureRecognizers>
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Dark">
+                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
                                     </DataTrigger>
                                 </Label.Triggers>
                             </Label>

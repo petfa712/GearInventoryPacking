@@ -16,13 +16,26 @@ namespace GearInventoryPacking.UI
             this.migrationService = migrationService;
             this.repository = inventoryRepository;
 
-            // Theme Setup
-            var requestedTheme = (AppTheme)Preferences.Default.Get("App_Theme", (int)AppInfo.RequestedTheme);
+            var userAppThemeInt = (int)Preferences.Default.Get("App_Theme", (int)AppTheme.Unspecified);
+            var userAppTheme = (AppTheme)userAppThemeInt;
+            UserAppTheme = userAppTheme;
+            var requestedTheme = userAppTheme != AppTheme.Unspecified ? userAppTheme : RequestedTheme;
             UpdateTheme(requestedTheme);
-            RequestedThemeChanged += (s, e) => UpdateTheme(e.RequestedTheme);
+            RequestedThemeChanged += (s, e) => 
+            {
+                if (UserAppTheme == AppTheme.Unspecified)
+                {
+                    UpdateTheme(e.RequestedTheme);
+                }
+            };
 
             // Set Main Page
             MainPage = serviceProvider.GetService<AppShell>();
+        }
+
+        public void InternalUpdateThemeNotification()
+        {
+            OnPropertyChanged(nameof(UserAppTheme));
         }
 
         protected override void OnStart()
@@ -65,8 +78,6 @@ namespace GearInventoryPacking.UI
                     newTheme = new ThemeLight();
 
                 nav.Add(newTheme);
-
-                UserAppTheme = theme;
             }
         }
     }

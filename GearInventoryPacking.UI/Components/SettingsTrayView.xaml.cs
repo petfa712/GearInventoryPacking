@@ -31,36 +31,46 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
         set => SetValue(IsOpenProperty, value);
     }
 
-    // Logic for Dark Mode Toggle
-    public bool IsDarkMode
+    public int AppThemeGridColum
     {
         get
         {
-            return App.Current?.RequestedTheme == AppTheme.Dark;
-        }
-        set
-        {
-            if (App.Current != null)
+            const int lightPosition = 0;
+            const int autoPosition = 1;
+            const int darkPosition = 2;
+
+            var theme = App.Current?.UserAppTheme;
+            return theme switch
             {
-                var userAppTheme = App.Current.UserAppTheme = value ? AppTheme.Dark : AppTheme.Light;
-                Preferences.Default.Set("App_Theme", (int)userAppTheme);
-                OnPropertyChanged(nameof(IsDarkMode));
-                OnPropertyChanged(nameof(IsLightMode));
-            }
+                AppTheme.Light => lightPosition,
+                AppTheme.Unspecified => autoPosition,
+                AppTheme.Dark => darkPosition,
+                _ => autoPosition,
+            };
         }
     }
 
-    public bool IsLightMode => !IsDarkMode;
     private void OnViewLoaded(object sender, EventArgs e)
     {
-        OnPropertyChanged(nameof(IsDarkMode));
-        OnPropertyChanged(nameof(IsLightMode));
+        OnPropertyChanged(nameof(AppThemeGridColum));
     }
 
     [RelayCommand]
     private void SetTheme(string theme)
     {
-        IsDarkMode = theme == "dark";
+        if (App.Current == null) return;
+        if (Enum.TryParse(theme, out AppTheme appTheme))
+        {
+            App.Current.UserAppTheme = appTheme;
+            Preferences.Default.Set("App_Theme", (int)appTheme);
+
+            App.Current.Dispatcher.Dispatch(() =>
+            {
+                (App.Current as App)?.InternalUpdateThemeNotification();
+            });
+
+            OnPropertyChanged(nameof(AppThemeGridColum));
+        }
     }
 
     public ICommand GoToInventoryCommand => new Command(async () =>
@@ -137,11 +147,5 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
             Logger?.LogWarning(ex, "File: {resultName} could not be imported", resultName);
             await Shell.Current.DisplayAlert("Import Error", "The file you selected is not a valid backup.", "OK");
         }
-    }
-
-    [RelayCommand]
-    public void ToggleTheme()
-    {
-        IsDarkMode = !IsDarkMode;
     }
 }
