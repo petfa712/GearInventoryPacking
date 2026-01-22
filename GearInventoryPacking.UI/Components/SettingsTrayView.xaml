@@ -102,7 +102,8 @@
                             BackgroundColor="{DynamicResource InputBackgroundColor}"
                             HeightRequest="44"
                             WidthRequest="160"
-                            StrokeThickness="0">
+                            StrokeThickness="0"
+                            ZIndex="1">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="20" />
                         </Border.StrokeShape>
@@ -119,41 +120,89 @@
 
                             <Label Grid.Column="0" 
                                    Text="LIGHT" 
-                                   Style="{StaticResource ThemeChoiceLabelStyle}">
+                                   Style="{StaticResource ThemeChoiceLabelStyle}"
+                                   TextColor="{DynamicResource TextSecondaryColor}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Light" />
                                 </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Light">
-                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="SelectionStates">
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsLightActive, Source={x:Reference this}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsLightActive, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                             </Label>
 
                             <Label Grid.Column="1" 
                                    Text="AUTO" 
-                                   Style="{StaticResource ThemeChoiceLabelStyle}">
+                                   Style="{StaticResource ThemeChoiceLabelStyle}"
+                                   TextColor="{DynamicResource TextSecondaryColor}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Unspecified" />
                                 </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Unspecified">
-                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="SelectionStates">
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsAutoActive, Source={x:Reference this}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsAutoActive, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                             </Label>
 
                             <Label Grid.Column="2" 
                                    Text="DARK"   
-                                   Style="{StaticResource ThemeChoiceLabelStyle}">
+                                   Style="{StaticResource ThemeChoiceLabelStyle}"
+                                   TextColor="{DynamicResource TextSecondaryColor}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding SetThemeCommand, Source={x:Reference this}}" CommandParameter="Dark" />
                                 </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding Source={x:Static Application.Current}, Path=UserAppTheme}" Value="Dark">
-                                        <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="SelectionStates">
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsDarkActive, Source={x:Reference this}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource PageBackgroundColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.StateTriggers>
+                                                <StateTrigger IsActive="{Binding IsDarkActive, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
+                                            </VisualState.StateTriggers>
+                                            <VisualState.Setters>
+                                                <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                             </Label>
                         </Grid>
                     </Border>

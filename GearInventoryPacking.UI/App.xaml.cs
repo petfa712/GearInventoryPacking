@@ -33,8 +33,13 @@ namespace GearInventoryPacking.UI
             MainPage = serviceProvider.GetService<AppShell>();
         }
 
-        public void InternalUpdateThemeNotification()
+        public void InternalUpdateThemeNotification(AppTheme theme)
         {
+            if(theme == AppTheme.Unspecified)
+            {
+                theme = RequestedTheme;
+            }
+                UpdateTheme(theme);
             OnPropertyChanged(nameof(UserAppTheme));
         }
 

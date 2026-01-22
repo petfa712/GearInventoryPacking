@@ -9,6 +9,10 @@ namespace GearInventoryPacking.UI.Components;
 
 public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
 {
+    public bool IsLightActive => AppThemeGridColum == 0;
+    public bool IsAutoActive => AppThemeGridColum == 1;
+    public bool IsDarkActive => AppThemeGridColum == 2;
+
     public static readonly BindableProperty IsOpenProperty =
         BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(SettingsTrayView), false, BindingMode.TwoWay);
 
@@ -63,13 +67,15 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
         {
             App.Current.UserAppTheme = appTheme;
             Preferences.Default.Set("App_Theme", (int)appTheme);
-
             App.Current.Dispatcher.Dispatch(() =>
             {
-                (App.Current as App)?.InternalUpdateThemeNotification();
+                (App.Current as App)?.InternalUpdateThemeNotification(appTheme);
             });
 
             OnPropertyChanged(nameof(AppThemeGridColum));
+            OnPropertyChanged(nameof(IsLightActive));
+            OnPropertyChanged(nameof(IsAutoActive));
+            OnPropertyChanged(nameof(IsDarkActive));
         }
     }
 
