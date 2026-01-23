@@ -21,6 +21,9 @@
                 BackgroundColor="{DynamicResource PageBackgroundColor}"
                 Padding="20,10,20,40"
                 StrokeThickness="0">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer />
+            </Border.GestureRecognizers>
             <Border.StrokeShape>
                 <RoundRectangle CornerRadius="24,24,0,0" />
             </Border.StrokeShape>
