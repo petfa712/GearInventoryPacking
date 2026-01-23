@@ -18,4 +18,12 @@ public partial class ContainersListPage : ContentPage
             await viewModel.OnAppearingAsync();
         }
     }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (viewModel == null) return false;
+
+        viewModel.GoBackCommand.Execute(null);
+        return true;
+    }
 }

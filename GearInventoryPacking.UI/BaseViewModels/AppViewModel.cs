@@ -138,7 +138,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (IsSettingsOpen)
             {
-                await NavigationService.CloseModalAsync();
+                IsSettingsOpen = false;
             }
             else
             {

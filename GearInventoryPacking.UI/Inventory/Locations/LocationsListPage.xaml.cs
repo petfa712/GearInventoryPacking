@@ -18,4 +18,10 @@ public partial class LocationsListPage : ContentPage
             viewModel.LoadLocationsCommand.Execute(null);
         }
     }
+
+    protected override bool OnBackButtonPressed()
+    {
+        viewModel.GoBackCommand.Execute(null);
+        return true;
+    }
 }

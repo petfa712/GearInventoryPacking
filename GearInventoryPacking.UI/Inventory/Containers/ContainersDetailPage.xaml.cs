@@ -19,13 +19,15 @@ public partial class ContainersDetailPage : ContentPage
     }
     protected override bool OnBackButtonPressed()
     {
-        if (viewModel != null && viewModel.IsEditing)
+        if (viewModel == null) return false;
+        if (viewModel.IsEditing)
         {
             MainThread.BeginInvokeOnMainThread(() => viewModel.CancelEditCommand.Execute(null));
-
-            return true;
         }
-
-        return base.OnBackButtonPressed();
+        else
+        {
+            viewModel.GoBackCommand.Execute(null);
+        }
+        return true;
     }
 }

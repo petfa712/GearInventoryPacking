@@ -19,4 +19,9 @@ public partial class ItemsListPage : ContentPage
             await viewModel.OnAppearingAsync();
         }
     }
+    protected override bool OnBackButtonPressed()
+    {
+        viewModel.GoBackCommand.Execute(null);
+        return true;
+    }
 }

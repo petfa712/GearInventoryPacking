@@ -19,12 +19,14 @@ public partial class ItemDetailPage : ContentPage
 
     protected override bool OnBackButtonPressed()
     {
-        if (viewModel != null && viewModel.IsEditing)
+        if (viewModel.IsEditing)
         {
             MainThread.BeginInvokeOnMainThread(() => viewModel.CancelEditCommand.Execute(null));
-            return true;
         }
-
-        return base.OnBackButtonPressed();
+        else
+        {
+            viewModel.GoBackCommand.Execute(null);
+        }
+        return true;
     }
 }
