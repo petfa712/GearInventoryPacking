@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -67,17 +68,16 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         {
             if (location == null) return;
 
-            Logger.LogInformation("Deleting location {location.Name} with ID: {location.Id}.", location.Name, location.Id);
-            await DeleteEntityAsync(location,
+            await DeleteEntityAsync(
                 location.Name,
                 location.Id,
-                locationService.DoesLocationHaveContent,
-                async (loc) => await locationService.DeleteLocationAsync(loc.Id),
+                InventoryContentType.Location.GetDescription(),
+                id => locationService.DoesLocationHaveContentAsync(id),
+                id => locationService.DeleteLocationAsync(id),
                 onSuccess: () =>
                 {
                     allLocations.Remove(location);
                     ApplyFilter();
-                    Logger.LogInformation("Deleted location {location.Name} with ID: {location.Id}.", location.Name, location.Id);
                 });
         }
 

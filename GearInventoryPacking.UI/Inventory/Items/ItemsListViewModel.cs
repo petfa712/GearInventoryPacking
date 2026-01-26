@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.Core.Interfaces;
+using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
@@ -75,13 +76,14 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private async Task DeleteItem(Item item)
         {
             if (item == null) return;
+            var itemId = item.Id;
 
             await DeleteEntityAsync(
-                item,
                 item.Name,
-                item.Id,
-                hasContentCheck: (_) => false,
-                deleteAction: async (i) => await itemService.DeleteItemAsync(i.Id),
+                itemId,
+                InventoryContentType.Item.GetDescription(),
+                null,
+                deleteAction: id => itemService.DeleteItemAsync(id),
                 onSuccess: () =>
                 {
                     allItems.Remove(item);

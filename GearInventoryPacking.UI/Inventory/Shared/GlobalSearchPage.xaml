@@ -50,7 +50,20 @@
                             Description="{Binding Subtitle}"
                             Icon="{Binding IconDisplay}"                            
                             Tags="{Binding Tags}"
-                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" />
+                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" 
+                            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=DeleteContentCommand}"
+                            LeftSwipeText="Move"
+                            LeftSwipeColor="{DynamicResource AccentColor}"
+                            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=MoveEntityCommand}">
+                            <components:InventoryCardView.Triggers>
+                            <DataTrigger TargetType="components:InventoryCardView" 
+                                             Binding="{Binding ContentType}" Value="Location" >
+                                <Setter Property="LeftSwipeText" Value="Edit" />
+                                    <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
+                                    <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEditLocationCommand}" />
+                                </DataTrigger>
+                            </components:InventoryCardView.Triggers>
+                        </components:InventoryCardView>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>

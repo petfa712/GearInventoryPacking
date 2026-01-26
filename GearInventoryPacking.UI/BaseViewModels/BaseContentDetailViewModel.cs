@@ -66,37 +66,37 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (content.ContentType == InventoryContentType.Container)
-            {
-                var container = await containerService.GetContainerWithContentAsync(content.Id);
+            Func<int, Task<bool>>? hasContentCheck = null;
+            Func<int, Task> deleteAction;
+            string contentType = string.Empty;
 
-                await DeleteEntityAsync(
-                    container,
-                    container.Name,
-                    container.Id,
-                    c => containerService.DoesContainerHaveContent(c),
-                    async c => await containerService.DeleteContainerAsync(c.Id),
-                    onSuccess: () =>
-                    {
-                        SyncListsAfterAction(content, shouldBeVisible: false);
-                        NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
-                    });
-            }
-            else if(content.ContentType == InventoryContentType.Item) 
+            switch (content.ContentType)
             {
-                var item = await itemService.GetItemByIdAsync(content.Id);
-                await DeleteEntityAsync(
-                    item,
-                    item.Name,
-                    item.Id,
-                    hasContentCheck: null,
-                    deleteAction: async i => await itemService.DeleteItemAsync(i.Id),
-                    onSuccess: () =>
-                    {
-                        SyncListsAfterAction(content, shouldBeVisible: false);
-                        NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
-                    });                    
+                case InventoryContentType.Container:
+                    hasContentCheck = id => containerService.DoesContainerHaveContentAsync(id);
+                    deleteAction = id => containerService.DeleteContainerAsync(id);
+                    contentType = InventoryContentType.Container.GetDescription();
+                    break;
+
+                case InventoryContentType.Item:
+                    deleteAction = id => itemService.DeleteItemAsync(id);
+                    contentType = InventoryContentType.Item.GetDescription();
+                    break;
+                default:
+                    return;
             }
+
+            await DeleteEntityAsync(
+                content.Name,  
+                content.Id,
+                contentType,
+                hasContentCheck,
+                deleteAction,
+                onSuccess: () =>
+                {
+                    SyncListsAfterAction(content, shouldBeVisible: false);
+                    NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
+                });
         }
 
         [RelayCommand]

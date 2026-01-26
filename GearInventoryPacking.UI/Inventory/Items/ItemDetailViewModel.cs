@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.UI.Components;
 using GearInventoryPacking.Application.DTOFactories;
+using System.Net.Mime;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
@@ -288,13 +289,14 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private async Task DeleteItem()
         {
             if (currentItem == null) return;
+            var itemId = currentItem.Id;
 
             await DeleteEntityAsync(
-                currentItem,
                 currentItem.Name,
-                currentItem.Id,
+                itemId,
+                EntityType.GetDescription(),
                 null,
-                async (i) => await itemService.DeleteItemAsync(i.Id),
+                id => itemService.DeleteItemAsync(id),
                 onSuccess: async () => await GoBack());
         }
 

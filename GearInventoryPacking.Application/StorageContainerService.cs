@@ -3,7 +3,6 @@ using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.EntityFrameworkCore;
@@ -179,15 +178,10 @@ namespace GearInventoryPacking.Application
                     !node.CurrentPath.StartsWith(container.CurrentPath)
             );
         }
-
-        public bool DoesContainerHaveContent(StorageContainer container)
+        public async Task<bool> DoesContainerHaveContentAsync(int id)
         {
-            return container.CurrentChildContainers.Count != 0 ||
-                container.CurrentItems.Count != 0 ||
-                container.DefaultChildContainers.Count != 0 ||
-                container.DefaultItems.Count != 0;
+            return await repository.DoesContainerHaveContent(id);
         }
-
         public void Clear()
         {
             repository.ClearTracker();

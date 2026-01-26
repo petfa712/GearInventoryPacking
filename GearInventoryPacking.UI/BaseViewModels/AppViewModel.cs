@@ -41,8 +41,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
             return Task.CompletedTask;
         }
 
-        // --- The "Plumbing" (Shared by Lists and Details) ---
-
         protected async Task<bool> SafeExecuteAsync(
             Func<Task> action,
             string userMessage,
@@ -84,38 +82,27 @@ namespace GearInventoryPacking.UI.BaseViewModels
         /// The "Orchestrator". It doesn't know WHAT it's deleting, 
         /// it just knows HOW to delete (Ask -> Check -> Act).
         /// </summary>
-        protected async Task DeleteEntityAsync<T>(
-            T entity,
+        protected async Task DeleteEntityAsync(
             string name,
             int id,
-            Func<T, bool>? hasContentCheck, // Optional Rule
-            Func<T, Task> deleteAction,           // The API Call
-            Action? onSuccess = null)             // UI Refresh
+            string contentType,
+            Func<int, Task<bool>>? hasContentCheck,
+            Func<int, Task> deleteAction,
+            Action? onSuccess = null)
         {
-            if(entity == null)
-            {
-                await DialogService.ShowAlertAsync("Error", "An unexpected error occured during deletion.");
-                Logger.LogError($"Failed to delete {typeof(T).Name} with ID {id}");
-                return;
-            }
-
-            // 1. Check Content (If rule exists)
-            if (hasContentCheck != null && hasContentCheck(entity))
+            if (hasContentCheck != null && await hasContentCheck(id))
             {
                 await DialogService.ShowAlertAsync("Can not Delete", $"{name} has content and can not be deleted.");
                 return;
             }
 
-            // 2. Confirm
-
-            // 3. Act
             await SafeExecuteAsync(async () =>
             {
                 if (!await DialogService.ConfirmAsync("Confirm", $"Delete {name}?")) return;
 
-                Logger.LogInformation($"Deleting {typeof(T).Name}  {name} with ID: {id}.");
-                await deleteAction(entity);
-                Logger.LogInformation($"Deleted {typeof(T).Name} {name} with ID: {id}.");
+                Logger.LogInformation("Deleting {contentType} {name} with ID: {id}.", contentType, name, id);
+                await deleteAction(id);
+                Logger.LogInformation("Deleted {contentType} {name} with ID: {id}.", contentType, name, id);
 
                 await MainThread.InvokeOnMainThreadAsync(async () =>
                 {
@@ -124,7 +111,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 });
 
             }, "An unexpected error occured during deletion.",
-            $"Failed to delete {typeof(T).Name} with ID {id}");
+            $"Failed to delete {contentType} with ID {id}");
         }
 
         protected virtual string? EvaluateException(Exception ex)

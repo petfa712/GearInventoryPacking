@@ -388,6 +388,19 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
+        public async Task<bool> DoesContainerHaveContent(int id)
+        {
+            var hasItems = await context.Items
+                .AnyAsync(i => i.CurrentContainerId == id || i.DefaultContainerId == id);
+
+            if (hasItems) return true;
+
+            var hasContainers = await context.Containers
+                .AnyAsync(c => c.CurrentParentContainerId == id || c.DefaultParentContainerId == id);
+
+            return hasContainers;
+        }
+
         public async Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix)
         {
             return await context.Items
@@ -522,6 +535,19 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             return await context.StorageLocations
                 .AnyAsync(location => location.Name.ToLower() == locationName.ToLower() && location.Id != id)
                 .ConfigureAwait(false);
+        }
+
+        public async Task<bool> DoesLocationHaveContentAsync(int id)
+        {
+            var hasItems = await context.Items
+                .AnyAsync(i => i.CurrentStorageLocationId == id || i.DefaultStorageLocationId == id);
+
+            if (hasItems) return true;
+
+            var hasContainers = await context.Containers
+                .AnyAsync(c => c.CurrentStorageLocationId == id || c.DefaultStorageLocationId == id);
+
+            return hasContainers;
         }
 
         public async Task<string> DeleteLocationAsync(int locationId)

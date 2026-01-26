@@ -48,5 +48,7 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<string> CreateTemporaryBackupAsync();
         Task ReplaceDatabaseFileAsync(string sourcePath);
         Task<bool> ValidateDatabaseSchemaAsync(string filePath);
+        Task<bool> DoesLocationHaveContentAsync(int id);
+        Task<bool> DoesContainerHaveContent(int id);
     }
 }

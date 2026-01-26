@@ -5,6 +5,7 @@ using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
@@ -13,6 +14,9 @@ namespace GearInventoryPacking.UI.Inventory.Shared
     public partial class GlobalSearchViewModel : BaseListViewModel<StorageContentDTO>
     {
         private readonly ISharedInventoryService inventoryService;
+        private readonly IStorageLocationService locationService;
+        private readonly IStorageContainerService containerService;
+        private readonly IItemService itemService;
 
         [ObservableProperty]
         private ObservableCollection<StorageContentDTO> filteredContent = [];
@@ -30,10 +34,16 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             ILogger<GlobalSearchViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService) :
+            INotificationService notificationService,
+            IStorageLocationService locationService,
+            IStorageContainerService containerService,
+            IItemService itemService) :
             base(logger, dialogService, navigationService, notificationService)
         {
             this.inventoryService = inventoryService ?? throw new ArgumentNullException(nameof(inventoryService));
+            this.locationService = locationService;
+            this.containerService = containerService;
+            this.itemService = itemService;
             EmptyStateMessage = "Search for gear, containers, or locations...";
         }
 
@@ -55,6 +65,49 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             }, "Failed to load global inventory.");
         }
 
+        [RelayCommand]
+        protected async Task DeleteContent(StorageContentDTO content)
+        {
+            if (content == null) return;
+
+            Func<int, Task<bool>>? hasContentCheck = null;
+            Func<int, Task> deleteAction;
+            string contentType = string.Empty;
+
+            switch (content.ContentType)
+            {
+                case InventoryContentType.Location:
+                    hasContentCheck = id => locationService.DoesLocationHaveContentAsync(id);
+                    deleteAction = id => locationService.DeleteLocationAsync(id);
+                    contentType = InventoryContentType.Location.GetDescription();
+                    break;
+                case InventoryContentType.Container:
+                    hasContentCheck = id => containerService.DoesContainerHaveContentAsync(id);
+                    deleteAction = id => containerService.DeleteContainerAsync(id);
+                    contentType = InventoryContentType.Container.GetDescription();
+                    break;
+
+                case InventoryContentType.Item:
+                    deleteAction = id => itemService.DeleteItemAsync(id);
+                    contentType = InventoryContentType.Item.GetDescription();
+                    break;
+                default:
+                    return;
+            }
+
+            await DeleteEntityAsync(
+                content.Name,
+                content.Id,
+                contentType,
+                hasContentCheck,
+                deleteAction,
+                onSuccess: () =>
+                {
+                    SyncListsAfterDelete(content);
+                    NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
+                });
+        }
+
         protected override bool FilterCriterion(StorageContentDTO item, string searchTerms)
         {
             if (string.IsNullOrWhiteSpace(searchTerms)) return true;
@@ -69,6 +122,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
 
             return nameMatch || subtitleMatch || tagMatch;
         }
+
 
         [RelayCommand]
         private async Task GoToEntityDetail(StorageContentDTO entity)
@@ -86,9 +140,32 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             });
         }
 
+        [RelayCommand]
+        private async Task MoveEntity(StorageContentDTO content)
+        {
+            if (content == null) return;
+            await NavigationService.GoToMoveContentAsync(content.Id, content.ContentType);
+        }
+
+        [RelayCommand]
+        private async Task GoToEditLocation(StorageContentDTO content)
+        {
+            if (content == null) return;
+            await NavigationService.GoToEditLocationAsync(content.Id);
+        }
+
         protected override async Task GoBack()
         {
             await NavigationService.CloseModalAsync();
+        }
+
+        private void SyncListsAfterDelete(StorageContentDTO content)
+        {
+            allContent.Remove(content);
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                FilteredContent.Remove(content);
+            });
         }
     }
 }

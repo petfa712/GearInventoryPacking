@@ -312,13 +312,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 await GoBack();
                 return;
             }
+            var containerId = currentContainer.Id;
 
             await DeleteEntityAsync(
-                currentContainer,
                 currentContainer.Name,
-                currentContainer.Id,
-                (c) => containerService.DoesContainerHaveContent(c),
-                async (c) => await containerService.DeleteContainerAsync(c.Id),
+                containerId,
+                EntityType.GetDescription(),
+                containerId => containerService.DoesContainerHaveContentAsync(containerId),
+                containerId => containerService.DeleteContainerAsync(containerId),
                 onSuccess: async () => await GoBack());
         }
 

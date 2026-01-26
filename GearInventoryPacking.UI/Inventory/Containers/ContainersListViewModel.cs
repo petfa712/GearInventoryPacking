@@ -8,6 +8,7 @@ using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.Core.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
+using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -23,7 +24,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             set => FilteredContainers = value;
         }
 
-        private List<StorageContainer> allContainers = [];
+        private readonly List<StorageContainer> allContainers = [];
         protected override List<StorageContainer> AllItemsTarget => allContainers;
 
         public ContainersListViewModel(IStorageContainerService containerService,
@@ -65,13 +66,14 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private async Task DeleteContainer(StorageContainer container)
         {
             if (container == null) return;
+            var containerId = container.Id;
 
             await DeleteEntityAsync(
-                container,
                 container.Name,
-                container.Id,
-                containerService.DoesContainerHaveContent,
-                async (container) => await containerService.DeleteContainerAsync(container.Id),
+                containerId,
+                InventoryContentType.Container.GetDescription(),
+                id => containerService.DoesContainerHaveContentAsync(id),
+                id => containerService.DeleteContainerAsync(id),
                 onSuccess: () =>
                 {
                     allContainers.Remove(container);

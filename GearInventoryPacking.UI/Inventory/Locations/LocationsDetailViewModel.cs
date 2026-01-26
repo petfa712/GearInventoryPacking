@@ -166,12 +166,14 @@ namespace GearInventoryPacking.UI.Inventory.Locations
                 return;
             }
 
+            var locationId = currentLocation.Id;
+
             await DeleteEntityAsync(
-                currentLocation,
                 currentLocation.Name,
-                currentLocation.Id,
-                (location) => locationService.DoesLocationHaveContent(location),
-                async (location) => await locationService.DeleteLocationAsync(location.Id),
+                locationId,
+                EntityType.GetDescription(),
+                id => locationService.DoesLocationHaveContentAsync(id),
+                id => locationService.DeleteLocationAsync(id),
                 onSuccess: async () => await GoBack());
         }
 

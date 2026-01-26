@@ -11,8 +11,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<IEnumerable<StorageContentDTO>> GetContentMissingFromContainerAsync(StorageContainer container);
         Task<List<StorageContainer>> GetContainerListAsync();
         Task<StorageContainer> GetStorageContainerByIdAsync(int id);
-        bool DoesContainerHaveContent(StorageContainer container);
-
         Task<bool> IsContainerNameDuplicateAsync(string name, int id);
         Task<StorageContainer> GetContainerWithContentAsync(int id);
         Task<List<StorageContainer>> GetFreshContainerListAsync();
@@ -20,5 +18,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<string> GetReadableCurrentPathAsync(StorageContainer container);
         Task<List<TagDTO>> GetAllTagsAsync();
         Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container, IEnumerable<TagDTO> tags);
+        Task<bool> DoesContainerHaveContentAsync(int id);
     }
 }

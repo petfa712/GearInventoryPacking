@@ -9,21 +9,14 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class StorageLocationService : IStorageLocationService
+    public class StorageLocationService(
+        ILogger<StorageLocationService> logger,
+        IInventoryRepository inventoryRepository,
+        IContentHierarchyService contentHierarchyService) : IStorageLocationService
     {
-        private readonly ILogger<StorageLocationService> logger;
-        private readonly IInventoryRepository inventoryRepository;
-        private readonly IContentHierarchyService contentHierarchyService;
-
-        public StorageLocationService(
-            ILogger<StorageLocationService> logger,
-            IInventoryRepository inventoryRepository,
-            IContentHierarchyService contentHierarchyService)
-        {
-            this.logger = logger;
-            this.inventoryRepository = inventoryRepository;
-            this.contentHierarchyService = contentHierarchyService;
-        }
+        private readonly ILogger<StorageLocationService> logger = logger;
+        private readonly IInventoryRepository inventoryRepository = inventoryRepository;
+        private readonly IContentHierarchyService contentHierarchyService = contentHierarchyService;
 
         public async Task<List<StorageLocation>> GetLocationListAsync()
         {
@@ -53,13 +46,13 @@ namespace GearInventoryPacking.Application
         public async Task<StorageLocation> SaveOrUpdateLocationAsync(StorageLocation location)
         {
             if (string.IsNullOrWhiteSpace(location.Name))
-                throw new ArgumentNullException("Location name cannot be empty.");
+                throw new ArgumentNullException(location.Name);
 
             var updatedLocation = await inventoryRepository
                 .SaveLocationAsync(location)
                 .ConfigureAwait(false);
 
-            logger.LogInformation($"Location {location.Name} ID: {location.Id} saved/updated.");
+            logger.LogInformation("Location {location.Name} ID: {location.Id} saved/updated.", location.Name, location.Id);
 
             return updatedLocation;
         }
@@ -89,37 +82,34 @@ namespace GearInventoryPacking.Application
                     .DeleteLocationAsync(locationId)
                     .ConfigureAwait(false);
 
-                logger.LogWarning($"Location {locationName} with ID: {locationId} successfully deleted.");
+                logger.LogWarning("Location {locationName} with ID: {locationId} successfully deleted.", locationName, locationId);
             }
             catch (StorageLocationNotFoundException e)
             {
-                logger.LogWarning(e, $"Attempted to delete non-exsisten location ID:{locationId}.");
+                logger.LogWarning(e, "Attempted to delete non-exsisten location ID:{locationId}.", locationId);
                 throw;
             }
             catch (CannotDeleteLocationException e)
             {
-                logger.LogError(e, $"Failed to delete Location ID: {locationId}");
+                logger.LogError(e, "Failed to delete Location ID: {locationId}", locationId);
                 throw;
             }
         }
 
-        public bool DoesLocationHaveContent(StorageLocation location)
+        public async Task<bool> DoesLocationHaveContentAsync(int id)
         {
-            return location.CurrentContainers.Count != 0 ||
-                   location.DefaultContainers.Count != 0 ||
-                   location.CurrentItems.Count != 0 ||
-                   location.DefaultItems.Count != 0;
+            return await inventoryRepository.DoesLocationHaveContentAsync(id);
         }
 
         public IEnumerable<StorageContentDTO> GetContentVisibleInLocation(StorageLocation location)
         {
-            if (location == null) throw new ArgumentNullException("Cannot get visible content, location is null.");
+            ArgumentNullException.ThrowIfNull(location);
 
             List<StorageContentDTO> visibleContent = [];
 
             var visibleContainers = location.CurrentContainers?
                 .Where(c => c.CurrentParentContainerId == null)
-                ?? Enumerable.Empty<StorageContainer>();
+                ?? [];
 
             var childContainers = visibleContainers
                 .Select(c => StorageContentFactory.Create(c)).ToList();
@@ -128,7 +118,7 @@ namespace GearInventoryPacking.Application
 
             var visibleItems = location.CurrentItems?
                 .Where(i => i.CurrentContainerId == null)
-                ?? Enumerable.Empty<Item>();
+                ?? [];
 
             var childItems = visibleItems.Select(i => StorageContentFactory.Create(i)).ToList();
             visibleContent.AddRange(childItems);
@@ -138,10 +128,10 @@ namespace GearInventoryPacking.Application
 
         public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)
         {
-            if (location == null) throw new ArgumentNullException("Cannot get missing content, location is null.");
+            ArgumentNullException.ThrowIfNull(location);
 
-            var expectedContainers = location.DefaultContainers ?? new List<StorageContainer>();
-            var expectedItems = location.DefaultItems ?? new List<Item>();
+            var expectedContainers = location.DefaultContainers ?? [];
+            var expectedItems = location.DefaultItems ?? [];
 
             return await contentHierarchyService.DetermineMissingContentAsync(
                 expectedContainers,
