@@ -9,6 +9,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
         public bool IsContainer { get; }
         public int? DefaultParentId { get; }
         public int? CurrentLocationId { get; }
+        public int? CurrentParentId { get; }
         public string? DefaultPath { get; }
         public string? CurrentPath { get; }
 
@@ -20,6 +21,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
             IsContainer = true;
             DefaultParentId = c.DefaultParentContainerId;
             CurrentLocationId = c.CurrentStorageLocationId;
+            CurrentParentId = c.CurrentParentContainerId;
             DefaultPath = c.DefaultPath;
             CurrentPath = c.CurrentPath;
             Entity = c;
@@ -31,6 +33,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
             IsContainer = false;
             DefaultParentId = i.DefaultContainerId;
             CurrentLocationId = i.CurrentStorageLocationId;
+            CurrentParentId = i.CurrentContainerId;
             DefaultPath = i.DefaultPath;
             CurrentPath = i.CurrentPath;
             Entity = i;

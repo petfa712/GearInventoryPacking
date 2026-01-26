@@ -136,7 +136,9 @@ namespace GearInventoryPacking.Application
             return await contentHierarchyService.DetermineMissingContentAsync(
                 expectedContainers,
                 expectedItems,
-                node => !node.CurrentLocationId.HasValue || node.CurrentLocationId.Value != location.Id
+                isPhysicallyMissingPredicate: node => 
+                !node.CurrentLocationId.HasValue ||
+                node.CurrentLocationId.Value != location.Id
             );
 
         }

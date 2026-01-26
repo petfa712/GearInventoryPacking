@@ -2,7 +2,6 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
-using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.Application
@@ -41,7 +40,12 @@ namespace GearInventoryPacking.Application
 
             foreach (var node in nodes)
             {
-                if (IsParentKnownMissing(node, missingContainerIds))
+                bool isParentMissing = IsParentKnownMissing(node, missingContainerIds);
+
+                bool isWithIntendedParent = node.DefaultParentId.HasValue &&
+                                    node.CurrentParentId == node.DefaultParentId;
+
+                if (isParentMissing && isWithIntendedParent)
                 {
                     if (node.IsContainer) missingContainerIds.Add(node.Id);
                     continue;

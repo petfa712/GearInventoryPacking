@@ -11,18 +11,11 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
 {
-    public class InventoryRepository : IInventoryRepository
+    public class InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider) : IInventoryRepository
     {
-        private readonly AppDbContext context;
-        private readonly ILogger<InventoryRepository> logger;
-        private readonly IPathProvider pathProvider;
-
-        public InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider)
-        {
-            context = appDbContext;
-            this.logger = logger;
-            this.pathProvider = pathProvider;
-        }
+        private readonly AppDbContext context = appDbContext;
+        private readonly ILogger<InventoryRepository> logger = logger;
+        private readonly IPathProvider pathProvider = pathProvider;
 
         public void ClearTracker()
         {
@@ -399,35 +392,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .AnyAsync(c => c.CurrentParentContainerId == id || c.DefaultParentContainerId == id);
 
             return hasContainers;
-        }
-
-        public async Task<List<Item>> GetMissingItemsForContainerAsync(string containerPathPrefix)
-        {
-            return await context.Items
-                .AsNoTracking()
-                .Where(i => i.DefaultPath.StartsWith(containerPathPrefix)
-                         && !i.CurrentPath.StartsWith(containerPathPrefix))
-                .Include(i => i.CurrentStorageLocation)
-                .Include(i => i.CurrentContainer)
-                .Include(i => i.DefaultContainer)
-                .Include(i => i.ItemTags)
-                    .ThenInclude(it => it.Tag)
-                .ToListAsync();
-        }
-
-        public async Task<List<StorageContainer>> GetMissingContainersAsync(string containerPathPrefix)
-        {
-            return await context.Containers
-                .AsNoTracking()
-                .Where(c => c.DefaultPath.StartsWith(containerPathPrefix)
-                         && !c.CurrentPath.StartsWith(containerPathPrefix))
-                .Include(c => c.CurrentStorageLocation)
-                .Include(c => c.CurrentParentContainer)
-                .Include(c => c.DefaultParentContainer)
-                .Include(c => c.ContainerTags)
-                    .ThenInclude(ct => ct.Tag)
-                .ToListAsync()
-                .ConfigureAwait(false);
         }
 
         // =================================================================

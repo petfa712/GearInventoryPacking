@@ -12,9 +12,13 @@ using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
-    public partial class ContainersListViewModel : BaseListViewModel<StorageContainer>
+    public partial class ContainersListViewModel(IStorageContainerService containerService,
+        ILogger<ContainersListViewModel> logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService) : BaseListViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService)
     {
-        private readonly IStorageContainerService containerService;
+        private readonly IStorageContainerService containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
 
         [ObservableProperty]
         private ObservableCollection<StorageContainer> filteredContainers = [];
@@ -26,16 +30,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         private readonly List<StorageContainer> allContainers = [];
         protected override List<StorageContainer> AllItemsTarget => allContainers;
-
-        public ContainersListViewModel(IStorageContainerService containerService,
-            ILogger<ContainersListViewModel> logger,
-            IDialogService dialogService,
-            INavigationService navigationService,
-            INotificationService notificationService) :
-            base(logger, dialogService, navigationService, notificationService)
-        {
-            this.containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
-        }
 
         public override async Task OnAppearingAsync()
         {
@@ -57,7 +51,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
                 SetData(containerList, x => x.Name, new NaturalStringComparer());
 
-                Logger.LogInformation($"Loaded {containerList.Count} containers.");
+                Logger.LogInformation("Loaded {containerList.Count} containers.", containerList.Count);
 
             }, "Failed to load containers.");
         }
