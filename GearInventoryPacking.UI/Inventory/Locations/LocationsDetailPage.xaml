@@ -95,20 +95,40 @@
                                 </Label.Triggers>
                             </Label>
 
-                            <Label Grid.Column="1" Text="Missing" Style="{StaticResource TabLabelStyle}">
-                                <Label.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
-                                </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </Grid>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Label Text="Missing" Style="{StaticResource TabLabelStyle}">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
+                                        </Label.GestureRecognizers>
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
+                                                <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="False">
+                                                <Setter Property="IsEnabled" Value="False"/>
+                                                <Setter Property="Opacity" Value="0.3" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="True">
+                                                <Setter Property="IsEnabled" Value="True" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+
+                                    <Path Style="{StaticResource WarningPathStyle}"
+                                          HeightRequest="14"
+                                          WidthRequest="14"
+                                          IsVisible="{Binding HasMissingContent}">
+                                        <Path.Triggers>
+                                            <DataTrigger TargetType="Path" Binding="{Binding IsMissingTabActive}" Value="True">
+                                                <Setter Property="Opacity" Value="0"/>
+                                            </DataTrigger>
+                                        </Path.Triggers>
+                                    </Path>
+                                </HorizontalStackLayout>
+                            </Grid>
                     </Border>
 
                     <components:ListEmptyView Message="{Binding EmptyStateMessage}"
