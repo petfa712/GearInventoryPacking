@@ -141,8 +141,9 @@ namespace GearInventoryPacking.Application
             Dictionary<int, string> locationLookup,
             Dictionary<int, string> containerLookup)
         {
-            var currentPath = ResolveReadablePath(node.CurrentPath, node.CurrentLocationId, locationLookup, containerLookup);
-            var defaultPath = ResolveReadablePath(node.DefaultPath, node.DefaultLocationId, locationLookup, containerLookup);
+            int? containerSelfId = node.Entity is StorageContainer ? node.Id : null;
+            var currentPath = ResolveReadablePath(node.CurrentPath, node.CurrentLocationId, locationLookup, containerLookup, containerSelfId);
+            var defaultPath = ResolveReadablePath(node.DefaultPath, node.DefaultLocationId, locationLookup, containerLookup, containerSelfId);
 
             var storageContentDto = node.IsContainer
                 ? StorageContentFactory.Create((StorageContainer)node.Entity, currentPath, defaultPath)
@@ -158,7 +159,8 @@ namespace GearInventoryPacking.Application
             string? rawPath,
             int? locationId,
             Dictionary<int, string> locationLookup,
-            Dictionary<int, string> containerLookup)
+            Dictionary<int, string> containerLookup,
+            int? excludeId)
         {
             string? locationName = null;
             if (locationId.HasValue)
@@ -166,7 +168,7 @@ namespace GearInventoryPacking.Application
                 locationLookup.TryGetValue(locationId.Value, out locationName);
             }
 
-            return pathsService.BuildReadablePath(rawPath, locationName, containerLookup);
+            return pathsService.BuildReadablePath(rawPath, locationName, containerLookup, excludeId);
         }
     }
 }
