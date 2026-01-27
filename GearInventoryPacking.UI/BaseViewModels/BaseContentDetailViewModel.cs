@@ -120,7 +120,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.DefaultPath))
                 return;
 
             await SafeExecuteAsync(async () =>
@@ -145,7 +145,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.DefaultPath))
                 return;
 
             var defaultContainerId = content.DefaultContainerId;
