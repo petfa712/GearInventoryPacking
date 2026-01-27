@@ -127,14 +127,14 @@ namespace GearInventoryPacking.Application
         {
             ArgumentNullException.ThrowIfNull(container);
 
-            return await pathsService.GetReadablePathAsync(container.CurrentStorageLocationId, container.CurrentPath, container.Id);
+            return await pathsService.GetReadablePathAsync(container.CurrentStorageLocationId, container.CurrentPath, container.Id, excludeSelf: true);
         }
 
         public async Task<string> GetReadableDefaultPathAsync(StorageContainer container)
         {
             ArgumentNullException.ThrowIfNull(container);
 
-            return await pathsService.GetReadablePathAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id);
+            return await pathsService.GetReadablePathAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id, excludeSelf: true);
         }
 
         public async Task<List<TagDTO>> GetAllTagsAsync()
@@ -148,19 +148,11 @@ namespace GearInventoryPacking.Application
         // PUBLIC API: CONTENT LOGIC
         // =================================================================
 
-        public IEnumerable<StorageContentDTO> GetContentVisibleInContainer(StorageContainer container)
+        public async Task<List<StorageContentDTO>> GetContentVisibleInContainerAsync(StorageContainer container)
         {
-            List<StorageContentDTO> visibleContent = [];
-            var childContainers = container.CurrentChildContainers
-                .Select(childContainer => StorageContentFactory.Create(childContainer))
-                .ToList();
+            List<StorageContentDTO> visibleContent = MapToInitialDtos(container);
 
-            var childItems = container.CurrentItems
-                .Select(childItems => StorageContentFactory.Create(childItems))
-                .ToList();
-
-            visibleContent.AddRange(childContainers);
-            visibleContent.AddRange(childItems);
+            await contentHierarchyService.AddPathsToMisplacedContentAsync(visibleContent);
 
             return visibleContent;
         }
@@ -333,5 +325,18 @@ namespace GearInventoryPacking.Application
 
         private static bool IsNewContainer(int containerId) => containerId == 0;
         private static bool IsRootContainer(int? parentId) => parentId == null;
+
+        private List<StorageContentDTO> MapToInitialDtos(StorageContainer container)
+        {
+            var childContainers = container.CurrentChildContainers
+                .Select(childContainer => StorageContentFactory.Create(childContainer))
+                .ToList();
+
+            var childItems = container.CurrentItems
+                .Select(childItems => StorageContentFactory.Create(childItems))
+                .ToList();
+
+            return [.. childContainers, .. childItems];
+        }
     }
 }

@@ -10,6 +10,7 @@ public partial class InventoryCardView : ContentView
     public static readonly BindableProperty DescriptionProperty = BindableProperty.Create(nameof(Description), typeof(string), typeof(InventoryCardView));
     public static readonly BindableProperty IconProperty = BindableProperty.Create(nameof(Icon), typeof(string), typeof(InventoryCardView));
     public static readonly BindableProperty LocationNameProperty = BindableProperty.Create(nameof(LocationName), typeof(string), typeof(InventoryCardView));
+    public static readonly BindableProperty IntendedHomeNameProperty = BindableProperty.Create(nameof(IntendedHomeName), typeof(string), typeof(InventoryCardView));
 
     // --- UI Toggles ---
     public static readonly BindableProperty ShowNavigationArrowProperty = BindableProperty.Create(nameof(ShowNavigationArrow), typeof(bool), typeof(InventoryCardView), true);
@@ -40,6 +41,7 @@ public partial class InventoryCardView : ContentView
     public string Description { get => (string)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
     public string Icon { get => (string)GetValue(IconProperty); set => SetValue(IconProperty, value); }
     public string LocationName { get => (string)GetValue(LocationNameProperty); set => SetValue(LocationNameProperty, value); }
+    public string IntendedHomeName { get => (string)GetValue(IntendedHomeNameProperty); set => SetValue(IntendedHomeNameProperty, value); }
     public bool ShowNavigationArrow { get => (bool)GetValue(ShowNavigationArrowProperty); set => SetValue(ShowNavigationArrowProperty, value); }
     public bool IsSwipeEnabled { get => (bool)GetValue(IsSwipeEnabledProperty); set => SetValue(IsSwipeEnabledProperty, value); }
     public bool IsRightSwipeVisible { get => (bool)GetValue(IsRightSwipeVisibleProperty); set => SetValue(IsRightSwipeVisibleProperty, value); }
@@ -54,7 +56,6 @@ public partial class InventoryCardView : ContentView
     {
         InitializeComponent();
 
-        // Ensure theme-aware background defaults are set dynamically
         this.SetDynamicResource(LeftSwipeColorProperty, "AccentColor");
     }
 }

@@ -32,62 +32,75 @@ namespace GearInventoryPacking.Application
             if (affectedItems.Count != 0) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
-        public async Task<string> GetReadablePathAsync(int? locationId, string? pathString, int entityId)
+        public async Task<string> GetReadablePathAsync(int? locationId, string? pathString, int entityId, bool excludeSelf = false)
         {
-            var breadcrumbs = new List<string>();
+            if(string.IsNullOrEmpty(pathString)) throw new ArgumentNullException(nameof(pathString));
 
-            var locationName = await GetLocationNameAsync(locationId).ConfigureAwait(false);
-            breadcrumbs.Add(locationName);
+            var containerIds = GetIdsFromPathString(pathString);
 
-            if (!string.IsNullOrEmpty(pathString))
+            var locationTask = repository.GetLocationNameByIdAsync(locationId);
+            var containerTask = GetContainerNamesLookupAsync(containerIds);
+
+            await Task.WhenAll(locationTask, containerTask);
+
+            var locationName = await locationTask;
+            var containerLookup = await containerTask;
+
+            
+            return BuildReadablePath(pathString, locationName, containerLookup, excludeSelf ? entityId : null);
+        }
+
+        public string BuildReadablePath(string? path, string? locationName, Dictionary<int, string> containerLookup, int? excludeId = null)
+        {
+            var segments = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(locationName))
             {
-                var parentNames = await GetOrderedContainerNamesAsync(pathString, entityId).ConfigureAwait(false);
-                breadcrumbs.AddRange(parentNames);
+                segments.Add("Unknown Location");
+            }
+            else { 
+                segments.Add(locationName);
             }
 
-            return string.Join(" › ", breadcrumbs);
-        }
-
-        private async Task<string> GetLocationNameAsync(int? locationId)
-        {
-            if (!locationId.HasValue) return "Unknown Location";
-
-            var location = await repository.GetStorageLocationLightByIdAsync(locationId.Value).ConfigureAwait(false);
-            return location?.Name ?? "Unknown Location";
-        }
-
-        private async Task<List<string>> GetOrderedContainerNamesAsync(string pathString, int entityId)
-        {
-            var ids = ParsePathToIds(pathString).ToList();
-
-            if(ids.Last() == entityId)
+            if (!string.IsNullOrEmpty(path))
             {
-                ids.RemoveAt(ids.Count - 1);
+                var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                foreach (var part in parts)
+                {
+                    if (int.TryParse(part, out var id))
+                    {
+                        if (excludeId.HasValue && id == excludeId.Value) continue;
+
+                        if (containerLookup.TryGetValue(id, out var containerName))
+                        {
+                            segments.Add(containerName);
+                        }
+                    }
+                }
             }
 
-            if (ids.Count == 0) return [];
-
-            var containers = await repository.GetContainersByIdsAsync(ids).ConfigureAwait(false);
-
-            return ids
-                .Select(id => containers.FirstOrDefault(c => c.Id == id)?.Name)
-                .Where(name => !string.IsNullOrEmpty(name))
-                .Cast<string>()
-                .ToList();
+            return string.Join(" > ", segments);
         }
 
-#pragma warning disable CA1822 // Mark members as static
-        private List<int> ParsePathToIds(string pathString)
-#pragma warning restore CA1822 // Mark members as static
+        public async Task<Dictionary<int, string>> GetLocationNamesLookupAsync(IEnumerable<int> ids)
         {
-            if (string.IsNullOrEmpty(pathString)) return [];
+            return await repository.GetLocationNamesByIdsAsync(ids);
+        }
 
-            return pathString
-                .Split('/', StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => int.TryParse(s, out var id) ? id : (int?)null)
-                .Where(id => id.HasValue)
-                .Select(id => id!.Value)
-                .ToList();
+        public async Task<Dictionary<int, string>> GetContainerNamesLookupAsync(IEnumerable<int> ids)
+        {
+            return await repository.GetContainerNamesByIdsAsync(ids);
+        }
+
+        public IEnumerable<int> GetIdsFromPathString(string? path)
+        {
+            if (string.IsNullOrEmpty(path)) yield break;
+
+            var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            foreach (var part in parts)
+            {
+                if (int.TryParse(part, out var id)) yield return id;
+            }
         }
     }
 }

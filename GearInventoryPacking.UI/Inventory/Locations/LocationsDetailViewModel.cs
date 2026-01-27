@@ -101,14 +101,14 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             return null;
         }
 
-        protected override IEnumerable<StorageContentDTO> GetVisibleContent(StorageLocation location)
+        protected override async Task<IEnumerable<StorageContentDTO>> GetVisibleContentAsync(StorageLocation location)
         {
-            return locationService.GetContentVisibleInLocation(location);
+            return await locationService.GetContentVisibleInLocationAsync(location);
         }
 
         protected override async Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(StorageLocation location)
         {
-            return await locationService.GetContentMissingFromLocation(location);
+            return await locationService.GetContentMissingFromLocationAsync(location);
         }
 
         protected override async Task LoadDataAsync(int id)

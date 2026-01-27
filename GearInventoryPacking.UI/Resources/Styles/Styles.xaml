@@ -62,10 +62,9 @@
         <Setter Property="Grid.Column" Value="0"/>
         <Setter Property="StrokeThickness" Value="0"/>
         <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}"/>
-        <Setter Property="WidthRequest" Value="24"/>
-        <Setter Property="HeightRequest" Value="18"/>
+        <Setter Property="WidthRequest" Value="16"/>
+        <Setter Property="HeightRequest" Value="16"/>
         <Setter Property="HorizontalOptions" Value="Start"/>
-        <Setter Property="Margin" Value="-2,0,0,0"/>
     </Style>
 
 
@@ -355,9 +354,15 @@
     <!-- LIST ITEM LOCATION -->
     <Style x:Key="ListLocationTextStyle" TargetType="Label">
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontAttributes" Value="Italic" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryColor}" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ListWarningLocationTextStyle" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontAttributes" Value="None" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
@@ -639,10 +644,13 @@
     </Style>
 
     <Style x:Key="PinPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
-        <Setter Property="Fill" Value="{DynamicResource TextSecondaryColor}" />
+        <Setter Property="Fill" Value="{DynamicResource PrimaryColor}" />
         <Setter Property="Data" Value="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6" />
-        <Setter Property="HeightRequest" Value="14" />
-        <Setter Property="WidthRequest" Value="14" />
+        <Setter Property="HeightRequest" Value="16" />
+        <Setter Property="WidthRequest" Value="16" />
+        <Setter Property="Aspect" Value="Uniform"/>
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="ReturnPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
@@ -655,8 +663,11 @@
     <Style x:Key="SizePathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
         <Setter Property="Stroke" Value="{DynamicResource TextSecondaryColor}" />
         <Setter Property="Data" Value="M 10 10 L 5 5 M 5 9 L 5 5 L 9 5 M 14 10 L 19 5 M 15 5 L 19 5 L 19 9 M 14 14 L 19 19 M 19 15 L 19 19 L 15 19 M 10 14 L 5 19 M 9 19 L 5 19 L 5 15" />
-        <Setter Property="HeightRequest" Value="14" />
-        <Setter Property="WidthRequest" Value="14" />
+        <Setter Property="HeightRequest" Value="13" />
+        <Setter Property="WidthRequest" Value="13" />
+        <Setter Property="Aspect" Value="Uniform"/>
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="WeightPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
@@ -675,13 +686,27 @@
         Z" />
         <Setter Property="HeightRequest" Value="14" />
         <Setter Property="WidthRequest" Value="14" />
+        <Setter Property="Aspect" Value="Uniform"/>
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="WarningPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
-        <Setter Property="Stroke" Value="{DynamicResource WarningColor}" />
-        <Setter Property="Data" Value="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01" />
-        <Setter Property="HeightRequest" Value="14" />
-        <Setter Property="WidthRequest" Value="14" />
+        <Setter Property="Fill" Value="{DynamicResource WarningColor}" />
+        <Setter Property="Data">
+            <Setter.Value>
+                <GeometryGroup FillRule="EvenOdd">
+                    <PathGeometry Figures="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <PathGeometry Figures="M11.2 8h1.6v5h-1.6z" />
+                    <PathGeometry Figures="M11.2 16h1.6v1.6h-1.6z" />
+                </GeometryGroup>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="HeightRequest" Value="16" />
+        <Setter Property="WidthRequest" Value="16" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="CarabinerPathStyle" TargetType="Path" BasedOn="{StaticResource MiniFabPathStyle}">

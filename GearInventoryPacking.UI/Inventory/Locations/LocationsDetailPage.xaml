@@ -177,28 +177,39 @@
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=GoToContentDetailsCommand}"
                         RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=DeleteContentCommand}">
 
-                        <components:InventoryCardView.Triggers>
-                            <DataTrigger TargetType="components:InventoryCardView" 
+                            <components:InventoryCardView.Triggers>
+                                <DataTrigger TargetType="components:InventoryCardView" 
+                                             Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=IsMissingTabActive}" 
+                                             Value="True">
+                                    <Setter Property="LeftSwipeText" Value="Return home" />
+                                    <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
+                                    <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=ReturnContentHomeCommand}" />
+                                    <Setter Property="LocationName" Value="{Binding CurrentPath}" />
+                                    <Setter Property="IntendedHomeName" Value="{Binding DefaultPath}" />
+                                </DataTrigger>
+
+                                <DataTrigger TargetType="components:InventoryCardView" 
                                          Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=IsMissingTabActive}" 
                                          Value="False">
-                                <Setter Property="LeftSwipeText" Value="Move" />
-                                <Setter Property="LeftSwipeColor" Value="{DynamicResource AccentColor}" />
-                                <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=MoveContentCommand}" />
-                                <Setter Property="LocationName" Value="{x:Null}" />
-                            </DataTrigger>
+                                    <Setter Property="LeftSwipeText" Value="Move" />
+                                    <Setter Property="LeftSwipeColor" Value="{DynamicResource AccentColor}" />
+                                    <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=MoveContentCommand}" />
+                                    <Setter Property="LocationName" Value="{x:Null}" />
+                                    <Setter Property="IntendedHomeName" Value="{x:Null}" />
+                                </DataTrigger>
 
-                            <DataTrigger TargetType="components:InventoryCardView" 
-                                         Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=IsMissingTabActive}" 
-                                         Value="True">
-                                <Setter Property="LeftSwipeText" Value="Return home" />
-                                <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
-                                <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=ReturnContentHomeCommand}" />
-                                <!-- TODO: Location path? Show the current path/subtitle only for missing items -->
-                                <Setter Property="LocationName" Value="{Binding LocationPath}" />
-                            </DataTrigger>
-                        </components:InventoryCardView.Triggers>
-
-                    </components:InventoryCardView>
+                                <MultiTrigger TargetType="components:InventoryCardView">
+                                    <MultiTrigger.Conditions>
+                                        <BindingCondition Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=IsMissingTabActive}" Value="False" />
+                                        <BindingCondition Binding="{Binding IsMisplaced}" Value="True" />
+                                    </MultiTrigger.Conditions>
+                                    <Setter Property="LeftSwipeText" Value="Return home" />
+                                    <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
+                                    <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:LocationsDetailViewModel}}, Path=SendMisplacedContentHomeCommand}" />
+                                    <Setter Property="IntendedHomeName" Value="{Binding DefaultPath}"/>
+                                </MultiTrigger>
+                            </components:InventoryCardView.Triggers>
+                        </components:InventoryCardView>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

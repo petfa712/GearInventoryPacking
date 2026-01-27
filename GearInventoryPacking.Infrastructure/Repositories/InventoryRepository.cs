@@ -288,6 +288,14 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ConfigureAwait(false);
         }
 
+        public async Task<Dictionary<int, string>> GetContainerNamesByIdsAsync(IEnumerable<int> ids)
+        {
+            return await context.Containers
+                .Where(c => ids.Contains(c.Id))
+                .Select(c => new { c.Id, c.Name })
+                .ToDictionaryAsync(c => c.Id, c => c.Name);
+        }
+
         public async Task<List<StorageContainer>> GetContainerDescendantsByPathAsync(string pathPrefix, bool isDefaultPath)
         {
             if (isDefaultPath)
@@ -492,6 +500,26 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 throw new StorageLocationNotFoundException($"Storage location with ID {id} not found.");
             }
             return location;
+        }
+
+        public async Task<Dictionary<int, string>> GetLocationNamesByIdsAsync(IEnumerable<int> ids)
+        {
+            return await context.StorageLocations
+                .AsNoTracking()
+                .Where(l => ids.Contains(l.Id))
+                .Select(l => new { l.Id, l.Name })
+                .ToDictionaryAsync(l => l.Id, c => c.Name);
+        }
+
+        public async Task<string?> GetLocationNameByIdAsync(int? id)
+        {
+            if (id == null) return null;
+
+            return await context.StorageLocations
+                .AsNoTracking()
+                .Where(l => l.Id == id)
+                .Select(l => l.Name)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<bool> IsLocationNameDuplicate(string locationName, int id)

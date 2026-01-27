@@ -210,9 +210,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         }
 
         // --- Content Lists ---
-        protected override IEnumerable<StorageContentDTO> GetVisibleContent(StorageContainer container)
+        protected override async Task<IEnumerable<StorageContentDTO>> GetVisibleContentAsync(StorageContainer container)
         {
-            return containerService.GetContentVisibleInContainer(container);
+            return await containerService.GetContentVisibleInContainerAsync(container);
         }
 
         protected override async Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(StorageContainer container)

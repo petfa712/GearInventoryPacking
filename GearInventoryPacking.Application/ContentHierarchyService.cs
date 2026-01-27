@@ -1,5 +1,6 @@
 ﻿using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
@@ -17,8 +18,39 @@ namespace GearInventoryPacking.Application
         {
             var sortedNodes = CreateSortedHierarchy(containers, items);
 
-            return await FindMissingContentWithPruning(sortedNodes, isPhysicallyMissingPredicate);
+            var missingContent = new List<StorageContentDTO>();
+
+            var missingNodes = FindMissingNodesWithPruning(sortedNodes, isPhysicallyMissingPredicate);
+
+            var (locationLookup, containerLookup) = await FetchPathNamesLookupsAsync(missingNodes);
+
+            return MapNodesToDtos(missingNodes, locationLookup, containerLookup);
         }
+
+        public async Task AddPathsToMisplacedContentAsync(IEnumerable<StorageContentDTO> dtos)
+        {
+            var misplaced = dtos.Where(d => d.IsMisplaced).ToList();
+            if (misplaced.Count == 0) return;
+
+            var locationIds = misplaced.Where(m => m.DefaultLocationId.HasValue)
+                                       .Select(m => m.DefaultLocationId!.Value).Distinct();
+
+            var containerIds = misplaced.SelectMany(m => pathsService.GetIdsFromPathString(m.RawDefaultPath ?? ""))
+                                        .Distinct();
+
+            var (locationLookup, containerLookup) = await FetchPathNamesLookupsInternalAsync(locationIds, containerIds);
+
+            foreach (var dto in misplaced)
+            {
+                string? rootName = null;
+                if (dto.DefaultLocationId.HasValue)
+                    locationLookup.TryGetValue(dto.DefaultLocationId.Value, out rootName);
+
+                int? containerSelfId = dto.ContentType == InventoryContentType.Container ? dto.Id : null;
+                dto.DefaultPath = pathsService.BuildReadablePath(dto.RawDefaultPath, rootName, containerLookup, excludeId: containerSelfId);
+            }
+        }
+
 
 #pragma warning disable CA1822 // Mark members as static
         private List<HierarchyNode> CreateSortedHierarchy(IEnumerable<StorageContainer> containers, IEnumerable<Item> items)
@@ -31,11 +63,11 @@ namespace GearInventoryPacking.Application
             return [.. nodes.OrderBy(x => x.DefaultPath?.Length ?? 0)];
         }
 
-        private async Task<List<StorageContentDTO>> FindMissingContentWithPruning(
+        private List<HierarchyNode> FindMissingNodesWithPruning(
             List<HierarchyNode> nodes,
             Func<HierarchyNode, bool> isPhysicallyMissingPredicate)
         {
-            var missingContent = new List<StorageContentDTO>();
+            var missingNodes = new List<HierarchyNode>();
             var missingContainerIds = new HashSet<int>();
 
             foreach (var node in nodes)
@@ -53,13 +85,13 @@ namespace GearInventoryPacking.Application
 
                 if (isPhysicallyMissingPredicate(node))
                 {
-                    missingContent.Add(await ConvertNodeToDto(node));
+                    missingNodes.Add(node);
 
                     if (node.IsContainer) missingContainerIds.Add(node.Id);
                 }
             }
 
-            return missingContent;
+            return missingNodes;
         }
 
         private bool IsParentKnownMissing(HierarchyNode node, HashSet<int> missingContainerIds)
@@ -67,13 +99,74 @@ namespace GearInventoryPacking.Application
             return node.DefaultParentId.HasValue && missingContainerIds.Contains(node.DefaultParentId.Value);
         }
 
-        private async Task<StorageContentDTO> ConvertNodeToDto(HierarchyNode node)
+        private async Task<(Dictionary<int, string> Locations, Dictionary<int, string> Containers)> FetchPathNamesLookupsAsync(
+            List<HierarchyNode> nodes)
         {
-            var locationPath = await pathsService.GetReadablePathAsync(node.CurrentLocationId, node.CurrentPath, node.Id);
+            var locationIds = nodes.Select(n => n.CurrentLocationId)
+                .Concat(nodes.Select(n => n.DefaultLocationId))
+                .Where(id => id.HasValue)
+                .Cast<int>()
+                .Distinct();
 
-            return node.IsContainer
-                ? StorageContentFactory.Create((StorageContainer)node.Entity, locationPath)
-                : StorageContentFactory.Create((Item)node.Entity, locationPath);
+            var containerIds = nodes.SelectMany(n => new[] { n.CurrentPath, n.DefaultPath })
+                .Where(path => path != null)
+                .SelectMany(path => pathsService.GetIdsFromPathString(path!))
+                .Distinct();
+
+            return await FetchPathNamesLookupsInternalAsync(locationIds, containerIds);
+        }
+
+        private async Task<(Dictionary<int, string> Locations, Dictionary<int, string> Containers)> FetchPathNamesLookupsInternalAsync(
+            IEnumerable<int> locationIds,
+            IEnumerable<int> containerIds)
+        {
+            var locationTask = pathsService.GetLocationNamesLookupAsync(locationIds);
+            var containerTask = pathsService.GetContainerNamesLookupAsync(containerIds);
+
+            await Task.WhenAll(locationTask, containerTask);
+
+            return (await locationTask, await containerTask);
+        }
+
+        private List<StorageContentDTO> MapNodesToDtos(
+            List<HierarchyNode> nodes,
+            Dictionary<int, string> locationLookup,
+            Dictionary<int, string> containerLookup)
+        {
+            return nodes.Select(node => CreateMissingContentDto(node, locationLookup, containerLookup)).ToList();
+        }
+
+        private StorageContentDTO CreateMissingContentDto(
+            HierarchyNode node,
+            Dictionary<int, string> locationLookup,
+            Dictionary<int, string> containerLookup)
+        {
+            var currentPath = ResolveReadablePath(node.CurrentPath, node.CurrentLocationId, locationLookup, containerLookup);
+            var defaultPath = ResolveReadablePath(node.DefaultPath, node.DefaultLocationId, locationLookup, containerLookup);
+
+            var storageContentDto = node.IsContainer
+                ? StorageContentFactory.Create((StorageContainer)node.Entity, currentPath, defaultPath)
+                : StorageContentFactory.Create((Item)node.Entity, currentPath);
+
+            storageContentDto.CurrentPath = currentPath;
+            storageContentDto.DefaultPath = defaultPath;
+
+            return storageContentDto;
+        }
+
+        private string ResolveReadablePath(
+            string? rawPath,
+            int? locationId,
+            Dictionary<int, string> locationLookup,
+            Dictionary<int, string> containerLookup)
+        {
+            string? locationName = null;
+            if (locationId.HasValue)
+            {
+                locationLookup.TryGetValue(locationId.Value, out locationName);
+            }
+
+            return pathsService.BuildReadablePath(rawPath, locationName, containerLookup);
         }
     }
 }

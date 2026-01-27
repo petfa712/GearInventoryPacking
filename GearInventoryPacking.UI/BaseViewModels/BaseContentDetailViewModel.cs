@@ -40,7 +40,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [ObservableProperty]
         private bool isListEmpty;
 
-        protected abstract IEnumerable<StorageContentDTO> GetVisibleContent(TEntity entity);
+        protected abstract Task<IEnumerable<StorageContentDTO>> GetVisibleContentAsync(TEntity entity);
         protected abstract Task<IEnumerable<StorageContentDTO>> GetMissingContentAsync(TEntity entity);
 
         [RelayCommand]
@@ -120,7 +120,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.LocationPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
                 return;
 
             await SafeExecuteAsync(async () =>
@@ -128,15 +128,39 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 await movementService.MoveContentAsync(
                     content.Id,
                     content.ContentType,
-                    content.DefaultContainer,
-                    content.DefaultLocation);
+                    content.DefaultContainerId,
+                    content.DefaultLocationId);
 
                 await NotificationService.ShowSnackbarAsync("Returned to Home location.");
 
-                bool shouldBecomeVisible = content.DefaultContainer == EntityId;
+                bool shouldBecomeVisible = content.DefaultContainerId == EntityId;
 
                 SyncListsAfterAction(content, shouldBecomeVisible);
 
+            }, "Failed to return container to home.");
+        }
+
+        [RelayCommand]
+        private async Task SendMisplacedContentHome(StorageContentDTO content)
+        {
+            if (content == null) return;
+
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
+                return;
+
+            var defaultContainerId = content.DefaultContainerId;
+
+            await SafeExecuteAsync(async () =>
+            {
+                await movementService.MoveContentAsync(
+                content.Id,
+                content.ContentType,
+                content.DefaultContainerId,
+                defaultContainerId == null ? content.DefaultLocationId : null);
+
+                await NotificationService.ShowSnackbarAsync($"{content.Name} returned home.");
+
+                SyncListsAfterAction(content, shouldBeVisible: false);
             }, "Failed to return container to home.");
         }
 
@@ -157,7 +181,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             var entityTypeName = EnumDescriptionConverter.Convert(EntityType) ?? string.Empty;
             Logger.LogInformation("Loading content for {entityTypeName} {EntityId}.", entityTypeName, EntityId);
 
-            var visibleRaw = GetVisibleContent(Entity);
+            var visibleRaw = await GetVisibleContentAsync(Entity);
             var missingRaw = await GetMissingContentAsync(Entity);
 
             var naturalSort = new NaturalStringComparer();

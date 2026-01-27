@@ -48,5 +48,8 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<bool> ValidateDatabaseSchemaAsync(string filePath);
         Task<bool> DoesLocationHaveContentAsync(int id);
         Task<bool> DoesContainerHaveContent(int id);
+        Task<Dictionary<int, string>> GetContainerNamesByIdsAsync(IEnumerable<int> ids);
+        Task<Dictionary<int, string>> GetLocationNamesByIdsAsync(IEnumerable<int> ids);
+        Task<string?> GetLocationNameByIdAsync(int? id);
     }
 }

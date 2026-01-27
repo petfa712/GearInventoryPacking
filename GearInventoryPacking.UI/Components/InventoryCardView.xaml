@@ -24,10 +24,24 @@
 
                     <HorizontalStackLayout Spacing="4" Margin="0,4,0,0"
                                            IsVisible="{Binding LocationName, Converter={StaticResource StringHasContentConverter}}">
-                        <Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>
+                        <Path Style="{StaticResource PinPathStyle}" 
+                              HeightRequest="12"
+                              WidthRequest="12"/>
+                        <!--<Label Text="📍" Style="{StaticResource ListLocationIconStyle}"/>-->
                         <Label Text="{Binding LocationName}" Style="{StaticResource ListLocationTextStyle}"/>
                     </HorizontalStackLayout>
 
+                    <HorizontalStackLayout Spacing="4" Margin="0,0,0,0"
+                                           IsVisible="{Binding IntendedHomeName, Converter={StaticResource StringHasContentConverter}}">
+                        <Path Style="{StaticResource WarningPathStyle}" 
+                              HeightRequest="12"
+                              WidthRequest="12"/>
+                        <!--<Label Text="⚠️" Style="{StaticResource ListWarningLocationTextStyle}" />-->
+                        <Label Text="Belongs in:" Style="{StaticResource ListWarningLocationTextStyle}" />
+                        <Label Text="{Binding IntendedHomeName}" 
+                               Style="{StaticResource ListWarningLocationTextStyle}" />
+                    </HorizontalStackLayout>
+                    
                     <FlexLayout BindableLayout.ItemsSource="{Binding Tags}"
                                 Wrap="Wrap"
                                 Direction="Row"

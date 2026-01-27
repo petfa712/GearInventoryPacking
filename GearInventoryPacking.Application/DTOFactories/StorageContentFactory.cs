@@ -8,7 +8,7 @@ namespace GearInventoryPacking.Application.DTOFactories
 {
     public static class StorageContentFactory
     {
-        public static StorageContentDTO Create(StorageContainer container, string? locationPath = null)
+        public static StorageContentDTO Create(StorageContainer container, string? currentPath = null, string? defaultPath = null)
         {
             ArgumentNullException.ThrowIfNull(container);
 
@@ -19,16 +19,20 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Id = container.Id,
                 Name = container.Name ?? "Unnamed Container",
                 Subtitle = container.Description ?? string.Empty,
-                LocationPath = locationPath ?? string.Empty,
+                CurrentPath = currentPath ?? string.Empty,
+                DefaultPath = defaultPath ?? string.Empty,
+                RawDefaultPath = container.DefaultPath ?? string.Empty,
                 IconDisplay = "📦",
                 ContentType = InventoryContentType.Container,
-                DefaultContainer = container.DefaultParentContainerId,
-                DefaultLocation = container.DefaultStorageLocationId,
+                DefaultContainerId = container.DefaultParentContainerId,
+                DefaultLocationId = container.DefaultStorageLocationId,
+                CurrentContainerId = container.CurrentParentContainerId,
+                CurrentLocationId = container.CurrentStorageLocationId,
                 Tags = tags
             };
         }
 
-        public static StorageContentDTO Create(Item item, string? locationPath = null)
+        public static StorageContentDTO Create(Item item, string? currentPath = null, string? defaultPath = null)
         {
             ArgumentNullException.ThrowIfNull(item);
 
@@ -39,11 +43,15 @@ namespace GearInventoryPacking.Application.DTOFactories
                 Id = item.Id,
                 Name = item.Name ?? "Unnamed Item",
                 Subtitle = item.Description ?? string.Empty,
-                LocationPath = locationPath ?? string.Empty,
+                CurrentPath = currentPath ?? string.Empty,
+                DefaultPath = defaultPath ?? string.Empty,
+                RawDefaultPath = item.DefaultPath ?? string.Empty,
                 IconDisplay = "🥾",//"🧭",
                 ContentType = InventoryContentType.Item,
-                DefaultContainer = item.DefaultContainerId,
-                DefaultLocation = item.DefaultStorageLocationId,
+                DefaultContainerId = item.DefaultContainerId,
+                DefaultLocationId = item.DefaultStorageLocationId,
+                CurrentContainerId = item.CurrentContainerId,
+                CurrentLocationId = item.CurrentStorageLocationId,
                 Tags = tags
             };
         }

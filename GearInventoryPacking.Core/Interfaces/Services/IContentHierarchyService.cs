@@ -6,6 +6,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
 {
     public interface IContentHierarchyService
     {
+        Task AddPathsToMisplacedContentAsync(IEnumerable<StorageContentDTO> dtos);
         Task<IEnumerable<StorageContentDTO>> DetermineMissingContentAsync(
             IEnumerable<StorageContainer> containers,
             IEnumerable<Item> items,

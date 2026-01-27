@@ -1,6 +1,5 @@
 ﻿using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
-using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -101,32 +100,18 @@ namespace GearInventoryPacking.Application
             return await inventoryRepository.DoesLocationHaveContentAsync(id);
         }
 
-        public IEnumerable<StorageContentDTO> GetContentVisibleInLocation(StorageLocation location)
+        public async Task<IEnumerable<StorageContentDTO>> GetContentVisibleInLocationAsync(StorageLocation location)
         {
-            ArgumentNullException.ThrowIfNull(location);
+            ArgumentNullException.ThrowIfNull(location, nameof(StorageLocation));
 
-            List<StorageContentDTO> visibleContent = [];
+            List<StorageContentDTO> visibleContent = MapToInitialDtos(location);
 
-            var visibleContainers = location.CurrentContainers?
-                .Where(c => c.CurrentParentContainerId == null)
-                ?? [];
-
-            var childContainers = visibleContainers
-                .Select(c => StorageContentFactory.Create(c)).ToList();
-
-            visibleContent.AddRange(childContainers);
-
-            var visibleItems = location.CurrentItems?
-                .Where(i => i.CurrentContainerId == null)
-                ?? [];
-
-            var childItems = visibleItems.Select(i => StorageContentFactory.Create(i)).ToList();
-            visibleContent.AddRange(childItems);
+            await contentHierarchyService.AddPathsToMisplacedContentAsync(visibleContent);
 
             return visibleContent;
         }
 
-        public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocation(StorageLocation location)
+        public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocationAsync(StorageLocation location)
         {
             ArgumentNullException.ThrowIfNull(location);
 
@@ -140,7 +125,21 @@ namespace GearInventoryPacking.Application
                 !node.CurrentLocationId.HasValue ||
                 node.CurrentLocationId.Value != location.Id
             );
+        }
 
+        private static List<StorageContentDTO> MapToInitialDtos(StorageLocation location)
+        {
+            var childContainers = location.CurrentContainers?
+                .Where(c => c.CurrentParentContainerId == null)
+                .Select(c => StorageContentFactory.Create(c))
+                .ToList();
+
+            var childItems = location.CurrentItems?
+                .Where(i => i.CurrentContainerId == null)
+                .Select(i => StorageContentFactory.Create(i))
+                .ToList();
+
+            return [.. childContainers, .. childItems];
         }
     }
 }

@@ -5,12 +5,15 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
-    public abstract partial class AppViewModel : ObservableValidator
+    public abstract partial class AppViewModel(ILogger logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService) : ObservableValidator
     {
-        protected readonly ILogger Logger;
-        protected readonly IDialogService DialogService;
-        protected readonly INavigationService NavigationService;
-        protected readonly INotificationService NotificationService;
+        protected readonly ILogger Logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        protected readonly IDialogService DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        protected readonly INavigationService NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
+        protected readonly INotificationService NotificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotBusy))]
@@ -23,18 +26,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private void ToggleSettings() => IsSettingsOpen = !IsSettingsOpen;
 
         public bool IsNotBusy => !IsBusy;
-
-        protected AppViewModel(ILogger logger,
-            IDialogService dialogService,
-            INavigationService navigationService,
-            INotificationService notificationService)
-        {
-            Logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
-            NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
-            NotificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
-
-        }
 
         public virtual Task OnAppearingAsync()
         {
