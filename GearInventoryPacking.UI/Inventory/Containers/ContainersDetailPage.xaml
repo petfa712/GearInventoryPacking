@@ -340,11 +340,10 @@
                                                 <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
                                             </DataTrigger>
                                             <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="False">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                                <Setter Property="Opacity" Value="0.3" />
+                                                <Setter Property="Opacity" Value="0.5" />
                                             </DataTrigger>
                                             <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="True">
-                                                <Setter Property="IsEnabled" Value="True" />
+                                                <Setter Property="Opacity" Value="1" />
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
