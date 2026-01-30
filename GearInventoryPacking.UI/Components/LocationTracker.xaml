@@ -1,5 +1,6 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:GearInventoryPacking.Core.Domain;assembly=GearInventoryPacking.Core"
              x:Class="GearInventoryPacking.UI.Components.LocationTracker"
              x:Name="this">
 
@@ -16,18 +17,41 @@
                      WidthRequest="1.5" HorizontalOptions="Center" VerticalOptions="Fill"
                      Margin="-8,5,0,2" Color="{DynamicResource TextSecondaryColor}"
                      IsVisible="{Binding IsInCorrectLocation, Source={x:Reference this}, Converter={StaticResource InvertedBoolConverter}}" />
-            
+
             <Border Style="{StaticResource SmallIconBorderStyle}"
                     VerticalOptions="Start"
-                    Margin="0,5,0,0">
-                    <Path Style="{StaticResource PinPathStyle}"
-                          HorizontalOptions="Center"/>
+                    Margin="0,2,0,0">
+                <Path Style="{StaticResource PinPathStyle}"
+                      HorizontalOptions="Center"/>
             </Border>
 
-            <VerticalStackLayout Grid.Row="0" Grid.Column="1" VerticalOptions="Center">
-                <Label LineBreakMode="WordWrap" FontSize="14" Text="{Binding CurrentPath, Source={x:Reference this}}" 
-                                  FontAttributes="Bold" />
-            </VerticalStackLayout>
+            <FlexLayout Grid.Row="0" Grid.Column="1" 
+                        Direction="Row" 
+                    Wrap="Wrap" 
+                    AlignItems="Center"
+                    BindableLayout.ItemsSource="{Binding CurrentPathNodes, Source={x:Reference this}}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:PathNode">
+                        <HorizontalStackLayout VerticalOptions="Center">
+                            <Label Text="{Binding Name}" 
+                                   FontSize="14" 
+                                   FontAttributes="Bold"
+                                   TextColor="{DynamicResource TextPrimaryColor}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer 
+                                        Command="{Binding Source={x:Reference this}, Path=NavigateCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Text=">" 
+                                   IsVisible="{Binding IsLast, Converter={StaticResource InvertedBoolConverter}}" 
+                                   Margin="6,0"
+                                   TextColor="{DynamicResource TextSecondaryColor}"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
 
             <Border Grid.Row="0" Grid.Column="2" 
                     Style="{StaticResource ReturnHomeBorderStyle}"
@@ -53,14 +77,43 @@
                           VerticalOptions="Center"/>
                 </Border>
 
-                <Label Grid.Column="1" LineBreakMode="WordWrap" FontSize="14" VerticalOptions="Center">
-                    <Label.FormattedText>
-                        <FormattedString>
-                            <Span Text="Belongs in: " TextColor="{DynamicResource TextSecondaryColor}" />
-                            <Span Text="{Binding DefaultPath, Source={x:Reference this}}" TextColor="{DynamicResource TextPrimaryColor}" />
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
+
+                <FlexLayout Grid.Column="1" 
+                            Wrap="Wrap" 
+                            Direction="Row" 
+                            AlignItems="Center" 
+                            JustifyContent="Start"
+                            BindableLayout.ItemsSource="{Binding DefaultPathNodes, Source={x:Reference this}}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:PathNode">
+                            <HorizontalStackLayout VerticalOptions="Center">
+
+                                <Label Text="Belongs in: " 
+                                       IsVisible="{Binding IsFirst}"
+                                       FontSize="14" 
+                                       TextColor="{DynamicResource TextSecondaryColor}" 
+                                       Margin="0,0,4,0"
+                                       VerticalOptions="Center"/>
+                                
+                                <Label Text="{Binding Name}" 
+                                       FontSize="14" 
+                                       TextColor="{DynamicResource TextPrimaryColor}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer 
+                                            Command="{Binding Source={x:Reference this}, Path=NavigateCommand}" 
+                                            CommandParameter="{Binding .}"/>
+                                    </Label.GestureRecognizers>
+                                </Label>
+
+                                <Label Text=">"
+                                       IsVisible="{Binding IsLast, Converter={StaticResource InvertedBoolConverter}}" 
+                                       Margin="6,0"
+                                       TextColor="{DynamicResource TextSecondaryColor}" 
+                                       VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
             </Grid>
         </Grid>
     </VerticalStackLayout>

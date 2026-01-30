@@ -65,8 +65,8 @@
                             
                                                    <components:LocationTracker 
                                                        HeaderText="Location"
-                                                       CurrentPath="{Binding CurrentLocationPathDisplay}"
-                                                       DefaultPath="{Binding DefaultLocationPathDisplay}"
+                                                       CurrentPathNodes="{Binding CurrentLocationPathDisplay}"
+                                                       DefaultPathNodes="{Binding DefaultLocationPathDisplay}"
                                                        IsInCorrectLocation="{Binding IsInCorrectLocation}"
                                                        ReturnHomeCommand="{Binding ReturnToHomeCommand}" />
 

@@ -1,5 +1,6 @@
 ﻿using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
@@ -123,18 +124,18 @@ namespace GearInventoryPacking.Application
             return await repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
         }
 
-        public async Task<string> GetReadableCurrentPathAsync(StorageContainer container)
+        public async Task<List<PathNode>> GetReadableCurrentPathAsync(StorageContainer container)
         {
             ArgumentNullException.ThrowIfNull(container);
 
-            return await pathsService.GetReadablePathAsync(container.CurrentStorageLocationId, container.CurrentPath, container.Id, excludeSelf: true);
+            return await pathsService.GetReadablePathNodesAsync(container.CurrentStorageLocationId, container.CurrentPath, container.Id, excludeSelf: true);
         }
 
-        public async Task<string> GetReadableDefaultPathAsync(StorageContainer container)
+        public async Task<List<PathNode>> GetReadableDefaultPathAsync(StorageContainer container)
         {
             ArgumentNullException.ThrowIfNull(container);
 
-            return await pathsService.GetReadablePathAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id, excludeSelf: true);
+            return await pathsService.GetReadablePathNodesAsync(container.DefaultStorageLocationId, container.DefaultPath, container.Id, excludeSelf: true);
         }
 
         public async Task<List<TagDTO>> GetAllTagsAsync()

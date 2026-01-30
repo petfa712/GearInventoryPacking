@@ -120,7 +120,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.DefaultPath))
                 return;
 
             await SafeExecuteAsync(async () =>
@@ -132,8 +132,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
                     content.DefaultLocationId);
 
                 await NotificationService.ShowSnackbarAsync("Returned to Home location.");
-
-                bool shouldBecomeVisible = content.DefaultContainerId == EntityId;
+                
+                bool shouldBecomeVisible = (EntityType == InventoryContentType.Container && content.DefaultContainerId == EntityId) || 
+                (EntityType == InventoryContentType.Location && content.DefaultContainerId == null && content.DefaultLocationId == EntityId);
 
                 SyncListsAfterAction(content, shouldBecomeVisible);
 
@@ -145,7 +146,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         {
             if (content == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.CurrentPath))
+            if (!await DialogService.ReturnContainerToHomeAsync(content.Name, content.DefaultPath))
                 return;
 
             var defaultContainerId = content.DefaultContainerId;
@@ -167,9 +168,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [RelayCommand]
         protected void SwitchTab(string tabName)
         {
-            var isSwitchToEmptyMissingTab = !IsMissingTabActive && !HasMissingContent;
-            if (isSwitchToEmptyMissingTab) return;
-
             IsMissingTabActive = tabName == "Missing";
         }
 
@@ -242,6 +240,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 missingContentList.Remove(content);
                 DisplayContentList.Remove(content);
                 OnPropertyChanged(nameof(IsFabVisible));
+                OnPropertyChanged(nameof(HasMissingContent));
                 IsListEmpty = DisplayContentList.Count == 0;
             });
         }

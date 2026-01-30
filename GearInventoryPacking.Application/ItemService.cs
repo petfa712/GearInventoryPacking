@@ -7,6 +7,7 @@ using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using GearInventoryPacking.Core.Domain;
 
 namespace GearInventoryPacking.Application
 {
@@ -101,18 +102,18 @@ namespace GearInventoryPacking.Application
             return tags.Select(t => TagFactory.Create(t)).ToList();
         }
 
-        public async Task<string> GetReadableCurrentPathAsync(Item item)
+        public async Task<List<PathNode>> GetReadableCurrentPathAsync(Item item)
         {
             ArgumentNullException.ThrowIfNull(item);
 
-            return await pathsService.GetReadablePathAsync(item.CurrentStorageLocationId, item.CurrentPath, item.Id);
+            return await pathsService.GetReadablePathNodesAsync(item.CurrentStorageLocationId, item.CurrentPath, item.Id);
         }
 
-        public async Task<string> GetReadableDefaultPathAsync(Item item)
+        public async Task<List<PathNode>> GetReadableDefaultPathAsync(Item item)
         {
             ArgumentNullException.ThrowIfNull(item);
 
-            return await pathsService.GetReadablePathAsync(item.DefaultStorageLocationId, item.DefaultPath, item.Id);
+            return await pathsService.GetReadablePathNodesAsync(item.DefaultStorageLocationId, item.DefaultPath, item.Id);
         }
 
         public async Task<bool> IsItemNameDuplicateAsync(string name, int id)
