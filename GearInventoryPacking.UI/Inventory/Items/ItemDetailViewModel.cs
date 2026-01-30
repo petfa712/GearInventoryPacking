@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.UI.Components;
 using GearInventoryPacking.Application.DTOFactories;
-using System.Net.Mime;
+using GearInventoryPacking.Core.Domain;
 
 namespace GearInventoryPacking.UI.Inventory.Items
 {
@@ -62,9 +62,9 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private TagLogicHelper tagHelper = new();
 
         [ObservableProperty]
-        private string currentLocationPathDisplay = string.Empty;
+        private List<PathNode> currentLocationPathDisplay = [];
         [ObservableProperty]
-        private string defaultLocationPathDisplay = string.Empty;
+        private List<PathNode> defaultLocationPathDisplay = [];
 
         [ObservableProperty]
         private string pageTitle = string.Empty;
@@ -312,7 +312,9 @@ namespace GearInventoryPacking.UI.Inventory.Items
         {
             if (currentItem == null) return;
 
-            if (!await DialogService.ReturnItemToHomeAsync(currentItem.Name, DefaultLocationPathDisplay))
+            var defaultLocationPathString = string.Join(" > ", DefaultLocationPathDisplay.Select(n => n.Name));
+
+            if (!await DialogService.ReturnItemToHomeAsync(currentItem.Name, defaultLocationPathString))
                 return;
 
             await SafeExecuteAsync(async () =>

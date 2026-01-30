@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Storage;
 
 namespace GearInventoryPacking.Core.Interfaces.Services
@@ -12,11 +13,11 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<bool> IsContainerNameDuplicateAsync(string name, int id);
         Task<StorageContainer> GetContainerWithContentAsync(int id);
         Task<List<StorageContainer>> GetFreshContainerListAsync();
-        Task<string> GetReadableDefaultPathAsync(StorageContainer container);
-        Task<string> GetReadableCurrentPathAsync(StorageContainer container);
         Task<List<TagDTO>> GetAllTagsAsync();
         Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container, IEnumerable<TagDTO> tags);
         Task<bool> DoesContainerHaveContentAsync(int id);
         Task<List<StorageContentDTO>> GetContentVisibleInContainerAsync(StorageContainer container);
+        Task<List<PathNode>> GetReadableDefaultPathAsync(StorageContainer container);
+        Task<List<PathNode>> GetReadableCurrentPathAsync(StorageContainer container);
     }
 }

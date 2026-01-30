@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Application.DTOFactories;
+using GearInventoryPacking.Core.Domain;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
@@ -82,9 +83,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private string duplicateNameWarning = string.Empty;
 
         [ObservableProperty]
-        private string defaultLocationPathDisplay = string.Empty;
+        private List<PathNode> defaultLocationPathDisplay = [];
         [ObservableProperty]
-        private string currentLocationPathDisplay = string.Empty;
+        private List<PathNode> currentLocationPathDisplay = [];
         [ObservableProperty]
         private Color statusBackgroundColor = Colors.Transparent;
         [ObservableProperty]
@@ -336,7 +337,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         {
             if (currentContainer == null) return;
 
-            if (!await DialogService.ReturnContainerToHomeAsync(currentContainer.Name, DefaultLocationPathDisplay))
+            var defaultLocationPathString = string.Join(" > ", DefaultLocationPathDisplay.Select(n => n.Name));
+
+            if (!await DialogService.ReturnContainerToHomeAsync(currentContainer.Name, defaultLocationPathString))
                 return;
 
             await SafeExecuteAsync(async () =>

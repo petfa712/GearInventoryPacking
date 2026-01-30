@@ -42,12 +42,14 @@ namespace GearInventoryPacking.Application
 
             foreach (var dto in misplaced)
             {
-                string? rootName = null;
+                string? locationName = null;
                 if (dto.DefaultLocationId.HasValue)
-                    locationLookup.TryGetValue(dto.DefaultLocationId.Value, out rootName);
+                {
+                    locationLookup.TryGetValue(dto.DefaultLocationId.Value, out locationName);
+                }
 
                 int? containerSelfId = dto.ContentType == InventoryContentType.Container ? dto.Id : null;
-                dto.DefaultPath = pathsService.BuildReadablePath(dto.RawDefaultPath, rootName, containerLookup, excludeId: containerSelfId);
+                dto.DefaultPath = pathsService.BuildReadablePath(dto.RawDefaultPath, dto.DefaultLocationId, locationName, containerLookup, excludeId: containerSelfId);
             }
         }
 
@@ -168,7 +170,7 @@ namespace GearInventoryPacking.Application
                 locationLookup.TryGetValue(locationId.Value, out locationName);
             }
 
-            return pathsService.BuildReadablePath(rawPath, locationName, containerLookup, excludeId);
+            return pathsService.BuildReadablePath(rawPath, locationId, locationName, containerLookup, excludeId);
         }
     }
 }
