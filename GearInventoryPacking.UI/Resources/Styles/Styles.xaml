@@ -543,7 +543,7 @@
         <Setter Property="HeightRequest" Value="32" />
         <Setter Property="WidthRequest" Value="32" />
         <Setter Property="Padding" Value="5" />
-        <Setter Property="VerticalOptions" Value="Start"/>
+        <Setter Property="VerticalOptions" Value="Center"/>
     </Style>
     
     <!-- NAVIGATION BAR STYLES -->
