@@ -56,6 +56,5 @@ public partial class InventoryCardView : ContentView
     {
         InitializeComponent();
 
-        this.SetDynamicResource(LeftSwipeColorProperty, "AccentColor");
     }
 }

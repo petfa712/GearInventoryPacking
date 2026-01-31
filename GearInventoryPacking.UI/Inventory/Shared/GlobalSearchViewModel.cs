@@ -141,17 +141,17 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         }
 
         [RelayCommand]
-        private async Task MoveEntity(StorageContentDTO content)
+        private async Task MoveEntity(StorageContentDTO entity)
         {
-            if (content == null) return;
-            await NavigationService.GoToMoveContentAsync(content.Id, content.ContentType);
+            if (entity == null) return;
+            await NavigationService.GoToMoveContentAsync(entity.Id, entity.ContentType);
         }
 
         [RelayCommand]
-        private async Task GoToEditLocation(StorageContentDTO content)
+        private async Task GoToEditLocation(StorageContentDTO entity)
         {
-            if (content == null) return;
-            await NavigationService.GoToEditLocationAsync(content.Id);
+            if (entity == null) return;
+            await NavigationService.GoToEditLocationAsync(entity.Id);
         }
 
         protected override async Task GoBack()

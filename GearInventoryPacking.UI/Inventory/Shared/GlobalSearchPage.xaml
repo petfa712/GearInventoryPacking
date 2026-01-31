@@ -4,13 +4,47 @@
              xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Shared"
              xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:enums="clr-namespace:GearInventoryPacking.Core.Domain.Enums;assembly=GearInventoryPacking.Core"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
              x:Class="GearInventoryPacking.UI.Inventory.Shared.GlobalSearchPage"
              x:DataType="vm:GlobalSearchViewModel"
+             x:Name="SearchPage"
              Title="Search inventory"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False"
              Shell.PresentationMode="ModalAnimated">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="LocationTemplate" x:DataType="dto:StorageContentDTO">
+            <components:InventoryCardView 
+                Title="{Binding Name}"
+                Description="{Binding Subtitle}"
+                Icon="{Binding IconDisplay}"
+                Tags="{Binding Tags}"
+                TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" 
+                RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=DeleteContentCommand}"
+                LeftSwipeText="Edit"
+                LeftSwipeColor="{DynamicResource PrimaryColor}"
+                LeftSwipeCommand="{Binding Source={x:Reference SearchPage}, Path=BindingContext.GoToEditLocationCommand}" />
+        </DataTemplate>
 
+        <DataTemplate x:Key="DefaultTemplate" x:DataType="dto:StorageContentDTO">
+            <components:InventoryCardView 
+                Title="{Binding Name}"
+                Description="{Binding Subtitle}"
+                Icon="{Binding IconDisplay}"
+                Tags="{Binding Tags}"
+                TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" 
+                RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=DeleteContentCommand}"
+                LeftSwipeText="Move"
+                LeftSwipeColor="{DynamicResource AccentColor}"
+                LeftSwipeCommand="{Binding Source={x:Reference SearchPage}, Path=BindingContext.MoveEntityCommand}" />
+        </DataTemplate>
+
+        <helpers:InventoryTemplateSelector x:Key="InventorySelector"
+                                     LocationTemplate="{StaticResource LocationTemplate}"
+                                     DefaultTemplate="{StaticResource DefaultTemplate}" />
+    </ContentPage.Resources>
+    
     <Grid>
         <Grid RowDefinitions="Auto, *, Auto">
 
@@ -24,7 +58,8 @@
             <CollectionView Grid.Row="1"
                             ItemsSource="{Binding FilteredContent}"
                             SelectionMode="None"
-                            Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+                            Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}"
+                            ItemTemplate="{StaticResource InventorySelector}">
 
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
@@ -41,31 +76,7 @@
 
                 <CollectionView.Footer>
                     <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
-                </CollectionView.Footer>
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="dto:StorageContentDTO">
-                        <components:InventoryCardView 
-                            Title="{Binding Name}"
-                            Description="{Binding Subtitle}"
-                            Icon="{Binding IconDisplay}"                            
-                            Tags="{Binding Tags}"
-                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEntityDetailCommand}" 
-                            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=DeleteContentCommand}"
-                            LeftSwipeText="Move"
-                            LeftSwipeColor="{DynamicResource AccentColor}"
-                            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=MoveEntityCommand}">
-                            <components:InventoryCardView.Triggers>
-                            <DataTrigger TargetType="components:InventoryCardView" 
-                                             Binding="{Binding ContentType}" Value="Location" >
-                                <Setter Property="LeftSwipeText" Value="Edit" />
-                                    <Setter Property="LeftSwipeColor" Value="{DynamicResource PrimaryColor}" />
-                                    <Setter Property="LeftSwipeCommand" Value="{Binding Source={RelativeSource AncestorType={x:Type vm:GlobalSearchViewModel}}, Path=GoToEditLocationCommand}" />
-                                </DataTrigger>
-                            </components:InventoryCardView.Triggers>
-                        </components:InventoryCardView>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
+                </CollectionView.Footer>             
             </CollectionView>
 
             <components:BackBottomBarView Grid.Row="2" />

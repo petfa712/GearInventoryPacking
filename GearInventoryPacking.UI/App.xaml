@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="Resources/Styles/ThemeLight.xaml" />
                 <ResourceDictionary Source="Resources/Styles/ThemeDark.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/InventoryTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
             
                 <!-- CONVERTERS (Must be here to avoid XamlParseException) -->

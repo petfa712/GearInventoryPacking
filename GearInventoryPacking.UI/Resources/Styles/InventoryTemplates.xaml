@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+                    xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
+                    xmlns:local="clr-namespace:GearInventoryPacking.UI.Helpers">
+    
+    <DataTemplate x:Key="MissingTabTemplate" x:DataType="dto:StorageContentDTO">
+        <components:InventoryCardView 
+            Title="{Binding Name}"
+            Description="{Binding Subtitle}"
+            Icon="{Binding IconDisplay}"
+            Tags="{Binding Tags}"
+            LeftSwipeText="Return home"
+            LeftSwipeColor="{DynamicResource PrimaryColor}"
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ReturnContentHomeCommand}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}"
+            LocationName="{Binding CurrentPath}" 
+            IntendedHomeName="{Binding DefaultPath}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="MisplacedItemTemplate" x:DataType="dto:StorageContentDTO">
+        <components:InventoryCardView 
+            Title="{Binding Name}"
+            Description="{Binding Subtitle}"
+            Icon="{Binding IconDisplay}"
+            Tags="{Binding Tags}"
+            LeftSwipeText="Return home"
+            LeftSwipeColor="{DynamicResource PrimaryColor}"
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SendMisplacedContentHomeCommand}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}"
+            IntendedHomeName="{Binding DefaultPath}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="NormalItemTemplate" x:DataType="dto:StorageContentDTO">
+        <components:InventoryCardView 
+            Title="{Binding Name}"
+            Description="{Binding Subtitle}"
+            Icon="{Binding IconDisplay}"
+            Tags="{Binding Tags}"
+            LeftSwipeText="Move"
+            LeftSwipeColor="{DynamicResource AccentColor}"
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.MoveContentCommand}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}" />
+    </DataTemplate>
+
+    <local:ContentTabSelector x:Key="ContentSelector"
+                              MisplacedTemplate="{StaticResource MisplacedItemTemplate}"
+                              NormalTemplate="{StaticResource NormalItemTemplate}" />
+
+</ResourceDictionary>

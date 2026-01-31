@@ -51,6 +51,8 @@
                         ContentMargin="0"
                         TapCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=GoToViewContainerCommand}"
                         LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=MoveContainerCommand}"
+                        LeftSwipeColor="{DynamicResource AccentColor}"
+                        LeftSwipeText="Move"
                         RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type inv:ContainersListViewModel}}, Path=DeleteContainerCommand}" />
                 </DataTemplate>
             </CollectionView.ItemTemplate>

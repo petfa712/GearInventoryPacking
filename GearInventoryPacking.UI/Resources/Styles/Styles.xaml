@@ -535,7 +535,7 @@
     
     <!-- MOVE BUTTON -->
     <Style x:Key="MoveContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
-        <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
     </Style>
    
     <!-- DELETE BUTTON -->
@@ -595,12 +595,13 @@
     </Style>
 
     <Style x:Key="EditPencilPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
-        <Setter Property="Stroke" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}" />
         <Setter Property="Data" Value="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z M15 5l4 4" />
     </Style>
 
     <Style x:Key="MoveBoxPathStyle" TargetType="Path" BasedOn="{StaticResource BaseIconPathStyle}">
-        <Setter Property="Stroke" Value="{DynamicResource CardBackgroundColor}" />
+        <Setter Property="Stroke" Value="{DynamicResource AccentColor}" />
+        <Setter Property="Opacity" Value="1" />
         <Setter Property="Data" Value="M21 8v13H3V8 M1 3h22v5H1z M8 15h8 M13 12l3 3-3 3" />
     </Style>
 
