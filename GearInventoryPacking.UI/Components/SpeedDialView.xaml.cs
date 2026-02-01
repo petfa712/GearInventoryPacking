@@ -4,6 +4,8 @@ namespace GearInventoryPacking.UI.Components
 {
     public partial class SpeedDialView : ContentView
     {
+        private CancellationTokenSource? cancellationTokenSource;
+
         public static readonly BindableProperty IsOpenedProperty =
             BindableProperty.Create(nameof(IsOpened), typeof(bool), typeof(SpeedDialView), false, propertyChanged: OnIsOpenedChanged);
 
@@ -71,14 +73,22 @@ namespace GearInventoryPacking.UI.Components
 
         private async Task AnimateState(bool opened)
         {
+            cancellationTokenSource?.Cancel();
+            cancellationTokenSource = new CancellationTokenSource();
+            var cancellationToken = cancellationTokenSource.Token;
+
             if (MainFab == null || ContainerRow == null || ItemRow == null || BringRow == null || LocationRow == null)
                 return;
+
+            MainFab.CancelAnimations();
+            ItemRow.CancelAnimations();
+            ContainerRow.CancelAnimations();
+            BringRow.CancelAnimations();
+            LocationRow.CancelAnimations();
 
             uint duration = 250;
             double rotation = opened ? 135 : 0;
 
-            // 1. Rotate Main Button (+ to x)
-            _ = MainFab.RotateTo(rotation, duration, Easing.CubicInOut);
             ContainerRow.IsVisible = ItemRow.IsVisible = true;
 
             var activeRows = new List<View>();
@@ -96,29 +106,17 @@ namespace GearInventoryPacking.UI.Components
                     row.TranslationX = 30;
                 }
 
-                // 2. Staggered Pop-up and Slide-in
-                await Task.WhenAll(
-                    ItemRow.FadeTo(1, duration),
-                    ItemRow.ScaleTo(1, duration, Easing.CubicOut),
-                    ItemRow.TranslateTo(0, 0, duration, Easing.CubicOut)
-                );
-
-                await Task.Delay(50);
-                await Task.WhenAll(
-                    ContainerRow.FadeTo(1, duration),
-                    ContainerRow.ScaleTo(1, duration, Easing.CubicOut),
-                    ContainerRow.TranslateTo(0, 0, duration, Easing.CubicOut)
-                );
-
-                await Task.Delay(50);
-                await Task.WhenAll(
-                    BringRow.FadeTo(1, duration),
-                    BringRow.ScaleTo(1, duration, Easing.CubicOut),
-                    BringRow.TranslateTo(0, 0, duration, Easing.CubicOut),
-                    LocationRow.FadeTo(1, duration),
-                    LocationRow.ScaleTo(1, duration, Easing.CubicOut),
-                    LocationRow.TranslateTo(0, 0, duration, Easing.CubicOut)                    
-                );
+                try
+                {
+                    // 1. Rotate Main Button (+ to x)
+                    _ = MainFab.RotateTo(rotation, duration, Easing.CubicInOut);
+                    await AnimateRow(ItemRow, duration, cancellationToken);
+                    await Task.Delay(5, cancellationToken);
+                    await AnimateRow(ContainerRow, duration, cancellationToken);
+                    await Task.Delay(5, cancellationToken);
+                    await Task.WhenAll(AnimateRow(BringRow, duration, cancellationToken), AnimateRow(LocationRow, duration, cancellationToken));
+                }
+                catch (OperationCanceledException) { /* Animation pivoted, ignore */ }
             }
             else
             {
@@ -140,6 +138,17 @@ namespace GearInventoryPacking.UI.Components
                     LocationRow.TranslateTo(30, 0, duration / 2)
                 );
             }
+        }
+
+        private Task AnimateRow(View row, uint duration, CancellationToken token)
+        {
+            if (token.IsCancellationRequested || row == null) return Task.CompletedTask;
+
+            return Task.WhenAll(
+                row.FadeTo(1, duration),
+                row.ScaleTo(1, duration, Easing.CubicOut),
+                row.TranslateTo(0, 0, duration, Easing.CubicOut)
+            );
         }
     }
 }
