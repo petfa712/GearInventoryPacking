@@ -2,7 +2,6 @@
 using GearInventoryPacking.UI.Inventory.Items;
 using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
-using GearInventoryPacking.UI.Menus;
 
 namespace GearInventoryPacking.UI
 {

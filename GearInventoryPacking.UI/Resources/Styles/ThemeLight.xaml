@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    xmlns:toolkit="clr-namespace:CommunityToolkit.Maui.Core;assembly=CommunityToolkit.Maui.Core"
                     x:Class="GearInventoryPacking.UI.Resources.Styles.ThemeLight">
 
     <!-- THEME: DEEP TEAL & AMBER (Material Design) -->
@@ -14,6 +15,11 @@
     <!-- White Input Fields -->
     <Color x:Key="TabContainerColor">#E0E0E0</Color>
     <!-- Divider/Container Grey -->
+
+    <toolkit:StatusBarStyle x:Key="SystemBarIconStyle">DarkContent</toolkit:StatusBarStyle>
+    <toolkit:NavigationBarStyle x:Key="NavBarIconStyle">DarkContent</toolkit:NavigationBarStyle>
+
+    <Color x:Key="SystemBarBackgroundColor">White</Color>
 
     <!-- Text -->
     <!-- Primary Text: High Emphasis (87% Black) -->

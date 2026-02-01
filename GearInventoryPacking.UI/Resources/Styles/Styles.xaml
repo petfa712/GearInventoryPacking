@@ -3,6 +3,8 @@
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:android="clr-namespace:CommunityToolkit.Maui.PlatformConfiguration.AndroidSpecific;assembly=CommunityToolkit.Maui"
+    xmlns:behaviors="clr-namespace:CommunityToolkit.Maui.Behaviors;assembly=CommunityToolkit.Maui"
     xmlns:helper="clr-namespace:GearInventoryPacking.UI.Helpers">
 
     <!-- ============================================================= -->
@@ -13,6 +15,9 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
         <Setter Property="Shell.BackgroundColor" Value="{DynamicResource PrimaryColor}" />
         <Setter Property="Shell.TitleColor" Value="{DynamicResource TextInverseColor}" />
+        <Setter Property="android:NavigationBar.Color" Value="{DynamicResource PageBackgroundColor}" />
+        <Setter Property="android:NavigationBar.Style" Value="{DynamicResource NavBarIconStyle}" />
+        <Setter Property="behaviors:StatusBarBehavior.StatusBarColor" Value="{DynamicResource PrimaryColor}" />
     </Style>
 
     <Style x:Key="PageBusyIndicatorStyle" TargetType="ActivityIndicator">
@@ -307,6 +312,21 @@
         <Setter Property="Shadow" Value="{DynamicResource CardShadow}" />
     </Style>
 
+    <Style x:Key="OuterCardStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 12"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="BackgroundColor" Value="{DynamicResource Transparent}"/>
+        <Setter Property="Shadow" Value="{DynamicResource CardShadow}" />
+    </Style>
+
+    <Style x:Key="InnerCardStyle" TargetType="Border">
+        <Setter Property="StrokeThickness" Value="0"/>
+        <Setter Property="Padding" Value="15"/>
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}"/>
+        <Setter Property="Shadow" Value="{x:Null}" />
+    </Style>
+
     <!-- #######  3.LIST RELATED STYLES ######## -->
 
     <!-- LIST FOOTER -->
@@ -480,7 +500,7 @@
     </Style>
     <!-- BOTTOM BAR CONTAINER -->
     <Style x:Key="BottomBarContainerStyle" TargetType="Grid">
-        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackgroundColor}" />
         <Setter Property="HeightRequest" Value="40" />
         <Setter Property="VerticalOptions" Value="End" />
         <Setter Property="Shadow" Value="{DynamicResource BottomBarShadow}" />
@@ -529,13 +549,11 @@
 
     <!-- EDIT BUTTON -->
     <Style x:Key="EditContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
-        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
         <Setter Property="HorizontalOptions" Value="End" />
     </Style>
     
     <!-- MOVE BUTTON -->
     <Style x:Key="MoveContainerStyle" TargetType="Border" BasedOn="{StaticResource IconContainerStyle}">
-        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackgroundColor}" />
     </Style>
    
     <!-- DELETE BUTTON -->
