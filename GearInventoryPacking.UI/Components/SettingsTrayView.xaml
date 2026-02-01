@@ -6,22 +6,26 @@
              x:Name="this"
              Loaded="OnViewLoaded">
 
-    <Grid IsVisible="{Binding IsOpen, Source={x:Reference this}}"
+    <Grid x:Name="MainContainer"
+        IsVisible="{Binding IsOpen, Source={x:Reference this}}"
           HorizontalOptions="Fill"
           VerticalOptions="Fill"
           RowDefinitions="*, Auto">
 
-        <BoxView Color="Black" Opacity="0.7">
+        <BoxView x:Name="Scrim"
+            Color="Black" Opacity="0.7">
             <BoxView.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding CloseCommand, Source={x:Reference this}}" />
             </BoxView.GestureRecognizers>
         </BoxView>
 
-        <Border VerticalOptions="End" 
+        <Border x:Name="TrayBorder"
+                VerticalOptions="End" 
                 BackgroundColor="{DynamicResource PageBackgroundColor}"
                 Padding="20,10,20,40"
                 StrokeThickness="0">
             <Border.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnPanUpdated" />
                 <TapGestureRecognizer />
             </Border.GestureRecognizers>
             <Border.StrokeShape>

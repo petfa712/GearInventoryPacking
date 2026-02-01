@@ -14,7 +14,7 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     public bool IsDarkActive => AppThemeGridColum == 2;
 
     public static readonly BindableProperty IsOpenProperty =
-        BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(SettingsTrayView), false, BindingMode.TwoWay);
+        BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(SettingsTrayView), false, BindingMode.TwoWay, propertyChanged: OnIsOpenChanged);
 
     public static readonly BindableProperty IsDetailPageProperty =
         BindableProperty.Create(nameof(IsDetailPage), typeof(bool), typeof(SettingsTrayView), false);
@@ -53,10 +53,69 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
             };
         }
     }
+    private async void AnimateSheet(bool open)
+    {
+        if (open)
+        {
+            MainContainer.IsVisible = true;
+            TrayBorder.TranslationY = TrayBorder.Height > 0 ? TrayBorder.Height : 600; // Start off-screen
+            Scrim.Opacity = 0;
+
+            await Task.WhenAll(
+                TrayBorder.TranslateTo(0, 0, 300, Easing.CubicOut),
+                Scrim.FadeTo(0.7, 300)
+            );
+        }
+        else
+        {
+            await Task.WhenAll(
+                TrayBorder.TranslateTo(0, TrayBorder.Height, 250, Easing.CubicIn),
+                Scrim.FadeTo(0, 250)
+            );
+            MainContainer.IsVisible = false;
+        }
+    }
+
+    private static void OnIsOpenChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is SettingsTrayView view)
+        {
+            view.AnimateSheet((bool)newValue);
+        }
+    }
 
     private void OnViewLoaded(object sender, EventArgs e)
     {
         OnPropertyChanged(nameof(AppThemeGridColum));
+    }
+
+    private async void OnPanUpdated(object sender, PanUpdatedEventArgs e)
+    {
+        switch (e.StatusType)
+        {
+            case GestureStatus.Running:
+                var dragY = Math.Max(0, e.TotalY);
+                TrayBorder.TranslationY = dragY;
+
+                double progress = Math.Clamp(dragY / TrayBorder.Height, 0, 1);
+                Scrim.Opacity = 0.7 * (1 - progress);
+                break;
+
+            case GestureStatus.Completed:
+            case GestureStatus.Canceled:
+                if (TrayBorder.TranslationY > TrayBorder.Height * 0.25)
+                {
+                    IsOpen = false; 
+                }
+                else
+                {
+                    await Task.WhenAll(
+                        TrayBorder.TranslateTo(0, 0, 200, Easing.CubicOut),
+                        Scrim.FadeTo(0.7, 200)
+                    );
+                }
+                break;
+        }
     }
 
     [RelayCommand]
