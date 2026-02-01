@@ -42,7 +42,7 @@
                         <Label Text="{Binding IntendedHomeName}" 
                                Style="{StaticResource ListWarningLocationTextStyle}" />
                     </HorizontalStackLayout>
-                    
+
                     <FlexLayout BindableLayout.ItemsSource="{Binding Tags}"
                                 Wrap="Wrap"
                                 Direction="Row"
@@ -69,50 +69,50 @@
 
     <Grid Style="{StaticResource ListItemWrapperStyle}">
 
-        <ContentView IsVisible="{OnPlatform Android=True, iOS=True, Default=False}">
-            <Grid>
-                <SwipeView IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+        <Grid IsVisible="{OnPlatform Android=True, iOS=True, Default=False}">
+            <Border Style="{StaticResource OuterCardStyle}">
+                    <SwipeView IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                        IsEnabled="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                        BackgroundColor="Transparent">
 
-                    <SwipeView.LeftItems>
-                        <SwipeItems Mode="Reveal">
-                            <SwipeItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+                        <SwipeView.LeftItems>
+                            <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
                                    BackgroundColor="{Binding LeftSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
                                    Command="{Binding LeftSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                    CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-                        </SwipeItems>
-                    </SwipeView.LeftItems>
+                            </SwipeItems>
+                        </SwipeView.LeftItems>
 
-                    <SwipeView.RightItems>
-                        <SwipeItems Mode="Reveal">
-                            <SwipeItem Text="Delete"
+                        <SwipeView.RightItems>
+                            <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="Delete"
                                        BackgroundColor="{DynamicResource DangerColor}" 
                                        Command="{Binding RightSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                        CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"             
                                        IsVisible="{Binding IsRightSwipeVisible, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"/>
-                        </SwipeItems>
-                    </SwipeView.RightItems>
+                            </SwipeItems>
+                        </SwipeView.RightItems>
 
-                    <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource InnerCardStyle}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+                                              CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
+                            </Border.GestureRecognizers>
+                            <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
+                        </Border>
+                    </SwipeView>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}"
+                    IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}, Converter={StaticResource InvertedBoolConverter}}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                              CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
+                                          CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
                         </Border.GestureRecognizers>
                         <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
                     </Border>
-                </SwipeView>
-
-                <Border Style="{StaticResource CardStyle}"
-                    IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}, Converter={StaticResource InvertedBoolConverter}}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                          CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-                    </Border.GestureRecognizers>
-                    <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
-                </Border>
-            </Grid>
-        </ContentView>
+        </Grid>
 
         <Border IsVisible="{OnPlatform WinUI=True, MacCatalyst=True, Default=False}" 
             Style="{StaticResource CardStyle}">
@@ -135,6 +135,5 @@
             </Border.GestureRecognizers>
             <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
         </Border>
-
     </Grid>
 </ContentView>

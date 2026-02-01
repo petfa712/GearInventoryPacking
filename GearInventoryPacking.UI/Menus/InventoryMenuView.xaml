@@ -48,8 +48,11 @@
                     <components:InventoryCardView 
                         Title="{Binding Title}"
                         Icon="{Binding Icon}"
-                        IsSwipeEnabled="False"  
-                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InventoryMenuViewModel}}, Path=HandleSelectionCommand}"/>
+                        IsRightSwipeVisible="False"  
+                        TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InventoryMenuViewModel}}, Path=HandleSelectionCommand}"
+                        LeftSwipeColor="{DynamicResource PrimaryColor}"
+                        LeftSwipeText="Add new"
+                        LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InventoryMenuViewModel}}, Path=AddNewCommand}"/>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>

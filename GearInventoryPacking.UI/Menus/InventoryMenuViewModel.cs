@@ -59,6 +59,28 @@ namespace GearInventoryPacking.UI.Menus
         private async Task AddItem() => await NavigationService.GoToAddNewItemAsync();
 
         [RelayCommand]
+        private async Task AddNew(MenuItem menuOption)
+        {
+            if (menuOption == null) return;
+
+            await SafeExecuteAsync(async () =>
+            {
+                switch (menuOption.Action.ToUpper())
+                {
+                    case "LOCATIONS":
+                        await NavigationService.GoToAddNewLocationAsync();
+                        break;
+                    case "CONTAINERS":
+                        await NavigationService.GoToAddNewContainerAsync();
+                        break;
+                    case "ITEMS":
+                        await NavigationService.GoToAddNewItemAsync();
+                        break;
+                }
+            }, "Failed to navigate to category");
+        }
+
+        [RelayCommand]
         private async Task GoToGlobalSearch()
         {
             await NavigationService.GoToGlobalSearchAsync();
