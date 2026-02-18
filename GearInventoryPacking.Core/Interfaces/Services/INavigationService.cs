@@ -40,5 +40,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task GoBackAsync();
         Task GoBackWithSelectedContainerAsync(int containerId);
         Task CloseModalAsync();
+        Task GoToTagContentAsync(int tagId);
     }
 }

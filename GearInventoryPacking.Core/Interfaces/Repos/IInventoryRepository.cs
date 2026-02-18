@@ -51,5 +51,10 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<Dictionary<int, string>> GetContainerNamesByIdsAsync(IEnumerable<int> ids);
         Task<Dictionary<int, string>> GetLocationNamesByIdsAsync(IEnumerable<int> ids);
         Task<string?> GetLocationNameByIdAsync(int? id);
+        Task<Tag> GetTagByIdAsync(int id);
+        Task<List<StorageContainer>> GetContainersByTagAsync(int tagId);
+        Task<List<Item>> GetItemsByTagAsync(int tagId);
+        Task<int> RemoveContainerTagAsync(int tagId, int containerId);
+        Task<int> RemoveItemTagAsync(int tagId, int itemId);
     }
 }

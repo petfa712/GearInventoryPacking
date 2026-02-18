@@ -3,7 +3,7 @@ public static class TagColorGenerator
 {
     public static string Generate(string tagName)
     {
-        if (string.IsNullOrWhiteSpace(tagName)) return "#512BD4";
+        if (string.IsNullOrWhiteSpace(tagName)) return "TagRed";
 
         int hash = GetDeterministicHash(tagName);
         int index = Math.Abs(hash) % TagPalette.ColorKeys.Length;

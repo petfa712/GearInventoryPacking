@@ -9,6 +9,7 @@ using GearInventoryPacking.UI.Inventory.Containers;
 using GearInventoryPacking.UI.Inventory.Items;
 using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
+using GearInventoryPacking.UI.Inventory.Tags;
 using GearInventoryPacking.UI.Menus;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -110,6 +111,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<IItemService, ItemService>();
             services.AddTransient<ISharedInventoryService, SharedInventoryService>();
             services.AddTransient<IDatabaseService, DatabaseService>();
+            services.AddTransient<ITagService, TagService>();
         }
 
         private static void RegisterViewModelsAndPages(IServiceCollection services)
@@ -126,6 +128,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<ItemsListViewModel>();
             services.AddTransient<ItemDetailViewModel>();
             services.AddTransient<GlobalSearchViewModel>();
+            services.AddTransient<TagContentViewModel>();
 
             // Pages
             services.AddTransient<InventoryMenuView>();
@@ -139,6 +142,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<ItemsListPage>();
             services.AddTransient<ItemDetailPage>();
             services.AddTransient<GlobalSearchPage>();
+            services.AddTransient<TagContentPage>();
         }
 
         private static void ConfigureHandlers()

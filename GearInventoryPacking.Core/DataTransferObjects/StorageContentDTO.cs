@@ -17,6 +17,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
         public int? DefaultContainerId { get; set; }
         public int? CurrentLocationId { get; set; }
         public int? CurrentContainerId { get; set; }
+        public string CurrentLocationName { get; set; } = string.Empty;
         public InventoryContentType ContentType { get; set; }
 
         public ObservableCollection<TagDTO> Tags { get; set; } = [];

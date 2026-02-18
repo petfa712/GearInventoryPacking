@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Extensions;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;

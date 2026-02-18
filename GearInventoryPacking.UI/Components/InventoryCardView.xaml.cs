@@ -25,7 +25,9 @@ public partial class InventoryCardView : ContentView
 
     // --- Labels & Colors ---
     public static readonly BindableProperty LeftSwipeTextProperty = BindableProperty.Create(nameof(LeftSwipeText), typeof(string), typeof(InventoryCardView), "Move");
+    public static readonly BindableProperty RightSwipeTextProperty = BindableProperty.Create(nameof(RightSwipeText), typeof(string), typeof(InventoryCardView), "Delete");
     public static readonly BindableProperty LeftSwipeColorProperty = BindableProperty.Create(nameof(LeftSwipeColor), typeof(Color), typeof(InventoryCardView), null);
+    public static readonly BindableProperty RightSwipeColorProperty = BindableProperty.Create(nameof(RightSwipeColor), typeof(Color), typeof(InventoryCardView), null);
     public static readonly BindableProperty TagsProperty = BindableProperty.Create(
     nameof(Tags),
     typeof(IEnumerable),
@@ -49,12 +51,14 @@ public partial class InventoryCardView : ContentView
     public ICommand TapCommand { get => (ICommand)GetValue(TapCommandProperty); set => SetValue(TapCommandProperty, value); }
     public ICommand LeftSwipeCommand { get => (ICommand)GetValue(LeftSwipeCommandProperty); set => SetValue(LeftSwipeCommandProperty, value); }
     public string LeftSwipeText { get => (string)GetValue(LeftSwipeTextProperty); set => SetValue(LeftSwipeTextProperty, value); }
+    public string RightSwipeText { get => (string)GetValue(RightSwipeTextProperty); set => SetValue(RightSwipeTextProperty, value); }
     public Color LeftSwipeColor { get => (Color)GetValue(LeftSwipeColorProperty); set => SetValue(LeftSwipeColorProperty, value); }
+    public Color RightSwipeColor { get => (Color)GetValue(RightSwipeColorProperty); set => SetValue(RightSwipeColorProperty, value); }
     public ICommand RightSwipeCommand { get => (ICommand)GetValue(RightSwipeCommandProperty); set => SetValue(RightSwipeCommandProperty, value); }
 
     public InventoryCardView()
     {
         InitializeComponent();
-
+        this.SetDynamicResource(RightSwipeColorProperty, "DangerColor");
     }
 }

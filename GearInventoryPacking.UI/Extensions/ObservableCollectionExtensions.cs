@@ -50,5 +50,50 @@ namespace GearInventoryPacking.UI.Extensions
                 }
             }
         }
+
+        public static void SyncGroupsExact<TGroup, TItem, TKey>(
+            this ObservableCollection<TGroup> self,
+            IList<TGroup> targetGroups,
+            Func<TGroup, TKey> keySelector)
+            where TGroup : ObservableCollection<TItem>
+        {
+            // 1. Remove groups that no longer exist in the target (e.g., no more containers match search)
+            var targetKeys = new HashSet<TKey>(targetGroups.Select(keySelector));
+            for (int i = self.Count - 1; i >= 0; i--)
+            {
+                if (!targetKeys.Contains(keySelector(self[i])))
+                {
+                    self.RemoveAt(i);
+                }
+            }
+
+            // 2. Add, Move, and Deep-Sync groups
+            for (int i = 0; i < targetGroups.Count; i++)
+            {
+                var targetGroup = targetGroups[i];
+                var targetKey = keySelector(targetGroup);
+
+                // Find if we already have a group with this Key (e.g., Name == "Containers")
+                var existingGroup = self.FirstOrDefault(g => EqualityComparer<TKey>.Default.Equals(keySelector(g), targetKey));
+
+                if (existingGroup == null)
+                {
+                    // Case A: Group doesn't exist at all -> Insert it
+                    self.Insert(i, targetGroup);
+                }
+                else
+                {
+                    // Case B: Group exists! -> DEEP SYNC its inner items
+                    existingGroup.SyncExact(targetGroup);
+
+                    // Ensure the outer group is in the correct order
+                    int oldIndex = self.IndexOf(existingGroup);
+                    if (oldIndex != i)
+                    {
+                        self.Move(oldIndex, i);
+                    }
+                }
+            }
+        }
     }
 }

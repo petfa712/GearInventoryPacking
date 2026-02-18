@@ -21,6 +21,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteItemDetail = "ItemDetailPage";
         private const string RouteInventoryMenu = "//InventoryMenu";
         private const string RouteInventorySearch = "GlobalSearchPage";
+        private const string RouteTagContent = "TagContentPage";
 
         // --- Menus ----
         public async Task GoToInventoryMenuAsync()
@@ -32,8 +33,6 @@ namespace GearInventoryPacking.UI.GUIServices
         {
 
         }
-
-
 
         public async Task GoToGlobalSearchAsync()
         {
@@ -173,6 +172,13 @@ namespace GearInventoryPacking.UI.GUIServices
             {
                 await NavigateInternalAsync(RouteBringContentHere, parentLocationId: parentId);
             }
+        }
+
+        // --- Tags ---
+
+        public async Task GoToTagContentAsync(int tagId)
+        {
+            await NavigateInternalAsync(RouteTagContent, entityId: tagId);
         }
 
         // --- Back ---

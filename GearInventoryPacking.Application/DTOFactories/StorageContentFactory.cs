@@ -28,6 +28,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 DefaultLocationId = container.DefaultStorageLocationId,
                 CurrentContainerId = container.CurrentParentContainerId,
                 CurrentLocationId = container.CurrentStorageLocationId,
+                CurrentLocationName = container.CurrentStorageLocation?.Name ?? string.Empty,
                 Tags = tags
             };
         }
@@ -52,6 +53,7 @@ namespace GearInventoryPacking.Application.DTOFactories
                 DefaultLocationId = item.DefaultStorageLocationId,
                 CurrentContainerId = item.CurrentContainerId,
                 CurrentLocationId = item.CurrentStorageLocationId,
+                CurrentLocationName = item.CurrentStorageLocation?.Name ?? string.Empty,
                 Tags = tags
             };
         }
