@@ -99,8 +99,6 @@
                             CommandParameter="{Binding SearchText, Source={x:Reference ThisControl}}"/>
                 </Grid>
             </Border>
-
-            
         </Grid>
     </VerticalStackLayout>
 </ContentView>

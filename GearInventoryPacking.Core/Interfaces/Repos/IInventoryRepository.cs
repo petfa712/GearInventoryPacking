@@ -56,5 +56,10 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<List<Item>> GetItemsByTagAsync(int tagId);
         Task<int> RemoveContainerTagAsync(int tagId, int containerId);
         Task<int> RemoveItemTagAsync(int tagId, int itemId);
+        Task AddTagsBulkAsync(int tagId, IEnumerable<int> itemIds, IEnumerable<int> containerIds);
+        Task<List<Item>> GetItemsWithTrackingByIdsAsync(List<int> ids);
+        void UpdateItemsBulkAsync(IEnumerable<Item> items);
+        Task<List<StorageContainer>> GetContainersWithTrackingByIdsAsync(IEnumerable<int> ids);
+        void UpdateContainersBulkAsync(IEnumerable<StorageContainer> containers);
     }
 }

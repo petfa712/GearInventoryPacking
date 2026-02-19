@@ -81,9 +81,9 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         }
 
         [RelayCommand]
-        private void AddGearToTag()
+        private async Task AddGearToTag()
         {
-
+            await NavigationService.GoToAddTagToContentAsync(TagId);
         }
 
         [RelayCommand]

@@ -6,7 +6,8 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
-    public abstract partial class BaseListViewModel<T> : AppViewModel
+    public abstract partial class BaseListViewModel<T>(ILogger logger, IDialogService dialogService,
+        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
     {
         protected abstract ObservableCollection<T> FilteredItemsTarget { get; set; }
         protected abstract List<T> AllItemsTarget { get;  }
@@ -17,11 +18,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         private bool isListEmpty;
         [ObservableProperty]
         private string searchText = string.Empty;
-
-
-        protected BaseListViewModel(ILogger logger, IDialogService dialogService,
-            INavigationService navigationService, INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService) { }
 
         /// <summary>
         /// Defines the logic for matching an item against the search text.

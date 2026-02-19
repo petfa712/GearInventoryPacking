@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Tags"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Inventory.Tags.AddTagToGearPage"
+             x:DataType="vm:AddTagToGearViewModel"
+             Title="{Binding PageTitle}"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{DynamicResource PageBackgroundColor}">
+
+        <components:SearchHeaderView Grid.Row="0"
+                                     Title="{Binding PageTitle}"
+                                     Placeholder="Search..."
+                                     SearchText="{Binding SearchText}"/>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding FilteredItems}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.EmptyView>
+                <components:ListEmptyView Message="No content found." IsVisible="{Binding IsListEmpty}" />
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="helpers:SelectableStorageContent">
+                    <Grid ColumnDefinitions="26, *" Padding="16,4, 0,4">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer 
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AddTagToGearViewModel}}, Path=ToggleSelectionCommand}" 
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+
+                        <CheckBox Grid.Column="0" 
+                                  IsChecked="{Binding IsSelected}" 
+                                  Color="{DynamicResource PrimaryColor}"
+                                  VerticalOptions="Center"
+                                  InputTransparent="True"
+                                  Margin="0"/>
+
+                        <components:InventoryCardView Grid.Column="1"
+                                Title="{Binding Content.Name}"
+                                Description="{Binding Content.Subtitle}"
+                                Icon="{Binding Content.IconDisplay}"
+                                ShowNavigationArrow="False" 
+                                InputTransparent="True" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <components:ActionBottomBarView Grid.Row="2"
+                                        CancelCommand="{Binding CancelCommand}"
+                                        ActionCommand="{Binding SaveCommand}"
+                                        ActionText="Add Tag" 
+                                        IsActionEnabled="{Binding SelectedCount, Converter={StaticResource IntToBoolConverter}}" />
+
+        <ActivityIndicator Grid.RowSpan="3" 
+                           IsRunning="{Binding IsBusy}" 
+                           IsVisible="{Binding IsBusy}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           Style="{StaticResource PageBusyIndicatorStyle}"/>
+    </Grid>
+</ContentPage>

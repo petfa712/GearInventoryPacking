@@ -76,6 +76,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
+        public void UpdateItemsBulkAsync(IEnumerable<Item> items)
+        {
+            context.Items
+               .UpdateRange(items);
+        }
+
         public async Task<string> DeleteItemAsync(int itemId)
         {
             var item = await context.Items
@@ -139,6 +145,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(i => i.CurrentContainer)
                 .FirstOrDefaultAsync(i => i.Id == id)
                 .ConfigureAwait(false);
+        }
+
+        public async Task<List<Item>> GetItemsWithTrackingByIdsAsync(List<int> ids)
+        {
+            return await context.Items
+                .Where(item => ids.Contains(item.Id))
+                .Include(i => i.DefaultContainer)
+                .Include(i => i.CurrentContainer)
+                .ToListAsync();
         }
 
         public async Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId)
@@ -207,6 +222,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 logger.LogError(ex, "Database error updating container {container.Id} ({container.Name})", container.Id, container.Name);
                 throw new Exception($"Database error updating container: {ex.Message}", ex);
             }
+        }
+
+        public void UpdateContainersBulkAsync(IEnumerable<StorageContainer> containers)
+        {
+            context.Containers
+                .UpdateRange(containers);
         }
 
         public async Task<string> DeleteContainerAsync(int containerId)
@@ -312,6 +333,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .Include(c => c.CurrentParentContainer)
                 .FirstOrDefaultAsync(c => c.Id == id)
                 .ConfigureAwait(false);
+        }
+
+        public async Task<List<StorageContainer>> GetContainersWithTrackingByIdsAsync(IEnumerable<int> ids)
+        {
+            return await context.Containers
+                .Where(container => ids.Contains(container.Id))
+                .Include(c => c.DefaultParentContainer)
+                .Include(c => c.CurrentParentContainer)
+                .ToListAsync();
         }
 
         public async Task<Dictionary<int, string>> GetContainerNamesByIdsAsync(IEnumerable<int> ids)
@@ -592,6 +622,33 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         // TAGS
 
+        public async Task AddTagsBulkAsync(int tagId, IEnumerable<int> itemIds, IEnumerable<int> containerIds)
+        {
+            if (containerIds != null && containerIds.Any())
+            {
+
+                var containerLinks = containerIds.Select(cId => new ContainerTag
+                {
+                    ContainerId = cId,
+                    TagId = tagId
+                });
+
+                await context.Set<ContainerTag>().AddRangeAsync(containerLinks);
+            }
+
+            if (itemIds != null && itemIds.Any())
+            {
+                var itemLinks = itemIds.Select(iId => new ItemTag
+                {
+                    ItemId = iId,
+                    TagId = tagId
+                });
+
+                await context.Set<ItemTag>().AddRangeAsync(itemLinks);
+            }
+            await context.SaveChangesAsync();
+        }
+
         public async Task<List<Tag>> GetAllTagsAsync()
         {
             return await context.Tags
@@ -635,11 +692,11 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public async Task<int> RemoveContainerTagAsync(int tagId, int containerId)
         {
-                var affectedRows = await context.Set<ContainerTag>()
-                    .Where(containerTag => containerTag.TagId == tagId && containerTag.ContainerId == containerId)
-                    .ExecuteDeleteAsync();
+            var affectedRows = await context.Set<ContainerTag>()
+                .Where(containerTag => containerTag.TagId == tagId && containerTag.ContainerId == containerId)
+                .ExecuteDeleteAsync();
 
-                return affectedRows;
+            return affectedRows;
         }
 
         public async Task<int> RemoveItemTagAsync(int tagId, int itemId)
@@ -702,7 +759,6 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         private async Task AddItemTagLinkAsync(int itemId, TagDTO tagDto)
         {
-
             var tagEntity = await GetOrCreateTagAsync(tagDto);
 
             var newLink = new ItemTag

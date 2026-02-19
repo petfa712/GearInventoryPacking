@@ -80,7 +80,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             {
                 if (vm.isNameDuplicate)
                 {
-                    return new ValidationResult($"{name} is already in use.", new[] { context.MemberName! });
+                    return new ValidationResult($"{name} is already in use.", [context.MemberName!]);
                 }
             }
             return ValidationResult.Success;

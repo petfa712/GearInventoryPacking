@@ -13,6 +13,21 @@ namespace GearInventoryPacking.Application
         private readonly IInventoryRepository repository = repository;
         private readonly ILogger<TagService> logger = logger;
 
+        public async Task AddTagsToContentBulkAsync(int tagId, List<StorageContentDTO> content)
+        {
+                var containerIds = content
+                .Where(content => content.ContentType == InventoryContentType.Container)
+                .Select(content => content.Id)
+                .ToList();
+
+                var itemIds = content
+                    .Where(content => content.ContentType == InventoryContentType.Item)
+                    .Select(content => content.Id)
+                    .ToList();
+
+                await repository.AddTagsBulkAsync(tagId, itemIds, containerIds);
+        }
+
         public async Task<TagDTO> GetTagByIdAsync(int id)
         {
             try

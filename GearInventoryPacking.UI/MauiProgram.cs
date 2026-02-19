@@ -129,6 +129,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<ItemDetailViewModel>();
             services.AddTransient<GlobalSearchViewModel>();
             services.AddTransient<TagContentViewModel>();
+            services.AddTransient<AddTagToGearViewModel>();
 
             // Pages
             services.AddTransient<InventoryMenuView>();
@@ -143,6 +144,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<ItemDetailPage>();
             services.AddTransient<GlobalSearchPage>();
             services.AddTransient<TagContentPage>();
+            services.AddTransient<AddTagToGearPage>();
         }
 
         private static void ConfigureHandlers()

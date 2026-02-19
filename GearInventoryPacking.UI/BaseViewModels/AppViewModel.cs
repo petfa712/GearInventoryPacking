@@ -50,14 +50,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
                 string? specificMessage = EvaluateException(ex);
 
-                if (!string.IsNullOrEmpty(specificMessage))
-                {
-                    await Shell.Current.DisplayAlert("Notice", specificMessage, "OK");
-                }
-                else
-                {
-                    await DialogService.ShowAlertAsync("Error", userMessage, "OK");
-                }
+                var uiMessage = EvaluateException(ex) ?? userMessage;
+                await DialogService.ShowAlertAsync("Error", uiMessage, "OK");
                 return false;
             }
             finally
