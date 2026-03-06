@@ -105,8 +105,7 @@ namespace GearInventoryPacking.Application
             {
                 item.CurrentContainerId = target.Parent?.Id;
                 item.CurrentStorageLocationId = target.LocationId;
-                item.CurrentPath = ConstructPathString(item.Id, target.Parent);
-
+                item.CurrentPath = target.Parent?.CurrentPath ?? string.Empty;
                 item.CurrentContainer = null;
                 item.CurrentStorageLocation = null;
             }
@@ -208,7 +207,7 @@ namespace GearInventoryPacking.Application
 
             item.CurrentContainerId = newParentId;
             item.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
-            item.CurrentPath = ConstructPathString(itemId, newParentContainer);
+            item.CurrentPath = newParentContainer?.CurrentPath ?? string.Empty;
             item.CurrentContainer = null;
             item.CurrentStorageLocation = null;
 
