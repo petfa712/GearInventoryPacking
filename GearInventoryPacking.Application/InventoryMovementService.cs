@@ -3,6 +3,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.Extensions.Logging;
+using GearInventoryPacking.Core.DataTransferObjects;
 
 namespace GearInventoryPacking.Application
 {
@@ -14,6 +15,51 @@ namespace GearInventoryPacking.Application
         private readonly ILogger<InventoryMovementService> logger = logger ?? throw new ArgumentNullException(nameof(logger));
         private readonly IMaterializedPathsService pathsService = materializedPathsService ?? throw new ArgumentNullException(nameof(materializedPathsService));
 
+        public async Task MoveContentInBulkAsync(List<StorageContentDTO> content, int? targetParentId, int? targetLocationId)
+        {
+            var (containerIds, itemIds) = SplitContentByType(content);
+
+            using var transaction = await repository.BeginTransactionAsync().ConfigureAwait(false);
+
+            try
+            {
+                var target = await ResolveTargetDestinationAsync(targetParentId, targetLocationId).ConfigureAwait(false);
+
+                if (itemIds != null && itemIds.Count > 0)
+                {
+                    await ProcessItemsBulkAsync(itemIds, target).ConfigureAwait(false);
+                }
+
+                if (containerIds != null && containerIds.Count > 0)
+                {
+                    var oldPathByContainer = await ProcessContainersBulkAsync(containerIds, target).ConfigureAwait(false);
+                    await repository.SaveChangesAsync(); //Early save required for CascadePathUpdates
+                    await CascadePathUpdatesAsync(oldPathByContainer, target.LocationId).ConfigureAwait(false);
+                }
+
+                await repository.SaveChangesAsync().ConfigureAwait(false);
+                await transaction.CommitAsync().ConfigureAwait(false);
+            }
+            catch (InvalidOperationException ex)
+            {
+                await transaction.RollbackAsync().ConfigureAwait(false);
+                logger.LogWarning(ex, "Move operation rejected due to domain rule violation. TargetParentId: {TargetParentId}", targetParentId);
+                throw;
+            }
+            catch (KeyNotFoundException ex)
+            {
+                await transaction.RollbackAsync().ConfigureAwait(false);
+                logger.LogWarning(ex, "Move operation rejected. Target data no longer exists.");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync().ConfigureAwait(false);
+                logger.LogError(ex, "CRITICAL: Database failure during bulk move. Transaction rolled back.");
+                throw new Exception("An unexpected system error occurred while moving the items. Please try again.");
+            }
+        }
+
         public async Task MoveContentAsync(int id, InventoryContentType contentType, int? targetParentId, int? targetLocationId)
         {
             if (contentType == InventoryContentType.Container)
@@ -23,6 +69,98 @@ namespace GearInventoryPacking.Application
             else
             {
                 await MoveItemInternalAsync(id, targetParentId, targetLocationId).ConfigureAwait(false);
+            }
+        }
+
+        private static (List<int> ContainerIds, List<int> ItemIds) SplitContentByType(List<StorageContentDTO> content)
+        {
+            var containerIds = content
+                .Where(content => content.ContentType == InventoryContentType.Container)
+                .Select(content => content.Id)
+                .ToList();
+            var itemIds = content
+                .Where(content => content.ContentType == InventoryContentType.Item)
+                .Select(content => content.Id)
+                .ToList();
+
+            return (containerIds, itemIds);
+        }
+
+        private async Task<(StorageContainer? Parent, int? LocationId)> ResolveTargetDestinationAsync(int? targetParentId, int? targetLocationId)
+        {
+            if (!targetParentId.HasValue)
+                return (null, targetLocationId);
+
+            var parentContainer = await repository.GetContainerByIdAsync(targetParentId.Value).ConfigureAwait(false)
+                ?? throw new KeyNotFoundException($"Target parent container {targetParentId} not found.");
+
+            return (parentContainer, parentContainer.CurrentStorageLocationId);
+        }
+
+        private async Task ProcessItemsBulkAsync(List<int> itemIds, (StorageContainer? Parent, int? LocationId) target)
+        {
+            var items = await repository.GetItemsWithTrackingByIdsAsync(itemIds).ConfigureAwait(false);
+
+            foreach (var item in items)
+            {
+                item.CurrentContainerId = target.Parent?.Id;
+                item.CurrentStorageLocationId = target.LocationId;
+                item.CurrentPath = ConstructPathString(item.Id, target.Parent);
+
+                item.CurrentContainer = null;
+                item.CurrentStorageLocation = null;
+            }
+
+            repository.UpdateItemsBulk(items);
+        }
+
+        private async Task<Dictionary<StorageContainer, string>> ProcessContainersBulkAsync(List<int> containerIds, (StorageContainer? Parent, int? LocationId) target)
+        {
+            var containers = await repository.GetContainersWithTrackingByIdsAsync(containerIds).ConfigureAwait(false);
+            var oldPathByContainer = new Dictionary<StorageContainer, string>();
+
+            foreach (var container in containers)
+            {
+                ValidateContainerMove(container, target.Parent);
+
+                oldPathByContainer[container] = container.CurrentPath;
+
+                container.CurrentParentContainerId = target.Parent?.Id;
+                container.CurrentStorageLocationId = target.LocationId;
+                container.CurrentPath = ConstructPathString(container.Id, target.Parent);
+
+                container.CurrentParentContainer = null;
+                container.CurrentStorageLocation = null;
+            }
+
+            repository.UpdateContainersBulk(containers);
+
+            return oldPathByContainer;
+        }
+
+        private void ValidateContainerMove(StorageContainer container, StorageContainer? targetParent)
+        {
+            if (targetParent == null) return;
+
+            if (container.Id == targetParent.Id)
+                throw new InvalidOperationException($"Cannot move container '{container.Name}' inside itself.");
+
+            if (targetParent.CurrentPath.StartsWith(container.CurrentPath))
+                throw new InvalidOperationException($"Circular dependency detected: Cannot move '{container.Name}' into its own descendant.");
+        }
+
+        private async Task CascadePathUpdatesAsync(Dictionary<StorageContainer, string> pathChanges, int? targetLocationId)
+        {
+            foreach (var (container, oldPath) in pathChanges)
+            {
+                if (!string.IsNullOrEmpty(oldPath))
+                {
+                    await pathsService.UpdateDescendantPathsAsync(
+                        oldPath,
+                        container.CurrentPath,
+                        targetLocationId,
+                        container.Id).ConfigureAwait(false);
+                }
             }
         }
 
@@ -41,10 +179,10 @@ namespace GearInventoryPacking.Application
             }
 
             string oldPathPrefix = container.CurrentPath;
-            string newPath =  ConstructPathStringAsync(containerId, newParentContainer);
+            string newPath = ConstructPathString(containerId, newParentContainer);
 
             container.CurrentParentContainerId = newParentId;
-            container.CurrentStorageLocationId = newParentContainer == null ? newLocationId : newParentContainer.CurrentStorageLocationId;
+            container.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
             container.CurrentPath = newPath;
             container.CurrentParentContainer = null;
             container.CurrentStorageLocation = null;
@@ -69,17 +207,15 @@ namespace GearInventoryPacking.Application
             }
 
             item.CurrentContainerId = newParentId;
-            item.CurrentStorageLocationId = newParentContainer == null ? newLocationId : newParentContainer.CurrentStorageLocationId;
-            item.CurrentPath = ConstructPathStringAsync(itemId, newParentContainer);
+            item.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
+            item.CurrentPath = ConstructPathString(itemId, newParentContainer);
             item.CurrentContainer = null;
             item.CurrentStorageLocation = null;
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
-#pragma warning disable CA1822 // Mark members as static
-        private string ConstructPathStringAsync(int entityId, StorageContainer? parent)
-#pragma warning restore CA1822 // Mark members as static
+        private static string ConstructPathString(int entityId, StorageContainer? parent)
         {
             if (parent == null) return $"/{entityId}/";
 

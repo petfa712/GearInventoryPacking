@@ -76,6 +76,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
+<<<<<<< Updated upstream
+=======
+        public void UpdateItemsBulk(IEnumerable<Item> items)
+        {
+            context.Items
+               .UpdateRange(items);
+        }
+
+>>>>>>> Stashed changes
         public async Task<string> DeleteItemAsync(int itemId)
         {
             var item = await context.Items
@@ -196,6 +205,15 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
+<<<<<<< Updated upstream
+=======
+        public void UpdateContainersBulk(IEnumerable<StorageContainer> containers)
+        {
+            context.Containers
+                .UpdateRange(containers);
+        }
+
+>>>>>>> Stashed changes
         public async Task<string> DeleteContainerAsync(int containerId)
         {
             var container = await context.Containers

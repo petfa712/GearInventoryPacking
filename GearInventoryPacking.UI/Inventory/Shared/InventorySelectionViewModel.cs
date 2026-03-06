@@ -125,14 +125,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
                         newLocationId = targetId;
                     }
 
-                    foreach (var dto in itemsToMove)
-                    {
-                        await movementService.MoveContentAsync(
-                            dto.Id,
-                            dto.ContentType,
-                            newParentId,
-                            newLocationId);
-                    }
+                    await movementService.MoveContentInBulkAsync(itemsToMove, newParentId, newLocationId);
 
                     await NotificationService.ShowSnackbarAsync($"Moved {itemsToMove.Count} items.");
 
