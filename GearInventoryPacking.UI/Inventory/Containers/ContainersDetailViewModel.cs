@@ -12,6 +12,7 @@ using System.ComponentModel.DataAnnotations;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.Domain;
+using GearInventoryPacking.Core.Extensions;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {

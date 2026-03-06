@@ -9,6 +9,7 @@ using GearInventoryPacking.Core.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Extensions;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {

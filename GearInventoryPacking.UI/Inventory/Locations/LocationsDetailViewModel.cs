@@ -4,6 +4,7 @@ using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
+using GearInventoryPacking.Core.Extensions;
 using GearInventoryPacking.Core.Interfaces;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
@@ -79,7 +80,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             {
                 if (vm.isNameDuplicate)
                 {
-                    return new ValidationResult($"{name} is already in use.", new[] { context.MemberName! });
+                    return new ValidationResult($"{name} is already in use.", [context.MemberName!]);
                 }
             }
             return ValidationResult.Success;

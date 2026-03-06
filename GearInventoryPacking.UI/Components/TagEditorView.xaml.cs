@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.UI.Components;
 
@@ -25,8 +26,10 @@ public partial class TagEditorView : ContentView
     public static readonly BindableProperty SearchTextProperty = BindableProperty.Create(
         nameof(SearchText), typeof(string), typeof(TagEditorView), string.Empty, BindingMode.TwoWay);
 
-    public static readonly BindableProperty ShowSuggestionsProperty =
-    BindableProperty.Create(nameof(ShowSuggestions), typeof(bool), typeof(TagEditorView), false);
+    public static readonly BindableProperty ShowSuggestionsProperty = BindableProperty.Create(
+        nameof(ShowSuggestions), typeof(bool), typeof(TagEditorView), false);
+
+    private INavigationService? NavigationService => Handler?.MauiContext?.Services.GetService<INavigationService>();
 
 
     // --- Commands ---
@@ -89,4 +92,9 @@ public partial class TagEditorView : ContentView
         get => (bool)GetValue(ShowSuggestionsProperty);
         set => SetValue(ShowSuggestionsProperty, value);
     }
+
+    public ICommand GoToTagCommand => new Command(async (object? obj) =>
+    {
+        if (!IsEditing && NavigationService is not null && obj is TagDTO tag) await NavigationService.GoToTagContentAsync(tag.Id);
+    });
 }

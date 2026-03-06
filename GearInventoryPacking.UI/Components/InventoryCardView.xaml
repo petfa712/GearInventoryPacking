@@ -86,8 +86,8 @@
 
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Reveal">
-                                <SwipeItem Text="Delete"
-                                       BackgroundColor="{DynamicResource DangerColor}" 
+                                <SwipeItem Text="{Binding RightSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                       BackgroundColor="{Binding RightSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
                                        Command="{Binding RightSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                        CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"             
                                        IsVisible="{Binding IsRightSwipeVisible, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"/>

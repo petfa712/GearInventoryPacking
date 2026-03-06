@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Reflection;
 
-namespace GearInventoryPacking.UI.Helpers
+namespace GearInventoryPacking.Core.Extensions
 {
     public static class EnumExtensions
     {
@@ -9,9 +9,9 @@ namespace GearInventoryPacking.UI.Helpers
         {
             FieldInfo? field = value.GetType().GetField(value.ToString());
 
-            return field == null || 
-                Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is not DescriptionAttribute attribute ? 
-                    value.ToString() : 
+            return field == null ||
+                Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is not DescriptionAttribute attribute ?
+                    value.ToString() :
                     attribute.Description;
         }
     }

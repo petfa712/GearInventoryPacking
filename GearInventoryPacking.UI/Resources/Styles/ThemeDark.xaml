@@ -37,8 +37,8 @@
     
     <!-- Tag Colors -->
     <Color x:Key="TagRed">#c05e4f</Color>
-    <Color x:Key="TagOrange">#7f8000</Color>
-    <Color x:Key="TagYellow">#ad6d00</Color>
+    <Color x:Key="TagOrange">#ad6d00</Color>
+    <Color x:Key="TagYellow">#7f8000</Color> 
     <Color x:Key="TagGreen">#308c4c</Color>
     <Color x:Key="TagCyan">#008b85</Color>
     <Color x:Key="TagBlue">#357ec4</Color>
