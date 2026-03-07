@@ -21,9 +21,6 @@ public class StorageContainer
     public ICollection<Item> DefaultItems { get; set; } = [];
     public ICollection<Item> CurrentItems { get; set; } = [];
 
-    public ICollection<StorageContainer> DefaultContainers { get; set; } = [];
-    public ICollection<StorageContainer> CurrentStorageContainers { get; set; } = [];
-
     public int? DefaultParentContainerId { get; set; }
     public StorageContainer? DefaultParentContainer { get; set; }
     public int? CurrentParentContainerId { get; set; }

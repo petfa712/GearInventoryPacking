@@ -36,7 +36,7 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<PathNode>> GetReadablePathNodesAsync(int? locationId, string? pathString, int entityId, bool excludeSelf = false)
         {
-            if(string.IsNullOrEmpty(pathString)) throw new ArgumentNullException(nameof(pathString));
+            if(pathString == null) throw new ArgumentNullException(nameof(pathString));
 
             var containerIds = GetIdsFromPathString(pathString);
 
