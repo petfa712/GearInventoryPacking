@@ -201,23 +201,32 @@ namespace GearInventoryPacking.Infrastructure.Data
 
             foreach (var item in items)
             {
-                item.CurrentPath = BuildPath(context, item.Id, item.CurrentContainerId, isDefault: false);
-                item.DefaultPath = BuildPath(context, item.Id, item.DefaultContainerId, isDefault: true);
+                item.CurrentPath = BuildPath(context, null, item.CurrentContainerId, isDefault: false);
+                item.DefaultPath = BuildPath(context, null, item.DefaultContainerId, isDefault: true);
             }
 
             context.SaveChanges();
         }
 
-        private static string BuildPath(AppDbContext context, int entityId, int? parentId, bool isDefault)
+        private static string BuildPath(AppDbContext context, int? entityId, int? parentId, bool isDefault)
         {
-            if (parentId == null) return $"/{entityId}/";
+             var isContainer = entityId != null;
 
-            var parent = context.Containers.Find(parentId);
-            if (parent == null) return $"/{entityId}/";
+            var parent = parentId.HasValue ? context.Containers.Find(parentId.Value) : null;
+
+            if (parent is null)
+            {
+                return isContainer ? $"/{entityId}/" : string.Empty;
+            }
 
             string parentPath = BuildPath(context, parent.Id, isDefault ? parent.DefaultParentContainerId : parent.CurrentParentContainerId, isDefault);
 
-            return $"{parentPath}{entityId}/";
+            var path = $"{parentPath}";
+            if(isContainer)
+            {
+                path += $"{entityId}/";
+            }
+            return path;
         }
     }
 }
