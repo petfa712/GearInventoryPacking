@@ -76,7 +76,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
-        public void UpdateItemsBulkAsync(IEnumerable<Item> items)
+        public void UpdateItemsBulk(IEnumerable<Item> items)
         {
             context.Items
                .UpdateRange(items);
@@ -156,6 +156,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .ToListAsync();
         }
 
+
         public async Task<Item?> GetItemWithRelatedDataByIdAsync(int itemId)
         {
             return await context.Items
@@ -224,7 +225,7 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             }
         }
 
-        public void UpdateContainersBulkAsync(IEnumerable<StorageContainer> containers)
+        public void UpdateContainersBulk(IEnumerable<StorageContainer> containers)
         {
             context.Containers
                 .UpdateRange(containers);
