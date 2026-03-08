@@ -20,7 +20,7 @@ namespace GearInventoryPacking.Core.DataTransferObjects
         public string CurrentLocationName { get; set; } = string.Empty;
         public InventoryContentType ContentType { get; set; }
 
-        public ObservableCollection<TagDTO> Tags { get; set; } = [];
+        public List<TagDTO> Tags { get; set; } = [];
 
         public bool IsMisplaced => ((DefaultContainerId.HasValue || CurrentContainerId.HasValue) && DefaultContainerId != CurrentContainerId) ||
             (DefaultContainerId == null && CurrentContainerId == null && DefaultLocationId != CurrentLocationId);
