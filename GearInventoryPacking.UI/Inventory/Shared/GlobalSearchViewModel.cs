@@ -20,8 +20,8 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         private readonly IItemService itemService;
 
         [ObservableProperty]
-        private ObservableCollection<StorageContentDTO> filteredContent = [];
-        protected override ObservableCollection<StorageContentDTO> FilteredItemsTarget
+        private BulkObservableCollection<StorageContentDTO> filteredContent = [];
+        protected override BulkObservableCollection<StorageContentDTO> FilteredItemsTarget
         {
             get => FilteredContent;
             set => FilteredContent = value;

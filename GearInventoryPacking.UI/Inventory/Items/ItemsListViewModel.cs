@@ -22,9 +22,9 @@ namespace GearInventoryPacking.UI.Inventory.Items
         private readonly IItemService itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
 
         [ObservableProperty]
-        private ObservableCollection<Item> filteredItems = [];
+        private BulkObservableCollection<Item> filteredItems = [];
 
-        protected override ObservableCollection<Item> FilteredItemsTarget
+        protected override BulkObservableCollection<Item> FilteredItemsTarget
         {
             get => FilteredItems;
             set => FilteredItems = value;

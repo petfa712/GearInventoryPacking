@@ -26,10 +26,10 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         private int selectedCount;
 
         [ObservableProperty]
-        private ObservableCollection<SelectableStorageContent> filteredItems = [];
+        private BulkObservableCollection<SelectableStorageContent> filteredItems = [];
         private readonly List<SelectableStorageContent> allItems = [];
 
-        protected override ObservableCollection<SelectableStorageContent> FilteredItemsTarget
+        protected override BulkObservableCollection<SelectableStorageContent> FilteredItemsTarget
         {
             get => FilteredItems;
             set => FilteredItems = value;

@@ -22,8 +22,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private readonly IStorageContainerService containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
 
         [ObservableProperty]
-        private ObservableCollection<StorageContainer> filteredContainers = [];
-        protected override ObservableCollection<StorageContainer> FilteredItemsTarget
+        private BulkObservableCollection<StorageContainer> filteredContainers = [];
+        protected override BulkObservableCollection<StorageContainer> FilteredItemsTarget
         {
             get => FilteredContainers;
             set => FilteredContainers = value;

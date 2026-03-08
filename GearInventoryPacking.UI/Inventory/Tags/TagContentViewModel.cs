@@ -28,7 +28,7 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         [ObservableProperty] private string tagName = "Tag";
         [ObservableProperty] private string searchText = string.Empty;
 
-        public ObservableCollection<StorageContentGroup> GroupedContent { get; set; } = [];
+        public BulkObservableCollection<StorageContentGroup> GroupedContent { get; set; } = [];
 
         private List<StorageContentDTO> allContent = [];
 
@@ -83,7 +83,7 @@ namespace GearInventoryPacking.UI.Inventory.Tags
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                GroupedContent.SyncGroupsExact<StorageContentGroup, StorageContentDTO, string>(targetGroups, group => group.Name);
+                GroupedContent.SyncGroupsWithBulkItems<StorageContentGroup, StorageContentDTO, string>(targetGroups, group => group.Name);
             });
         }
 

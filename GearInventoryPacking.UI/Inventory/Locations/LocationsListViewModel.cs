@@ -20,8 +20,8 @@ namespace GearInventoryPacking.UI.Inventory.Locations
     {
         private readonly IStorageLocationService locationService = locationService;
         [ObservableProperty]
-        private ObservableCollection<StorageLocation> filteredLocations = [];
-        protected override ObservableCollection<StorageLocation> FilteredItemsTarget
+        private BulkObservableCollection<StorageLocation> filteredLocations = [];
+        protected override BulkObservableCollection<StorageLocation> FilteredItemsTarget
         {
         get => FilteredLocations;
         set => FilteredLocations = value;

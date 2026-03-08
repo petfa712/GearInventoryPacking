@@ -21,14 +21,14 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         private InventoryContentType targetType;
 
         [ObservableProperty]
-        private ObservableCollection<StorageContentDTO> filteredItems = [];
+        private BulkObservableCollection<StorageContentDTO> filteredItems = [];
         private readonly List<StorageContentDTO> allItems = [];
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ConfirmMoveCommand))]
         private ObservableCollection<object> selectedContent = [];
 
-        protected override ObservableCollection<StorageContentDTO> FilteredItemsTarget
+        protected override BulkObservableCollection<StorageContentDTO> FilteredItemsTarget
         {
             get => FilteredItems;
             set => FilteredItems = value;

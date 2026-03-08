@@ -11,7 +11,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
     {
 
         private CancellationTokenSource? filterCts;
-        protected abstract ObservableCollection<T> FilteredItemsTarget { get; set; }
+        protected abstract BulkObservableCollection<T> FilteredItemsTarget { get; set; }
         protected abstract List<T> AllItemsTarget { get;  }
 
         [ObservableProperty]
@@ -48,7 +48,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             {
                 MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    FilteredItemsTarget.SyncExact(AllItemsTarget);
+                    FilteredItemsTarget.ReplaceAll(AllItemsTarget);
                     IsListEmpty = FilteredItemsTarget.Count == 0;
                 });
                 return;
@@ -60,7 +60,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                FilteredItemsTarget.SyncExact(matches);
+                FilteredItemsTarget.ReplaceAll(matches);
                 IsListEmpty = FilteredItemsTarget.Count == 0;
             });
         }

@@ -19,9 +19,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         private int? excludedId;
 
         [ObservableProperty]
-        private ObservableCollection<StorageContainer> filteredContainers = [];
+        private BulkObservableCollection<StorageContainer> filteredContainers = [];
 
-        protected override ObservableCollection<StorageContainer> FilteredItemsTarget
+        protected override BulkObservableCollection<StorageContainer> FilteredItemsTarget
         {
             get => FilteredContainers;
             set => FilteredContainers = value;
