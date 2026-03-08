@@ -134,6 +134,13 @@ namespace GearInventoryPacking.UI.Inventory.Tags
 
         partial void OnSearchTextChanged(string value)
         {
+            if (string.IsNullOrEmpty(value))
+            {
+                filterCts?.Cancel();
+                ApplyFilterAndGroup();
+                return;
+            }
+
             filterCts?.Cancel();
             filterCts = new CancellationTokenSource();
             var token = filterCts.Token;

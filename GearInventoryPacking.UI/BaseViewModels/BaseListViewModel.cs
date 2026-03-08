@@ -29,6 +29,13 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         partial void OnSearchTextChanged(string value)
         {
+            if (string.IsNullOrEmpty(value))
+            {
+                filterCts?.Cancel();
+                ApplyFilter();
+                return;
+            }
+
             filterCts?.Cancel();
             filterCts = new CancellationTokenSource();
             var token = filterCts.Token;
