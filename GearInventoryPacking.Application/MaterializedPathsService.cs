@@ -38,7 +38,7 @@ namespace GearInventoryPacking.Application
         {
             if(pathString == null) throw new ArgumentNullException(nameof(pathString));
 
-            var containerIds = GetIdsFromPathString(pathString);
+            var containerIds = GetIdsFromPathString(pathString).ToList();
 
             var locationTask = repository.GetLocationNameByIdAsync(locationId);
             var containerTask = GetContainerNamesLookupAsync(containerIds);

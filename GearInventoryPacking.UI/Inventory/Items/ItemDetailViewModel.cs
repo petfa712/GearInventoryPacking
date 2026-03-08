@@ -70,8 +70,9 @@ namespace GearInventoryPacking.UI.Inventory.Items
         [ObservableProperty]
         private string pageTitle = string.Empty;
 
-        public bool IsInCorrectLocation => currentItem is not null && (currentItem.CurrentContainerId.HasValue?
-    currentItem?.CurrentContainerId == currentItem?.DefaultContainerId :
+        public bool IsInCorrectLocation => currentItem is not null && 
+            (currentItem.CurrentContainerId.HasValue?
+            currentItem?.CurrentContainerId == currentItem?.DefaultContainerId :
             currentItem?.DefaultContainerId == null && currentItem?.CurrentStorageLocationId == currentItem?.DefaultStorageLocationId);
 
         public ContainerPickerViewModel ParentContainerPicker { get; } = new ContainerPickerViewModel(containerService, navigationService);
@@ -242,8 +243,8 @@ namespace GearInventoryPacking.UI.Inventory.Items
 
         private Item CaptureItemSnapshot()
         {
-            var name = ItemName.Trim() ?? "";
-            var description = ItemDescription.Trim() ?? "";
+            var name = ItemName.Trim();
+            var description = ItemDescription.Trim();
             var parentContainerId = ParentContainerPicker.SelectedContainer?.Id;
             var locationId = HomeLocationPicker.SelectedLocation?.Id;
 
