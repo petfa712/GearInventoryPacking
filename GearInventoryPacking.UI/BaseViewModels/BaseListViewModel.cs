@@ -9,6 +9,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
     public abstract partial class BaseListViewModel<T>(ILogger logger, IDialogService dialogService,
         INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
     {
+
+        private CancellationTokenSource? filterCts;
         protected abstract ObservableCollection<T> FilteredItemsTarget { get; set; }
         protected abstract List<T> AllItemsTarget { get;  }
 
@@ -27,7 +29,15 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         partial void OnSearchTextChanged(string value)
         {
-            ApplyFilter();
+            filterCts?.Cancel();
+            filterCts = new CancellationTokenSource();
+            var token = filterCts.Token;
+
+            Task.Delay(300, token).ContinueWith(_ =>
+            {
+                if (!token.IsCancellationRequested)
+                    ApplyFilter();
+            }, token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
         }
 
         protected void ApplyFilter()

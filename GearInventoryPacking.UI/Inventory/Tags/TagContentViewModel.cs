@@ -21,6 +21,8 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
     {
         private readonly ITagService tagService = tagService;
+        private CancellationTokenSource? filterCts;
+
 
         [ObservableProperty] private int tagId;
         [ObservableProperty] private string tagName = "Tag";
@@ -62,9 +64,14 @@ namespace GearInventoryPacking.UI.Inventory.Tags
                 .ToList();
 
             var sorted = matches.OrderBy(c => c.Name, new NaturalStringComparer());
+            var containers = new List<StorageContentDTO>();
+            var items = new List<StorageContentDTO>();
 
-            var containers = sorted.Where(c => c.ContentType == InventoryContentType.Container).ToList();
-            var items = sorted.Where(c => c.ContentType == InventoryContentType.Item).ToList();
+            foreach (var c in sorted)
+            {
+                if (c.ContentType == InventoryContentType.Container) containers.Add(c);
+                else items.Add(c);
+            }
 
             var targetGroups = new List<StorageContentGroup>();
 
@@ -125,6 +132,17 @@ namespace GearInventoryPacking.UI.Inventory.Tags
                 await NavigationService.GoToMoveItemAsync(content.Id);
         }
 
-        partial void OnSearchTextChanged(string value) => ApplyFilterAndGroup();
+        partial void OnSearchTextChanged(string value)
+        {
+            filterCts?.Cancel();
+            filterCts = new CancellationTokenSource();
+            var token = filterCts.Token;
+
+            Task.Delay(300, token).ContinueWith(_ =>
+            {
+                if (!token.IsCancellationRequested)
+                    ApplyFilterAndGroup();
+            }, token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        }
     }
 }
