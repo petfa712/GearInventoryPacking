@@ -1,6 +1,5 @@
-﻿
-
 using GearInventoryPacking.Core.Domain;
+using GearInventoryPacking.Core.Interfaces.Repos;
 
 namespace GearInventoryPacking.Core.Interfaces.Services
 {
@@ -11,6 +10,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         IEnumerable<int> GetIdsFromPathString(string path);
         Task<Dictionary<int, string>> GetLocationNamesLookupAsync(IEnumerable<int> ids);
         Task<List<PathNode>> GetReadablePathNodesAsync(int? locationId, string? pathString, int entityId, bool excludeSelf = false);
-        Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId);
+        Task UpdateDescendantPathsAsync(IInventoryRepository repository, string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId);
     }
 }

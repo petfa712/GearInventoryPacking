@@ -1,34 +1,25 @@
-﻿using GearInventoryPacking.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure
 {
-    public class DatabaseMigrationService(IServiceScopeFactory scopeFactory, ILogger<DatabaseMigrationService> logger)
+    public class DatabaseMigrationService(IDbContextFactory<AppDbContext> contextFactory, ILogger<DatabaseMigrationService> logger)
     {
-        private readonly IServiceScopeFactory scopeFactory = scopeFactory;
+        private readonly IDbContextFactory<AppDbContext> contextFactory = contextFactory;
         private readonly ILogger<DatabaseMigrationService> logger = logger;
 
         public void Initialize()
         {
             try
             {
-                using (var scope = scopeFactory.CreateScope())
-                {
-                    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                using var dbContext = contextFactory.CreateDbContext();
 
-                    logger.LogInformation("Starting Database Migration...");
+                logger.LogInformation("Starting Database Migration...");
 
-                    dbContext.Database.Migrate();
-                    dbContext.StampDatabaseVersion();
+                dbContext.Database.Migrate();
+                dbContext.StampDatabaseVersion();
 
-                    //FixTagColors(dbContext);
-
-                    //SampleDataSeeder.Seed(dbContext, true);
-
-                    logger.LogInformation("Database Migration Complete.");
-                }
+                logger.LogInformation("Database Migration Complete.");
             }
             catch (Exception ex)
             {

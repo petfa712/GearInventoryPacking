@@ -6,15 +6,15 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.Application
 {
-    public class SharedInventoryService(IInventoryRepository repository) : ISharedInventoryService
+    public class SharedInventoryService(IUnitOfWorkFactory unitOfWorkFactory) : ISharedInventoryService
     {
-        private readonly IInventoryRepository repository = repository;
-
         public async Task<List<StorageContentDTO>> GetAllStorageContent(int parentId, InventoryContentType parentType)
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
             List<StorageContentDTO> result = [];
-            var allContainers = await repository.GetAllContainersAsync();
-            var allItems = await repository.GetAllItemsAsync();
+            var allContainers = await unitOfWork.Repository.GetAllContainersAsync();
+            var allItems = await unitOfWork.Repository.GetAllItemsAsync();
 
             string targetPath = string.Empty;
             if (parentType == InventoryContentType.Container)
@@ -62,10 +62,12 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<StorageContentDTO>> GetAllGlobalInventoryAsync()
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
             List<StorageContentDTO> result = [];
-            var allContainers = await repository.GetAllContainersAsync();
-            var allItems = await repository.GetAllItemsAsync();
-            var allLocations = await repository.GetAllStorageLocationsAsync();
+            var allContainers = await unitOfWork.Repository.GetAllContainersAsync();
+            var allItems = await unitOfWork.Repository.GetAllItemsAsync();
+            var allLocations = await unitOfWork.Repository.GetAllStorageLocationsAsync();
 
             result.AddRange(allContainers.Select(container => StorageContentFactory.Create(container)));
             result.AddRange(allItems.Select(item => StorageContentFactory.Create(item)));

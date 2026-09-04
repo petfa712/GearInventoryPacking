@@ -1,22 +1,18 @@
-﻿using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.Application
 {
-    public class DatabaseService(IInventoryRepository inventoryRepository, IPathProvider pathProvider) : IDatabaseService
+    public class DatabaseService(IDatabaseMaintenanceService maintenance, IPathProvider pathProvider) : IDatabaseService
     {
-        private readonly IPathProvider pathProvider = pathProvider;
-        private readonly IInventoryRepository repository = inventoryRepository;
-
         public async Task<Stream> GenerateExportStreamAsync()
         {
-            string tempFilePath = await repository.CreateTemporaryBackupAsync();
+            string tempFilePath = await maintenance.CreateTemporaryBackupAsync();
 
             return new FileStream(tempFilePath,
-                FileMode.Open, 
-                FileAccess.Read, 
-                FileShare.ReadWrite, 
-                4096, 
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.ReadWrite,
+                4096,
                 FileOptions.DeleteOnClose);
         }
 
@@ -24,21 +20,25 @@ namespace GearInventoryPacking.Application
         {
             string tempFilePath = pathProvider.GetTemporaryCachePath("import_check.db");
 
-            using (var newFile = File.Create(tempFilePath))
+            try
             {
-                await fileStream.CopyToAsync(newFile);
-            }
+                using (var newFile = File.Create(tempFilePath))
+                {
+                    await fileStream.CopyToAsync(newFile);
+                }
 
-            bool isValid = await repository.ValidateDatabaseSchemaAsync(tempFilePath);
-            if (!isValid)
+                bool isValid = await maintenance.ValidateDatabaseSchemaAsync(tempFilePath);
+                if (!isValid)
+                {
+                    throw new InvalidOperationException("The selected file is not a valid Gear Inventory database.");
+                }
+
+                await maintenance.ReplaceDatabaseFileAsync(tempFilePath);
+            }
+            finally
             {
-                File.Delete(tempFilePath);
-                throw new InvalidOperationException("The selected file is not a valid Gear Inventory database.");
+                if (File.Exists(tempFilePath)) File.Delete(tempFilePath);
             }
-
-            await repository.ReplaceDatabaseFileAsync(tempFilePath);
-
-            File.Delete(tempFilePath);
         }
     }
 }

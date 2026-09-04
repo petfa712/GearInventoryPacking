@@ -1,4 +1,4 @@
-﻿
+
 using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
@@ -11,9 +11,8 @@ using GearInventoryPacking.Core.Domain;
 
 namespace GearInventoryPacking.Application
 {
-    public class ItemService(IInventoryRepository repository, ILogger<ItemService> logger, IMaterializedPathsService materializedPathsService) : IItemService
+    public class ItemService(IUnitOfWorkFactory unitOfWorkFactory, ILogger<ItemService> logger, IMaterializedPathsService materializedPathsService) : IItemService
     {
-        private readonly IInventoryRepository repository = repository;
         private readonly ILogger<ItemService> logger = logger;
         private readonly IMaterializedPathsService pathsService = materializedPathsService;
 
@@ -25,22 +24,23 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(item.Name))
                 throw new ArgumentException("Item name is required.");
 
-            using var transaction = await repository.BeginTransactionAsync();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 Item updatedItem;
                 if (IsNewItem(item.Id))
                 {
-                    updatedItem = await CreateNewItemAsync(item).ConfigureAwait(false);
+                    updatedItem = await CreateNewItemAsync(unitOfWork.Repository, item).ConfigureAwait(false);
                 }
                 else
                 {
-                    updatedItem = await UpdateItemDefinitionAsync(item).ConfigureAwait(false);
+                    updatedItem = await UpdateItemDefinitionAsync(unitOfWork.Repository, item).ConfigureAwait(false);
                 }
 
-                await repository.UpdateItemTagsAsync(item.Id, tags).ConfigureAwait(false);
+                await unitOfWork.Repository.UpdateItemTagsAsync(item.Id, tags).ConfigureAwait(false);
 
-                await repository.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return updatedItem;
             }
@@ -62,9 +62,10 @@ namespace GearInventoryPacking.Application
         {
             try
             {
-                var containerName = await repository
-                .DeleteItemAsync(itemId)
-                .ConfigureAwait(false);
+                await using var unitOfWork = unitOfWorkFactory.Create();
+                var containerName = await unitOfWork.Repository
+                    .DeleteItemAsync(itemId)
+                    .ConfigureAwait(false);
 
                 logger.LogWarning("Item {containerName} with ID: {itemId} successfully deleted.", containerName, itemId);
             }
@@ -86,18 +87,21 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<Item>> GetAllItemsAsync()
         {
-            return await repository.GetAllItemsAsync();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.GetAllItemsAsync();
         }
 
         public async Task<Item> GetItemByIdAsync(int id)
         {
-            var item = await repository.GetItemByIdAsync(id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item with ID {id} not found.");
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var item = await unitOfWork.Repository.GetItemByIdAsync(id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item with ID {id} not found.");
             return item;
         }
 
         public async Task<List<TagDTO>> GetAllTagsAsync()
         {
-            var tags = await repository.GetAllTagsAsync();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var tags = await unitOfWork.Repository.GetAllTagsAsync();
 
             return tags.Select(t => TagFactory.Create(t)).ToList();
         }
@@ -121,7 +125,8 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(name))
                 return false;
 
-            return await repository.IsItemNameDuplicate(name, id).ConfigureAwait(false);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.IsItemNameDuplicate(name, id).ConfigureAwait(false);
         }
 
         //============================
@@ -131,29 +136,29 @@ namespace GearInventoryPacking.Application
         private static bool IsFreeStanding(int? parentId) => parentId == null;
 
 
-        private async Task<Item> CreateNewItemAsync(Item item)
+        private async Task<Item> CreateNewItemAsync(IInventoryRepository repository, Item item)
         {
             var savedItem = await repository.AddItemAsync(item).ConfigureAwait(false);
 
-            await GenerateAndSavePathsAsync(item).ConfigureAwait(false);
+            await GenerateAndSavePathsAsync(repository, item).ConfigureAwait(false);
 
             return savedItem;
         }
 
-        private async Task GenerateAndSavePathsAsync(Item item)
+        private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
         {
-            item.DefaultPath = await ConstructPathStringAsync(item.Id, item.DefaultContainerId, isDefaultPath: true);
-            item.CurrentPath = await ConstructPathStringAsync(item.Id, item.CurrentContainerId, isDefaultPath: false);
+            item.DefaultPath = await ConstructPathStringAsync(repository, item.Id, item.DefaultContainerId, isDefaultPath: true);
+            item.CurrentPath = await ConstructPathStringAsync(repository, item.Id, item.CurrentContainerId, isDefaultPath: false);
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
-        private async Task<string> ConstructPathStringAsync(int entityId, int? parentId, bool isDefaultPath)
+        private async Task<string> ConstructPathStringAsync(IInventoryRepository repository, int entityId, int? parentId, bool isDefaultPath)
         {
             if (IsFreeStanding(parentId)) return $"/{entityId}/";
 
 #pragma warning disable CS8629 // That is what IsFreeStanding checks
-            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ?? 
+            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ??
                 throw new InvalidOperationException("Parent container not found.");
 
             string parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
@@ -161,7 +166,7 @@ namespace GearInventoryPacking.Application
             return $"{parentPath}{entityId}/";
         }
 
-        private async Task<Item> UpdateItemDefinitionAsync(Item item)
+        private async Task<Item> UpdateItemDefinitionAsync(IInventoryRepository repository, Item item)
         {
             var existingItem = await repository.GetItemWithTrackingByIdAsync(item.Id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item {item.Id} not found.");
             bool homeHasChanged = HasDefaultParentChanged(existingItem, item);
@@ -170,7 +175,7 @@ namespace GearInventoryPacking.Application
 
             if (homeHasChanged)
             {
-                existingItem.DefaultPath = await ConstructPathStringAsync(item.Id, item.DefaultContainerId, isDefaultPath: true);
+                existingItem.DefaultPath = await ConstructPathStringAsync(repository, item.Id, item.DefaultContainerId, isDefaultPath: true);
             }
 
             await repository.UpdateItemAsync(existingItem).ConfigureAwait(false);

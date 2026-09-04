@@ -3,6 +3,7 @@ using GearInventoryPacking.Application;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
+using GearInventoryPacking.Infrastructure.Data;
 using GearInventoryPacking.Infrastructure.Repositories;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory.Containers;
@@ -88,7 +89,7 @@ namespace GearInventoryPacking.UI
 
         private static void ConfigureDatabase(MauiAppBuilder builder, string dbPath)
         {
-            builder.Services.AddDbContext<AppDbContext>(options =>
+            builder.Services.AddDbContextFactory<AppDbContext>(options =>
                 options.UseSqlite($"Filename={dbPath}"));
         }
 
@@ -99,9 +100,10 @@ namespace GearInventoryPacking.UI
             services.AddSingleton<INotificationService, NotificationService>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IContentHierarchyService, ContentHierarchyService>();
+            services.AddSingleton<IUnitOfWorkFactory, UnitOfWorkFactory>();
+            services.AddSingleton<IDatabaseMaintenanceService, SqliteDatabaseMaintenanceService>();
 
             services.AddTransient<IStorageLocationService, StorageLocationService>();
-            services.AddTransient<IInventoryRepository, InventoryRepository>();
             services.AddTransient<AppShell>();
             services.AddSingleton<IDebounceService, DebounceService>();
             services.AddTransient<DatabaseMigrationService>();

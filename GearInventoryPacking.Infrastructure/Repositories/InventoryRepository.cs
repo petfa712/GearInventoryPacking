@@ -3,34 +3,15 @@ using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
-using GearInventoryPacking.Core.Interfaces.Services;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
 {
-    public class InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger, IPathProvider pathProvider) : IInventoryRepository
+    public class InventoryRepository(AppDbContext appDbContext, ILogger<InventoryRepository> logger) : IInventoryRepository
     {
         private readonly AppDbContext context = appDbContext;
         private readonly ILogger<InventoryRepository> logger = logger;
-        private readonly IPathProvider pathProvider = pathProvider;
-
-        public void ClearTracker()
-        {
-            context.ChangeTracker.Clear();
-        }
-
-        public async Task<IDbContextTransaction> BeginTransactionAsync()
-        {
-            return await context.Database.BeginTransactionAsync();
-        }
-
-        public async Task SaveChangesAsync()
-        {
-            await context.SaveChangesAsync();
-        }
 
         // =================================================================
         // ITEMS
@@ -788,59 +769,5 @@ namespace GearInventoryPacking.Infrastructure.Repositories
             await context.Tags.AddAsync(newTag);
             return newTag;
         }
-
-
-        // ##### Other ######
-        public async Task<string> CreateTemporaryBackupAsync()
-        {
-            string tempPath = pathProvider.GetTemporaryCachePath("export_temp.db");
-
-            if (File.Exists(tempPath)) File.Delete(tempPath);
-
-            using (var sourceConnection = new SqliteConnection(context.Database.GetConnectionString()))
-            using (var destinationConnection = new SqliteConnection($"Data Source={tempPath}"))
-            {
-                await sourceConnection.OpenAsync();
-                await destinationConnection.OpenAsync();
-
-                sourceConnection.BackupDatabase(destinationConnection);
-            }
-
-
-            SqliteConnection.ClearPool(new SqliteConnection($"Data Source={tempPath}"));
-
-            return tempPath;
-        }
-
-        public async Task<bool> ValidateDatabaseSchemaAsync(string filePath)
-        {
-            try
-            {
-                using var connection = new SqliteConnection($"Data Source={filePath}");
-                await connection.OpenAsync();
-
-                var integrityCmd = connection.CreateCommand();
-                integrityCmd.CommandText = "PRAGMA integrity_check;";
-                if ((await integrityCmd.ExecuteScalarAsync())?.ToString()?.ToLower() != "ok") return false;
-
-                var versionCmd = connection.CreateCommand();
-                versionCmd.CommandText = "PRAGMA user_version;";
-                var version = Convert.ToInt32(await versionCmd.ExecuteScalarAsync());
-
-                return version == 48;
-            }
-            catch { return false; }
-        }
-
-        public async Task ReplaceDatabaseFileAsync(string sourcePath)
-        {
-            string targetPath = context.Database.GetDbConnection().DataSource;
-
-            await context.Database.CloseConnectionAsync();
-            SqliteConnection.ClearAllPools();
-
-            File.Copy(sourcePath, targetPath, overwrite: true);
-        }
-
     }
 }

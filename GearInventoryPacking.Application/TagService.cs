@@ -1,4 +1,4 @@
-﻿using GearInventoryPacking.Application.DTOFactories;
+using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Extensions;
@@ -8,31 +8,32 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
 {
-    public class TagService(IInventoryRepository repository, ILogger<TagService> logger) : ITagService
+    public class TagService(IUnitOfWorkFactory unitOfWorkFactory, ILogger<TagService> logger) : ITagService
     {
-        private readonly IInventoryRepository repository = repository;
         private readonly ILogger<TagService> logger = logger;
 
         public async Task AddTagsToContentBulkAsync(int tagId, List<StorageContentDTO> content)
         {
-                var containerIds = content
-                .Where(content => content.ContentType == InventoryContentType.Container)
+            var containerIds = content
+            .Where(content => content.ContentType == InventoryContentType.Container)
+            .Select(content => content.Id)
+            .ToList();
+
+            var itemIds = content
+                .Where(content => content.ContentType == InventoryContentType.Item)
                 .Select(content => content.Id)
                 .ToList();
 
-                var itemIds = content
-                    .Where(content => content.ContentType == InventoryContentType.Item)
-                    .Select(content => content.Id)
-                    .ToList();
-
-                await repository.AddTagsBulkAsync(tagId, itemIds, containerIds);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            await unitOfWork.Repository.AddTagsBulkAsync(tagId, itemIds, containerIds);
         }
 
         public async Task<TagDTO> GetTagByIdAsync(int id)
         {
             try
             {
-                var result = await repository.GetTagByIdAsync(id);
+                await using var unitOfWork = unitOfWorkFactory.Create();
+                var result = await unitOfWork.Repository.GetTagByIdAsync(id);
                 return TagFactory.Create(result);
             }
             catch (KeyNotFoundException ex)
@@ -44,33 +45,30 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<StorageContentDTO>> GetContentByTagAsync(int tagId)
         {
-                List<StorageContentDTO> content = [];
-                var containersTask = repository.GetContainersByTagAsync(tagId);
-                var itemTask = repository.GetItemsByTagAsync(tagId);
+            await using var unitOfWork = unitOfWorkFactory.Create();
 
-                await Task.WhenAll(containersTask, itemTask);
+            List<StorageContentDTO> content = [];
+            var containers = await unitOfWork.Repository.GetContainersByTagAsync(tagId);
+            var items = await unitOfWork.Repository.GetItemsByTagAsync(tagId);
 
-                content.AddRange((await containersTask)
-                    .Select(container => StorageContentFactory
-                    .Create(container)));
+            content.AddRange(containers.Select(container => StorageContentFactory.Create(container)));
+            content.AddRange(items.Select(item => StorageContentFactory.Create(item)));
 
-                content.AddRange((await itemTask)
-                    .Select(item => StorageContentFactory
-                    .Create(item)));
-
-                return content;
+            return content;
         }
 
         public async Task RemoveTagFromContentAsync(int tagId, int contentId, InventoryContentType contentType)
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
             int affectedRows;
             if (contentType.Equals(InventoryContentType.Container))
             {
-                affectedRows = await repository.RemoveContainerTagAsync(tagId, contentId);
+                affectedRows = await unitOfWork.Repository.RemoveContainerTagAsync(tagId, contentId);
             }
             else if (contentType.Equals(InventoryContentType.Item))
             {
-                affectedRows = await repository.RemoveItemTagAsync(tagId, contentId);
+                affectedRows = await unitOfWork.Repository.RemoveItemTagAsync(tagId, contentId);
             }
             else
             {
@@ -85,8 +83,6 @@ namespace GearInventoryPacking.Application
                 logger.LogWarning("Could not remove tag with Id: {tagId} from {contentType} with Id: {contentId}. Row not found.", tagId, contentTypeString, contentId);
                 throw new Exception("Tag could not be removed.");
             }
-
-            return;
         }
     }
 }

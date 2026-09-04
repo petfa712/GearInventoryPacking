@@ -1,4 +1,4 @@
-﻿using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
@@ -7,11 +7,10 @@ using GearInventoryPacking.Core.DataTransferObjects;
 
 namespace GearInventoryPacking.Application
 {
-    public class InventoryMovementService(IInventoryRepository repository,
+    public class InventoryMovementService(IUnitOfWorkFactory unitOfWorkFactory,
         ILogger<InventoryMovementService> logger,
         IMaterializedPathsService materializedPathsService) : IInventoryMovementService
     {
-        private readonly IInventoryRepository repository = repository ?? throw new ArgumentNullException(nameof(repository));
         private readonly ILogger<InventoryMovementService> logger = logger ?? throw new ArgumentNullException(nameof(logger));
         private readonly IMaterializedPathsService pathsService = materializedPathsService ?? throw new ArgumentNullException(nameof(materializedPathsService));
 
@@ -19,25 +18,26 @@ namespace GearInventoryPacking.Application
         {
             var (containerIds, itemIds) = SplitContentByType(content);
 
-            using var transaction = await repository.BeginTransactionAsync().ConfigureAwait(false);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            await using var transaction = await unitOfWork.BeginTransactionAsync().ConfigureAwait(false);
 
             try
             {
-                var target = await ResolveTargetDestinationAsync(targetParentId, targetLocationId).ConfigureAwait(false);
+                var target = await ResolveTargetDestinationAsync(unitOfWork.Repository, targetParentId, targetLocationId).ConfigureAwait(false);
 
                 if (itemIds != null && itemIds.Count > 0)
                 {
-                    await ProcessItemsBulkAsync(itemIds, target).ConfigureAwait(false);
+                    await ProcessItemsBulkAsync(unitOfWork.Repository, itemIds, target).ConfigureAwait(false);
                 }
 
                 if (containerIds != null && containerIds.Count > 0)
                 {
-                    var oldPathByContainer = await ProcessContainersBulkAsync(containerIds, target).ConfigureAwait(false);
-                    await repository.SaveChangesAsync(); //Early save required for CascadePathUpdates
-                    await CascadePathUpdatesAsync(oldPathByContainer, target.LocationId).ConfigureAwait(false);
+                    var oldPathByContainer = await ProcessContainersBulkAsync(unitOfWork.Repository, containerIds, target).ConfigureAwait(false);
+                    await unitOfWork.SaveChangesAsync(); //Early save required for CascadePathUpdates
+                    await CascadePathUpdatesAsync(unitOfWork.Repository, oldPathByContainer, target.LocationId).ConfigureAwait(false);
                 }
 
-                await repository.SaveChangesAsync().ConfigureAwait(false);
+                await unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync().ConfigureAwait(false);
             }
             catch (InvalidOperationException ex)
@@ -86,7 +86,7 @@ namespace GearInventoryPacking.Application
             return (containerIds, itemIds);
         }
 
-        private async Task<(StorageContainer? Parent, int? LocationId)> ResolveTargetDestinationAsync(int? targetParentId, int? targetLocationId)
+        private static async Task<(StorageContainer? Parent, int? LocationId)> ResolveTargetDestinationAsync(IInventoryRepository repository, int? targetParentId, int? targetLocationId)
         {
             if (!targetParentId.HasValue)
                 return (null, targetLocationId);
@@ -97,7 +97,7 @@ namespace GearInventoryPacking.Application
             return (parentContainer, parentContainer.CurrentStorageLocationId);
         }
 
-        private async Task ProcessItemsBulkAsync(List<int> itemIds, (StorageContainer? Parent, int? LocationId) target)
+        private static async Task ProcessItemsBulkAsync(IInventoryRepository repository, List<int> itemIds, (StorageContainer? Parent, int? LocationId) target)
         {
             var items = await repository.GetItemsWithTrackingByIdsAsync(itemIds).ConfigureAwait(false);
 
@@ -113,7 +113,7 @@ namespace GearInventoryPacking.Application
             repository.UpdateItemsBulk(items);
         }
 
-        private async Task<Dictionary<StorageContainer, string>> ProcessContainersBulkAsync(List<int> containerIds, (StorageContainer? Parent, int? LocationId) target)
+        private async Task<Dictionary<StorageContainer, string>> ProcessContainersBulkAsync(IInventoryRepository repository, List<int> containerIds, (StorageContainer? Parent, int? LocationId) target)
         {
             var containers = await repository.GetContainersWithTrackingByIdsAsync(containerIds).ConfigureAwait(false);
             var oldPathByContainer = new Dictionary<StorageContainer, string>();
@@ -137,7 +137,7 @@ namespace GearInventoryPacking.Application
             return oldPathByContainer;
         }
 
-        private void ValidateContainerMove(StorageContainer container, StorageContainer? targetParent)
+        private static void ValidateContainerMove(StorageContainer container, StorageContainer? targetParent)
         {
             if (targetParent == null) return;
 
@@ -148,13 +148,14 @@ namespace GearInventoryPacking.Application
                 throw new InvalidOperationException($"Circular dependency detected: Cannot move '{container.Name}' into its own descendant.");
         }
 
-        private async Task CascadePathUpdatesAsync(Dictionary<StorageContainer, string> pathChanges, int? targetLocationId)
+        private async Task CascadePathUpdatesAsync(IInventoryRepository repository, Dictionary<StorageContainer, string> pathChanges, int? targetLocationId)
         {
             foreach (var (container, oldPath) in pathChanges)
             {
                 if (!string.IsNullOrEmpty(oldPath))
                 {
                     await pathsService.UpdateDescendantPathsAsync(
+                        repository,
                         oldPath,
                         container.CurrentPath,
                         targetLocationId,
@@ -165,7 +166,12 @@ namespace GearInventoryPacking.Application
 
         private async Task MoveContainerInternalAsync(int containerId, int? newParentId, int? newLocationId)
         {
-            var container = await repository.GetContainerWithTrackingByIdAsync(containerId).ConfigureAwait(false) ?? 
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            await using var transaction = await unitOfWork.BeginTransactionAsync().ConfigureAwait(false);
+
+            var repository = unitOfWork.Repository;
+
+            var container = await repository.GetContainerWithTrackingByIdAsync(containerId).ConfigureAwait(false) ??
                 throw new KeyNotFoundException($"Container {containerId} not found.");
 
             StorageContainer? newParentContainer = null;
@@ -190,13 +196,19 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(oldPathPrefix))
             {
-                await pathsService.UpdateDescendantPathsAsync(oldPathPrefix, newPath, newLocationId, containerId).ConfigureAwait(false);
+                await pathsService.UpdateDescendantPathsAsync(repository, oldPathPrefix, newPath, newLocationId, containerId).ConfigureAwait(false);
             }
+
+            await unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync().ConfigureAwait(false);
         }
 
         private async Task MoveItemInternalAsync(int itemId, int? newParentId, int? newLocationId)
         {
-            var item = await repository.GetItemWithTrackingByIdAsync(itemId).ConfigureAwait(false) ?? 
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var repository = unitOfWork.Repository;
+
+            var item = await repository.GetItemWithTrackingByIdAsync(itemId).ConfigureAwait(false) ??
                 throw new KeyNotFoundException($"Item {itemId} not found.");
             StorageContainer? newParentContainer = null;
 

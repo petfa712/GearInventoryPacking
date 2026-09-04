@@ -1,5 +1,4 @@
-﻿using GearInventoryPacking.Core.Interfaces.Repos;
-using GearInventoryPacking.Infrastructure;
+﻿using GearInventoryPacking.Infrastructure;
 using GearInventoryPacking.UI.Resources.Styles;
 
 namespace GearInventoryPacking.UI
@@ -7,14 +6,12 @@ namespace GearInventoryPacking.UI
     public partial class App : Microsoft.Maui.Controls.Application
     {
         private readonly DatabaseMigrationService migrationService;
-        private readonly IInventoryRepository repository;
 
-        public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService, IInventoryRepository inventoryRepository)
+        public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService)
         {
-            InitializeComponent(); 
+            InitializeComponent();
 
             this.migrationService = migrationService;
-            this.repository = inventoryRepository;
 
             var userAppThemeInt = (int)Preferences.Default.Get("App_Theme", (int)AppTheme.Unspecified);
             var userAppTheme = (AppTheme)userAppThemeInt;
@@ -30,7 +27,7 @@ namespace GearInventoryPacking.UI
             };
 
             // Set Main Page
-            MainPage = serviceProvider.GetService<AppShell>();
+            MainPage = serviceProvider.GetRequiredService<AppShell>();
         }
 
         public void InternalUpdateThemeNotification(AppTheme theme)
@@ -47,19 +44,6 @@ namespace GearInventoryPacking.UI
         {
             base.OnStart();
             migrationService.Initialize();
-            Task.Run(async () =>
-            {
-                try
-                {
-                    await repository.GetAllStorageLocationsAsync();
-
-                    Console.WriteLine("DEBUG: Database warmed up successfully.");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"DEBUG: Warm-up failed: {ex.Message}");
-                }
-            });
         }
 
         private void UpdateTheme(AppTheme theme)

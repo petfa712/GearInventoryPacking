@@ -12,7 +12,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<StorageContainer> GetStorageContainerByIdAsync(int id);
         Task<bool> IsContainerNameDuplicateAsync(string name, int id);
         Task<StorageContainer> GetContainerWithContentAsync(int id);
-        Task<List<StorageContainer>> GetFreshContainerListAsync();
         Task<List<TagDTO>> GetAllTagsAsync();
         Task<StorageContainer> SaveOrUpdateContainerAsync(StorageContainer container, IEnumerable<TagDTO> tags);
         Task<bool> DoesContainerHaveContentAsync(int id);

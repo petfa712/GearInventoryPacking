@@ -1,4 +1,4 @@
-﻿using GearInventoryPacking.Application.DTOFactories;
+using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Items;
@@ -13,12 +13,11 @@ namespace GearInventoryPacking.Application
 {
     public class StorageContainerService(
         ILogger<StorageContainerService> logger,
-        IInventoryRepository inventoryRepository,
+        IUnitOfWorkFactory unitOfWorkFactory,
         IContentHierarchyService contentHierarchyService,
         IMaterializedPathsService materializedPathsService) : IStorageContainerService
     {
         private readonly ILogger<StorageContainerService> logger = logger;
-        private readonly IInventoryRepository repository = inventoryRepository;
         private readonly IContentHierarchyService contentHierarchyService = contentHierarchyService;
         private readonly IMaterializedPathsService pathsService = materializedPathsService;
 
@@ -31,22 +30,23 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(container.Name))
                 throw new ArgumentException("Container Name is required.");
 
-            using var transaction = await repository.BeginTransactionAsync();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            await using var transaction = await unitOfWork.BeginTransactionAsync();
             try
             {
                 StorageContainer updatedContainer;
                 if (IsNewContainer(container.Id))
                 {
-                     updatedContainer = await CreateNewContainerAsync(container).ConfigureAwait(false);
+                    updatedContainer = await CreateNewContainerAsync(unitOfWork.Repository, container).ConfigureAwait(false);
                 }
                 else
                 {
-                     updatedContainer = await UpdateContainerDefinitionAsync(container).ConfigureAwait(false);
+                    updatedContainer = await UpdateContainerDefinitionAsync(unitOfWork.Repository, container).ConfigureAwait(false);
                 }
 
-                await repository.UpdateContainerTagsAsync(container.Id, tags).ConfigureAwait(false);
+                await unitOfWork.Repository.UpdateContainerTagsAsync(container.Id, tags).ConfigureAwait(false);
 
-                await repository.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return updatedContainer;
             }
@@ -69,7 +69,8 @@ namespace GearInventoryPacking.Application
         {
             try
             {
-                var containerName = await repository
+                await using var unitOfWork = unitOfWorkFactory.Create();
+                var containerName = await unitOfWork.Repository
                     .DeleteContainerAsync(containerId)
                     .ConfigureAwait(false);
 
@@ -93,24 +94,21 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<StorageContainer>> GetContainerListAsync()
         {
-            return await repository.GetAllContainersAsync();
-        }
-
-        public async Task<List<StorageContainer>> GetFreshContainerListAsync()
-        {
-            repository.ClearTracker();
-            return await repository.GetAllContainersAsync();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.GetAllContainersAsync();
         }
 
         public async Task<StorageContainer> GetStorageContainerByIdAsync(int id)
         {
-            var container = await repository.GetContainerByIdAsync(id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Container with ID {id} not found.");
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var container = await unitOfWork.Repository.GetContainerByIdAsync(id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Container with ID {id} not found.");
             return container;
         }
 
         public async Task<StorageContainer> GetContainerWithContentAsync(int id)
         {
-            return await repository
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository
                 .GetStorageContainerWithAllContentIncludedById(id)
                 .ConfigureAwait(false)
                 ?? throw new KeyNotFoundException($"Container with ID {id} not found.");
@@ -121,7 +119,8 @@ namespace GearInventoryPacking.Application
             if (string.IsNullOrWhiteSpace(name))
                 return false;
 
-            return await repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.IsContainerNameDuplicate(name, id).ConfigureAwait(false);
         }
 
         public async Task<List<PathNode>> GetReadableCurrentPathAsync(StorageContainer container)
@@ -140,8 +139,9 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<TagDTO>> GetAllTagsAsync()
         {
-            var tags = await repository.GetAllTagsAsync();
-            
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var tags = await unitOfWork.Repository.GetAllTagsAsync();
+
             return tags.Select(t => TagFactory.Create(t)).ToList();
         }
 
@@ -160,8 +160,14 @@ namespace GearInventoryPacking.Application
 
         public async Task<IEnumerable<StorageContentDTO>> GetContentMissingFromContainerAsync(StorageContainer container)
         {
-            var expectedContainers = await repository.GetContainerDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
-            var expectedItems = await repository.GetItemDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
+            List<StorageContainer> expectedContainers;
+            List<Item> expectedItems;
+
+            await using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                expectedContainers = await unitOfWork.Repository.GetContainerDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
+                expectedItems = await unitOfWork.Repository.GetItemDescendantsByPathAsync(container.DefaultPath, isDefaultPath: true).ConfigureAwait(false);
+            }
 
             return await contentHierarchyService.DetermineMissingContentAsync(
                 expectedContainers,
@@ -171,35 +177,30 @@ namespace GearInventoryPacking.Application
                     !node.CurrentPath.StartsWith(container.CurrentPath)
             );
         }
+
         public async Task<bool> DoesContainerHaveContentAsync(int id)
         {
-            return await repository.DoesContainerHaveContent(id);
-        }
-        public void Clear()
-        {
-            repository.ClearTracker();
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.DoesContainerHaveContent(id);
         }
 
         // =================================================================
         // PRIVATE: CREATE FLOW
         // =================================================================
 
-        private async Task<StorageContainer> CreateNewContainerAsync(StorageContainer container)
+        private static async Task<StorageContainer> CreateNewContainerAsync(IInventoryRepository repository, StorageContainer container)
         {
             var savedContainer = await repository.AddContainerAsync(container).ConfigureAwait(false);
 
-            await GenerateAndSavePathsAsync(container).ConfigureAwait(false);
+            await GenerateAndSavePathsAsync(repository, container).ConfigureAwait(false);
 
             return savedContainer;
         }
 
-#pragma warning disable CA1822 // Mark members as static
- 
-
-        private async Task GenerateAndSavePathsAsync(StorageContainer container)
+        private static async Task GenerateAndSavePathsAsync(IInventoryRepository repository, StorageContainer container)
         {
-            container.DefaultPath = await ConstructPathStringAsync(container.Id, container.DefaultParentContainerId, isDefaultPath: true);
-            container.CurrentPath = await ConstructPathStringAsync(container.Id, container.CurrentParentContainerId, isDefaultPath: false);
+            container.DefaultPath = await ConstructPathStringAsync(repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
+            container.CurrentPath = await ConstructPathStringAsync(repository, container.Id, container.CurrentParentContainerId, isDefaultPath: false);
 
             await repository.UpdateContainerAsync(container).ConfigureAwait(false);
         }
@@ -208,9 +209,9 @@ namespace GearInventoryPacking.Application
         // PRIVATE: UPDATE DEFINITION FLOW (Edit Screen)
         // =================================================================
 
-        private async Task<StorageContainer> UpdateContainerDefinitionAsync(StorageContainer container)
+        private static async Task<StorageContainer> UpdateContainerDefinitionAsync(IInventoryRepository repository, StorageContainer container)
         {
-            var existingContainer = await repository.GetContainerWithTrackingByIdAsync(container.Id).ConfigureAwait(false) ?? 
+            var existingContainer = await repository.GetContainerWithTrackingByIdAsync(container.Id).ConfigureAwait(false) ??
                 throw new KeyNotFoundException($"Container {container.Id} not found.");
 
             bool homeHasChanged = HasDefaultParentChanged(existingContainer, container);
@@ -219,7 +220,7 @@ namespace GearInventoryPacking.Application
 
             if (homeHasChanged)
             {
-                await HandleDefaultParentChangeAsync(existingContainer, container.DefaultParentContainerId).ConfigureAwait(false);
+                await HandleDefaultParentChangeAsync(repository, existingContainer, container.DefaultParentContainerId).ConfigureAwait(false);
             }
 
             await repository.UpdateContainerAsync(existingContainer).ConfigureAwait(false);
@@ -227,12 +228,12 @@ namespace GearInventoryPacking.Application
             return existingContainer;
         }
 
-        private bool HasDefaultParentChanged(StorageContainer existing, StorageContainer updated)
+        private static bool HasDefaultParentChanged(StorageContainer existing, StorageContainer updated)
         {
             return existing.DefaultParentContainerId != updated.DefaultParentContainerId;
         }
 
-        private void UpdateContainerProperties(StorageContainer target, StorageContainer source)
+        private static void UpdateContainerProperties(StorageContainer target, StorageContainer source)
         {
             target.Name = source.Name;
             target.Description = source.Description;
@@ -241,16 +242,16 @@ namespace GearInventoryPacking.Application
             target.DefaultParentContainerId = source.DefaultParentContainerId;
         }
 
-        private async Task HandleDefaultParentChangeAsync(StorageContainer container, int? newDefaultParentId)
+        private static async Task HandleDefaultParentChangeAsync(IInventoryRepository repository, StorageContainer container, int? newDefaultParentId)
         {
             string previousDefaultPath = container.DefaultPath;
 
-            string newDefaultPath = await ConstructPathStringAsync(container.Id, newDefaultParentId, isDefaultPath: true);
+            string newDefaultPath = await ConstructPathStringAsync(repository, container.Id, newDefaultParentId, isDefaultPath: true);
             container.DefaultPath = newDefaultPath;
 
             if (!string.IsNullOrEmpty(previousDefaultPath))
             {
-                await UpdateDescendantAsync(previousDefaultPath, newDefaultPath, isDefaultPath: true, container.Id, container.DefaultStorageLocationId).ConfigureAwait(false);
+                await UpdateDescendantAsync(repository, previousDefaultPath, newDefaultPath, isDefaultPath: true, container.Id, container.DefaultStorageLocationId).ConfigureAwait(false);
             }
         }
 
@@ -258,12 +259,12 @@ namespace GearInventoryPacking.Application
         // PRIVATE: SHARED PATH LOGIC
         // =================================================================
 
-        private async Task<string> ConstructPathStringAsync(int entityId, int? parentId, bool isDefaultPath)
+        private static async Task<string> ConstructPathStringAsync(IInventoryRepository repository, int entityId, int? parentId, bool isDefaultPath)
         {
             if (IsRootContainer(parentId)) return $"/{entityId}/";
 
 #pragma warning disable CS8629 // That is what IsRootContainer checks
-            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ?? 
+            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ??
 
                 throw new InvalidOperationException("Parent container not found.");
             string parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
@@ -271,7 +272,7 @@ namespace GearInventoryPacking.Application
             return $"{parentPath}{entityId}/";
         }
 
-        private async Task UpdateDescendantAsync(string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId, int? newLocationId)
+        private static async Task UpdateDescendantAsync(IInventoryRepository repository, string oldPrefix, string newPrefix, bool isDefaultPath, int excludedContainerId, int? newLocationId)
         {
             var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
             var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
@@ -287,7 +288,7 @@ namespace GearInventoryPacking.Application
                 await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
-        private void ApplyNewPathAndLocation(
+        private static void ApplyNewPathAndLocation(
             IEnumerable<StorageContainer> containers,
             IEnumerable<Item> items,
             string oldPrefix,
@@ -327,7 +328,7 @@ namespace GearInventoryPacking.Application
         private static bool IsNewContainer(int containerId) => containerId == 0;
         private static bool IsRootContainer(int? parentId) => parentId == null;
 
-        private List<StorageContentDTO> MapToInitialDtos(StorageContainer container)
+        private static List<StorageContentDTO> MapToInitialDtos(StorageContainer container)
         {
             var childContainers = container.CurrentChildContainers
                 .Select(childContainer => StorageContentFactory.Create(childContainer))

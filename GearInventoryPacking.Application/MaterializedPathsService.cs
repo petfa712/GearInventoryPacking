@@ -1,17 +1,13 @@
-﻿using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
-using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain;
 
 namespace GearInventoryPacking.Application
 {
-    public class MaterializedPathsService(IInventoryRepository repository, ILogger<MaterializedPathsService> logger) : IMaterializedPathsService
+    public class MaterializedPathsService(IUnitOfWorkFactory unitOfWorkFactory) : IMaterializedPathsService
     {
-        private readonly IInventoryRepository repository = repository;
-        private readonly ILogger<MaterializedPathsService> logger = logger;
-
-        public async Task UpdateDescendantPathsAsync(string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
+        public async Task UpdateDescendantPathsAsync(IInventoryRepository repository, string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
         {
             var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
             var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
@@ -36,22 +32,21 @@ namespace GearInventoryPacking.Application
 
         public async Task<List<PathNode>> GetReadablePathNodesAsync(int? locationId, string? pathString, int entityId, bool excludeSelf = false)
         {
-            if(pathString == null) throw new ArgumentNullException(nameof(pathString));
+            if (pathString == null) throw new ArgumentNullException(nameof(pathString));
 
             var containerIds = GetIdsFromPathString(pathString).ToList();
 
-            var locationTask = repository.GetLocationNameByIdAsync(locationId);
-            var containerTask = GetContainerNamesLookupAsync(containerIds);
+            string? locationName;
+            Dictionary<int, string> containerLookup;
 
-            await Task.WhenAll(locationTask, containerTask);
+            await using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                locationName = await unitOfWork.Repository.GetLocationNameByIdAsync(locationId);
+                containerLookup = await unitOfWork.Repository.GetContainerNamesByIdsAsync(containerIds);
+            }
 
-            var locationName = await locationTask;
-            var containerLookup = await containerTask;
-
-            
             return BuildPathNodes(locationId, locationName, pathString, containerLookup, excludeSelf ? entityId : null);
         }
-
 
         public string BuildReadablePath(string? path, int? locationId, string? locationName, Dictionary<int, string> containerLookup, int? excludeId = null)
         {
@@ -61,12 +56,14 @@ namespace GearInventoryPacking.Application
 
         public async Task<Dictionary<int, string>> GetLocationNamesLookupAsync(IEnumerable<int> ids)
         {
-            return await repository.GetLocationNamesByIdsAsync(ids);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.GetLocationNamesByIdsAsync(ids);
         }
 
         public async Task<Dictionary<int, string>> GetContainerNamesLookupAsync(IEnumerable<int> ids)
         {
-            return await repository.GetContainerNamesByIdsAsync(ids);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            return await unitOfWork.Repository.GetContainerNamesByIdsAsync(ids);
         }
 
         public IEnumerable<int> GetIdsFromPathString(string? path)
@@ -102,7 +99,7 @@ namespace GearInventoryPacking.Application
                 }
             }
 
-            if(nodes.Count > 0)
+            if (nodes.Count > 0)
             {
                 nodes.Last().IsLast = true;
                 nodes.First().IsFirst = true;

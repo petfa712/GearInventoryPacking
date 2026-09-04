@@ -65,7 +65,7 @@ namespace GearInventoryPacking.UI.Inventory.Tags
                 var tag = await tagService.GetTagByIdAsync(TagId);
                 PageTitle = $"Add {tag.Name} tag";
                 var itemsTask = itemService.GetAllItemsAsync();
-                var containersTask = containerService.GetFreshContainerListAsync();
+                var containersTask = containerService.GetContainerListAsync();
                 var existingContentTask = tagService.GetContentByTagAsync(TagId);
 
                 await Task.WhenAll(itemsTask, containersTask, existingContentTask);

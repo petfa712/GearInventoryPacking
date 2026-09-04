@@ -46,7 +46,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             {
                 Logger.LogInformation("Loading containers...");
 
-                var containerList = await containerService.GetFreshContainerListAsync();
+                var containerList = await containerService.GetContainerListAsync();
 
                 EmptyStateMessage = UserMessages.GetEmptyStateMessage("containers", containerList.Count);
 

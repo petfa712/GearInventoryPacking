@@ -36,7 +36,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             var success = await SafeExecuteAsync(async () =>
             {
                 Logger.LogInformation("Loading locations...");
-                var locationList = await locationService.GetFreshLocationListAsync();
+                var locationList = await locationService.GetLocationListAsync();
                 EmptyStateMessage = UserMessages.GetEmptyStateMessage("locations", locationList.Count);
 
                     SetData(locationList, x => x.Name);

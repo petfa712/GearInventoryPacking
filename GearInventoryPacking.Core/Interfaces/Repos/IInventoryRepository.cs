@@ -1,7 +1,6 @@
 ﻿using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Storage;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace GearInventoryPacking.Core.Interfaces.Repos
 {
@@ -26,7 +25,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task<StorageContainer> GetStorageContainerWithAllContentIncludedById(int id);
         Task<StorageLocation?> GetStorageLocationLightByIdAsync(int id);
         Task<StorageContainer?> GetContainerWithTrackingByIdAsync(int id);
-        void ClearTracker();
         Task<List<StorageContainer>> GetContainersByIdsAsync(List<int> ids);
         Task<string> DeleteContainerAsync(int containerId);
         Task<string> DeleteItemAsync(int itemId);
@@ -41,11 +39,6 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
         Task UpdateItemAsync(Item item);
         Task<Item?> GetItemWithTrackingByIdAsync(int id);
         Task UpdateItemTagsAsync(int itemId, IEnumerable<TagDTO> tags);
-        Task<IDbContextTransaction> BeginTransactionAsync();
-        Task SaveChangesAsync();
-        Task<string> CreateTemporaryBackupAsync();
-        Task ReplaceDatabaseFileAsync(string sourcePath);
-        Task<bool> ValidateDatabaseSchemaAsync(string filePath);
         Task<bool> DoesLocationHaveContentAsync(int id);
         Task<bool> DoesContainerHaveContent(int id);
         Task<Dictionary<int, string>> GetContainerNamesByIdsAsync(IEnumerable<int> ids);
