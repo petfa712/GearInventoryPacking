@@ -1,5 +1,6 @@
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.Extensions.Logging;
@@ -105,7 +106,7 @@ namespace GearInventoryPacking.Application
             {
                 item.CurrentContainerId = target.Parent?.Id;
                 item.CurrentStorageLocationId = target.LocationId;
-                item.CurrentPath = target.Parent?.CurrentPath ?? string.Empty;
+                item.CurrentPath = MaterializedPath.ForItem(target.Parent?.CurrentPath);
                 item.CurrentContainer = null;
                 item.CurrentStorageLocation = null;
             }
@@ -126,7 +127,7 @@ namespace GearInventoryPacking.Application
 
                 container.CurrentParentContainerId = target.Parent?.Id;
                 container.CurrentStorageLocationId = target.LocationId;
-                container.CurrentPath = ConstructPathString(container.Id, target.Parent);
+                container.CurrentPath = MaterializedPath.ForContainer(target.Parent?.CurrentPath, container.Id);
 
                 container.CurrentParentContainer = null;
                 container.CurrentStorageLocation = null;
@@ -144,7 +145,7 @@ namespace GearInventoryPacking.Application
             if (container.Id == targetParent.Id)
                 throw new InvalidOperationException($"Cannot move container '{container.Name}' inside itself.");
 
-            if (targetParent.CurrentPath.StartsWith(container.CurrentPath))
+            if (targetParent.CurrentPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
                 throw new InvalidOperationException($"Circular dependency detected: Cannot move '{container.Name}' into its own descendant.");
         }
 
@@ -158,6 +159,7 @@ namespace GearInventoryPacking.Application
                         repository,
                         oldPath,
                         container.CurrentPath,
+                        isDefaultPath: false,
                         targetLocationId,
                         container.Id).ConfigureAwait(false);
                 }
@@ -179,15 +181,16 @@ namespace GearInventoryPacking.Application
             if (newParentId.HasValue)
             {
                 newParentContainer = await repository.GetContainerByIdAsync(newParentId.Value).ConfigureAwait(false);
-                if (newParentContainer != null && newParentContainer.CurrentPath.StartsWith(container.CurrentPath))
+                if (newParentContainer != null && newParentContainer.CurrentPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
                     throw new InvalidOperationException("Circular dependency detected.");
             }
 
             string oldPathPrefix = container.CurrentPath;
-            string newPath = ConstructPathString(containerId, newParentContainer);
+            string newPath = MaterializedPath.ForContainer(newParentContainer?.CurrentPath, containerId);
+            int? effectiveLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
 
             container.CurrentParentContainerId = newParentId;
-            container.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
+            container.CurrentStorageLocationId = effectiveLocationId;
             container.CurrentPath = newPath;
             container.CurrentParentContainer = null;
             container.CurrentStorageLocation = null;
@@ -196,7 +199,7 @@ namespace GearInventoryPacking.Application
 
             if (!string.IsNullOrEmpty(oldPathPrefix))
             {
-                await pathsService.UpdateDescendantPathsAsync(repository, oldPathPrefix, newPath, newLocationId, containerId).ConfigureAwait(false);
+                await pathsService.UpdateDescendantPathsAsync(repository, oldPathPrefix, newPath, isDefaultPath: false, effectiveLocationId, containerId).ConfigureAwait(false);
             }
 
             await unitOfWork.SaveChangesAsync();
@@ -219,18 +222,11 @@ namespace GearInventoryPacking.Application
 
             item.CurrentContainerId = newParentId;
             item.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
-            item.CurrentPath = newParentContainer?.CurrentPath ?? string.Empty;
+            item.CurrentPath = MaterializedPath.ForItem(newParentContainer?.CurrentPath);
             item.CurrentContainer = null;
             item.CurrentStorageLocation = null;
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
-        }
-
-        private static string ConstructPathString(int entityId, StorageContainer? parent)
-        {
-            if (parent == null) return $"/{entityId}/";
-
-            return $"{parent.CurrentPath}{entityId}/";
         }
     }
 }

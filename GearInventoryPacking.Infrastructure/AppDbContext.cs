@@ -91,6 +91,18 @@ namespace GearInventoryPacking.Infrastructure
             {
                 entity.HasIndex(location => location.Name).IsUnique();
             });
+
+            modelBuilder.Entity<Item>(entity =>
+            {
+                entity.HasIndex(item => item.CurrentPath);
+                entity.HasIndex(item => item.DefaultPath);
+            });
+
+            modelBuilder.Entity<StorageContainer>(entity =>
+            {
+                entity.HasIndex(container => container.CurrentPath);
+                entity.HasIndex(container => container.DefaultPath);
+            });
         }
     }
 

@@ -63,9 +63,13 @@ namespace GearInventoryPacking.Infrastructure.Migrations
 
                     b.HasIndex("CurrentContainerId");
 
+                    b.HasIndex("CurrentPath");
+
                     b.HasIndex("CurrentStorageLocationId");
 
                     b.HasIndex("DefaultContainerId");
+
+                    b.HasIndex("DefaultPath");
 
                     b.HasIndex("DefaultStorageLocationId");
 
@@ -161,9 +165,13 @@ namespace GearInventoryPacking.Infrastructure.Migrations
 
                     b.HasIndex("CurrentParentContainerId");
 
+                    b.HasIndex("CurrentPath");
+
                     b.HasIndex("CurrentStorageLocationId");
 
                     b.HasIndex("DefaultParentContainerId");
+
+                    b.HasIndex("DefaultPath");
 
                     b.HasIndex("DefaultStorageLocationId");
 
@@ -190,21 +198,6 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("StorageLocations");
-                });
-
-            modelBuilder.Entity("StorageContainerStorageContainer", b =>
-                {
-                    b.Property<int>("CurrentStorageContainersId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("DefaultContainersId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("CurrentStorageContainersId", "DefaultContainersId");
-
-                    b.HasIndex("DefaultContainersId");
-
-                    b.ToTable("StorageContainerStorageContainer");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Items.Item", b =>
@@ -299,21 +292,6 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("DefaultParentContainer");
 
                     b.Navigation("DefaultStorageLocation");
-                });
-
-            modelBuilder.Entity("StorageContainerStorageContainer", b =>
-                {
-                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", null)
-                        .WithMany()
-                        .HasForeignKey("CurrentStorageContainersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", null)
-                        .WithMany()
-                        .HasForeignKey("DefaultContainersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Items.Item", b =>

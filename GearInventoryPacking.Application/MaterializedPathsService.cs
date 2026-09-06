@@ -7,23 +7,39 @@ namespace GearInventoryPacking.Application
 {
     public class MaterializedPathsService(IUnitOfWorkFactory unitOfWorkFactory) : IMaterializedPathsService
     {
-        public async Task UpdateDescendantPathsAsync(IInventoryRepository repository, string oldPrefix, string newPrefix, int? newLocationId, int rootMovedId)
+        public async Task UpdateDescendantPathsAsync(IInventoryRepository repository, string oldPrefix, string newPrefix, bool isDefaultPath, int? newLocationId, int rootMovedId)
         {
-            var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
-            var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, false).ConfigureAwait(false);
+            var affectedContainers = await repository.GetContainerDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
+            var affectedItems = await repository.GetItemDescendantsWithTrackingByPathAsync(oldPrefix, isDefaultPath).ConfigureAwait(false);
 
             var subContainers = affectedContainers.Where(c => c.Id != rootMovedId).ToList();
 
             foreach (var c in subContainers)
             {
-                c.CurrentPath = string.Concat(newPrefix, c.CurrentPath.AsSpan(oldPrefix.Length));
-                c.CurrentStorageLocationId = newLocationId;
+                if (isDefaultPath)
+                {
+                    c.DefaultPath = string.Concat(newPrefix, c.DefaultPath.AsSpan(oldPrefix.Length));
+                    c.DefaultStorageLocationId = newLocationId;
+                }
+                else
+                {
+                    c.CurrentPath = string.Concat(newPrefix, c.CurrentPath.AsSpan(oldPrefix.Length));
+                    c.CurrentStorageLocationId = newLocationId;
+                }
             }
 
             foreach (var i in affectedItems)
             {
-                i.CurrentPath = string.Concat(newPrefix, i.CurrentPath.AsSpan(oldPrefix.Length));
-                i.CurrentStorageLocationId = newLocationId;
+                if (isDefaultPath)
+                {
+                    i.DefaultPath = string.Concat(newPrefix, i.DefaultPath.AsSpan(oldPrefix.Length));
+                    i.DefaultStorageLocationId = newLocationId;
+                }
+                else
+                {
+                    i.CurrentPath = string.Concat(newPrefix, i.CurrentPath.AsSpan(oldPrefix.Length));
+                    i.CurrentStorageLocationId = newLocationId;
+                }
             }
 
             if (subContainers.Count != 0) await repository.UpdateContainersRangeAsync(subContainers).ConfigureAwait(false);

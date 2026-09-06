@@ -3,6 +3,7 @@ using GearInventoryPacking.Application.DTOFactories;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Exceptions;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using Microsoft.EntityFrameworkCore;
@@ -147,23 +148,21 @@ namespace GearInventoryPacking.Application
 
         private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
         {
-            item.DefaultPath = await ConstructPathStringAsync(repository, item.Id, item.DefaultContainerId, isDefaultPath: true);
-            item.CurrentPath = await ConstructPathStringAsync(repository, item.Id, item.CurrentContainerId, isDefaultPath: false);
+            item.DefaultPath = await BuildItemPathAsync(repository, item.DefaultContainerId, isDefaultPath: true);
+            item.CurrentPath = await BuildItemPathAsync(repository, item.CurrentContainerId, isDefaultPath: false);
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
-        private async Task<string> ConstructPathStringAsync(IInventoryRepository repository, int entityId, int? parentId, bool isDefaultPath)
+        private async Task<string> BuildItemPathAsync(IInventoryRepository repository, int? parentId, bool isDefaultPath)
         {
-            if (IsFreeStanding(parentId)) return $"/{entityId}/";
+            if (IsFreeStanding(parentId)) return MaterializedPath.ForItem(null);
 
 #pragma warning disable CS8629 // That is what IsFreeStanding checks
             var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ??
                 throw new InvalidOperationException("Parent container not found.");
 
-            string parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
-
-            return $"{parentPath}{entityId}/";
+            return MaterializedPath.ForItem(isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath);
         }
 
         private async Task<Item> UpdateItemDefinitionAsync(IInventoryRepository repository, Item item)
@@ -175,7 +174,7 @@ namespace GearInventoryPacking.Application
 
             if (homeHasChanged)
             {
-                existingItem.DefaultPath = await ConstructPathStringAsync(repository, item.Id, item.DefaultContainerId, isDefaultPath: true);
+                existingItem.DefaultPath = await BuildItemPathAsync(repository, item.DefaultContainerId, isDefaultPath: true);
             }
 
             await repository.UpdateItemAsync(existingItem).ConfigureAwait(false);

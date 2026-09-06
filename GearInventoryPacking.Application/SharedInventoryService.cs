@@ -37,7 +37,7 @@ namespace GearInventoryPacking.Application
                 if (parentType == InventoryContentType.Container &&
                     !string.IsNullOrEmpty(targetPath) &&
                     !string.IsNullOrEmpty(container.CurrentPath) &&
-                    targetPath.StartsWith(container.CurrentPath))
+                    targetPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
                 {
                     continue;
                 }
