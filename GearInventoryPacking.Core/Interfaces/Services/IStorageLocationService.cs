@@ -11,7 +11,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<IEnumerable<StorageContentDTO>> GetContentMissingFromLocationAsync(StorageLocation location);
         Task<List<StorageLocation>> GetLocationListAsync();
         Task<StorageLocation> GetStorageLocationByIdAsync(int id);
-        StorageLocation GetStorageLocationByName(string name);
         Task<bool> IsLocationNameDuplicateAsync(string locationName, int id);
         Task<StorageLocation> SaveOrUpdateLocationAsync(StorageLocation location);
         Task<bool> DoesLocationHaveContentAsync(int id);

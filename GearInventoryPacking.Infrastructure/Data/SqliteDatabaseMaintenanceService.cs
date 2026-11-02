@@ -1,4 +1,5 @@
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Infrastructure;
 using Microsoft.Data.Sqlite;
 
 namespace GearInventoryPacking.Infrastructure.Data
@@ -40,7 +41,10 @@ namespace GearInventoryPacking.Infrastructure.Data
                 versionCmd.CommandText = "PRAGMA user_version;";
                 var version = Convert.ToInt32(await versionCmd.ExecuteScalarAsync());
 
-                return version == 48;
+                // Older backups are accepted and upgraded on the next migration;
+                // backups from a newer app version are refused.
+                return version >= AppDbContext.MinimumSupportedSchemaVersion
+                    && version <= AppDbContext.CurrentSchemaVersion;
             }
             catch { return false; }
         }

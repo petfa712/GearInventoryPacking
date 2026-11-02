@@ -3,6 +3,12 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+# Never commit a database file (CLAUDE.md) - includes the design-time
+# inventory_migration.db that dotnet ef creates/reuses locally.
+*.db
+*.db-shm
+*.db-wal
+
 # User-specific files
 *.rsuser
 *.suo

@@ -6,6 +6,13 @@ namespace GearInventoryPacking.Infrastructure
 {
     public class AppDbContext : DbContext
     {
+        // Bump CurrentSchemaVersion whenever a migration changes the schema shape.
+        // MinimumSupportedSchemaVersion is how far back an imported backup is still
+        // accepted (and then upgraded in place by the next Migrate() call); raise it
+        // only if an old backup format is deliberately dropped.
+        public const int CurrentSchemaVersion = 48;
+        public const int MinimumSupportedSchemaVersion = 48;
+
         public DbSet<Item> Items => Set<Item>();
         public DbSet<Tag> Tags => Set<Tag>();
         public DbSet<ItemTag> ItemTags => Set<ItemTag>();
@@ -17,7 +24,7 @@ namespace GearInventoryPacking.Infrastructure
 
         public void StampDatabaseVersion()
         {
-            Database.ExecuteSqlRaw("PRAGMA user_version = 48;");
+            Database.ExecuteSqlRaw($"PRAGMA user_version = {CurrentSchemaVersion};");
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

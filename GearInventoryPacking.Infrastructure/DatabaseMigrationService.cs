@@ -30,50 +30,5 @@ namespace GearInventoryPacking.Infrastructure
                 throw;
             }
         }
-
-        private static void FixTagColors(AppDbContext dbContext)
-        {
-            var allTags = dbContext.Tags.ToList();
-            bool hasChanges = false;
-
-            foreach (var tag in allTags)
-            {
-                // Generate what the color SHOULD be
-                var expectedColor = Generate(tag.Name);
-
-                // If the current color is different, update it
-                if (tag.ColorHex != expectedColor)
-                {
-                    tag.ColorHex = expectedColor;
-                    hasChanges = true;
-                }
-            }
-
-            if (hasChanges)
-            {
-                dbContext.SaveChanges();
-            }
-        }
-
-        private static readonly string[] Palette =
-[
-        "TagRed",
-        "TagOrange",
-        "TagYellow",
-        "TagGreen",
-        "TagCyan",
-        "TagBlue",
-        "TagPurple",
-        "TagPink"
-    ];
-
-        public static string Generate(string tagName)
-        {
-            if (string.IsNullOrWhiteSpace(tagName)) return "#512BD4";
-
-            int hash = tagName.Trim().ToLower().GetHashCode();
-            int index = Math.Abs(hash) % Palette.Length;
-            return Palette[index];
-        }
     }
 }

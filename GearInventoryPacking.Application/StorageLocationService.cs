@@ -54,11 +54,6 @@ namespace GearInventoryPacking.Application
             return await unitOfWork.Repository.GetStorageLocationWithAllContentIncludedById(id).ConfigureAwait(false);
         }
 
-        public StorageLocation GetStorageLocationByName(string name)
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task DeleteLocationAsync(int locationId)
         {
             try

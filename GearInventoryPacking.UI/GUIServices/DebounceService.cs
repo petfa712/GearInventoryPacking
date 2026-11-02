@@ -12,13 +12,11 @@
         public IDispatcherTimer CreateAsyncDebounceTimer(TimeSpan interval, Func<Task> asyncAction)
         {
             var debounceTimer = dispatcher.CreateTimer();
-            debounceTimer.Interval = TimeSpan.FromMilliseconds(500);
+            debounceTimer.Interval = interval;
 
-            debounceTimer.Tick += (sender, e) =>
+            debounceTimer.Tick += async (sender, e) =>
             {
-#pragma warning disable CS4014 // Tick event handler designed for sync handlers
-                asyncAction.Invoke();
-#pragma warning restore CS4014
+                await asyncAction.Invoke();
                 debounceTimer?.Stop();
             };
             return debounceTimer;
@@ -27,7 +25,7 @@
         public IDispatcherTimer CreateSyncDebounceTimer(TimeSpan interval, Action syncAction)
         {
             var debounceTimer = dispatcher.CreateTimer();
-            debounceTimer.Interval = TimeSpan.FromMilliseconds(500);
+            debounceTimer.Interval = interval;
 
             debounceTimer.Tick += (sender, e) =>
             {
