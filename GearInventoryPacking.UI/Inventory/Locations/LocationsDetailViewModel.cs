@@ -18,7 +18,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
     public partial class LocationsDetailViewModel : BaseContentDetailViewModel<StorageLocation>, IDisposable
     {
         private StorageLocation? currentLocation;
-        private readonly IDispatcherTimer? debounceTimer;
+        private readonly IDebounceHandle? debounceTimer;
         private bool isNameDuplicate = false;
         private readonly IStorageLocationService locationService;
         private string originalDescription = string.Empty;
