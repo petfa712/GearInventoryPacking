@@ -20,9 +20,7 @@ public partial class LocationsDetailPage : ContentPage, IQueryAttributable
     // current value rather than a page-cached one.
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        var startEditing = query.TryGetBool(NavigationKeys.StartEditing, out bool editMode) ? editMode : viewModel.IsEditing;
-        var entityId = query.TryGetInt(NavigationKeys.EntityId, out int id) ? id : viewModel.CurrentEntityId;
-
+        var (entityId, startEditing) = query.ResolveEntityNavigation(viewModel.CurrentEntityId, viewModel.IsEditing);
         _ = viewModel.LoadAsync(entityId, startEditing);
     }
 

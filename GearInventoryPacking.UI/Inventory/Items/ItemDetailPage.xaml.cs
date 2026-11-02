@@ -22,14 +22,10 @@ public partial class ItemDetailPage : ContentPage, IQueryAttributable
     // real id isn't lost on the next return trip.
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        var startEditing = query.TryGetBool(NavigationKeys.StartEditing, out bool editMode) ? editMode : viewModel.IsEditing;
-        var entityId = query.TryGetInt(NavigationKeys.EntityId, out int id) ? id : viewModel.CurrentEntityId;
-
+        var (entityId, startEditing) = query.ResolveEntityNavigation(viewModel.CurrentEntityId, viewModel.IsEditing);
         _ = viewModel.LoadAsync(entityId, startEditing);
 
-        int? parentContainerId = query.TryGetInt(NavigationKeys.ParentContainerId, out int parsedParentContainerId) ? parsedParentContainerId : null;
-        int? parentLocationId = query.TryGetInt(NavigationKeys.ParentLocationId, out int parsedParentLocationId) ? parsedParentLocationId : null;
-
+        var (parentContainerId, parentLocationId) = query.ResolveParentSelection();
         if (parentContainerId.HasValue || parentLocationId.HasValue)
         {
             _ = viewModel.ApplyParentSelectionAsync(parentContainerId, parentLocationId);
