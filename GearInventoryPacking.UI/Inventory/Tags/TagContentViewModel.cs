@@ -12,7 +12,6 @@ using GearInventoryPacking.UI.Extensions;
 
 namespace GearInventoryPacking.UI.Inventory.Tags
 {
-    [QueryProperty(nameof(TagId), NavigationKeys.EntityId)]
     public partial class TagContentViewModel(
         ITagService tagService,
         ILogger<TagContentViewModel> logger,

@@ -2,14 +2,13 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.UI.Converters;
 
 namespace GearInventoryPacking.UI.BaseViewModels
 {
     public abstract partial class BaseDetailViewModel(ILogger logger, IDialogService dialogService,
-        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService), IQueryAttributable
+        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
     {
         public virtual bool CanSave => !HasErrors && IsEditing;
         public bool IsNotEditing => !IsEditing;
@@ -31,28 +30,6 @@ namespace GearInventoryPacking.UI.BaseViewModels
         [NotifyPropertyChangedFor(nameof(IsNotEditing))]
         [NotifyPropertyChangedFor(nameof(CanSave))]
         protected bool isEditing;
-
-        public virtual void ApplyQueryAttributes(IDictionary<string, object> query)
-        {
-            var startEditing = IsEditing;
-            var entityId = EntityId;
-
-            if (query.TryGetValue(NavigationKeys.StartEditing, out var editObj) &&
-                bool.TryParse(editObj?.ToString(), out bool editMode))
-            {
-                startEditing = editMode;
-                query.Remove(NavigationKeys.StartEditing);
-            }
-
-            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
-                int.TryParse(idObj?.ToString(), out int id))
-            {
-                entityId = id;
-                query.Remove(NavigationKeys.EntityId);
-            }
-
-            _ = LoadLifecycleAsync(entityId, startEditing);
-        }
 
         protected abstract Task LoadDataAsync(int id);
         protected virtual void OnEditingModeSet(bool isEditing)
@@ -123,7 +100,9 @@ namespace GearInventoryPacking.UI.BaseViewModels
             DescriptionMaxLines = IsDescriptionExpanded ? 100 : 3;
         }
 
-        private async Task LoadLifecycleAsync(int id, bool startEditing)
+        // The page's own IQueryAttributable implementation parses the MAUI navigation
+        // query dictionary and calls this - no MAUI type needs to appear here.
+        public virtual async Task LoadAsync(int id, bool startEditing)
         {
             EntityId = id;
 

@@ -92,28 +92,25 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         [ObservableProperty]
         private TagLogicHelper tagHelper = new();
 
-        public override void ApplyQueryAttributes(IDictionary<string, object> query)
+        // Called by the page's IQueryAttributable implementation when returning from the
+        // "pick a parent container/location" sub-flow - independent of LoadAsync, since
+        // the two can arrive in the same navigation (e.g. "add container inside this one").
+        public async Task ApplyParentSelectionAsync(int? parentContainerId, int? parentLocationId)
         {
-            base.ApplyQueryAttributes(query);
-            if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
-                int.TryParse(parentObj?.ToString(), out int parentId))
+            if (parentContainerId.HasValue)
             {
-                _ = ParentContainerPicker.HandleSelectionReturnAsync(parentId);
+                await ParentContainerPicker.HandleSelectionReturnAsync(parentContainerId.Value);
 
-                var containerLocationId = ParentContainerPicker?.SelectedContainer?.DefaultStorageLocationId;
-                HomeLocationPicker.HandleSelectionReturnAsync(containerLocationId);
-
-                query.Remove(NavigationKeys.ParentContainerId);
+                var containerLocationId = ParentContainerPicker.SelectedContainer?.DefaultStorageLocationId;
+                HomeLocationPicker.HandleSelectionReturn(containerLocationId);
 
                 goBackAfterSave |= currentContainer == null;
             }
 
-            if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locObj) &&
-                int.TryParse(locObj?.ToString(), out int parentLocationId))
+            if (parentLocationId.HasValue)
             {
-                HomeLocationPicker.HandleSelectionReturnAsync(parentLocationId);
+                HomeLocationPicker.HandleSelectionReturn(parentLocationId);
 
-                query.Remove(NavigationKeys.ParentLocationId);
                 goBackAfterSave |= currentContainer == null;
             }
         }
@@ -146,7 +143,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ContainerDescription = originalDescription;
             ContainerSize = originalSize;
             ParentContainerPicker.SelectedContainer = originalDefaultParentContainer;
-            HomeLocationPicker.HandleSelectionReturnAsync(originalDefaultStorageLocationId);
+            HomeLocationPicker.HandleSelectionReturn(originalDefaultStorageLocationId);
             TagHelper.UndoChanges();
             DuplicateNameWarning = string.Empty;
         }

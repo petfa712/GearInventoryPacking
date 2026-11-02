@@ -4,13 +4,12 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
-using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Inventory.Containers
 {
-    public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>, IQueryAttributable
+    public partial class ContainerSelectionViewModel : BaseListViewModel<StorageContainer>
     {
         private readonly List<StorageContainer> allContainers = [];
         protected override List<StorageContainer> AllItemsTarget => allContainers;
@@ -43,21 +42,11 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             EmptyStateMessage = "No containers found matching your search.";
         }
 
-        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        // Called by the page's IQueryAttributable implementation.
+        public void SetSelectionContext(int? excludedContainerId, bool isSelectingDefaultLocation)
         {
-            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
-                int.TryParse(idObj?.ToString(), out int id))
-            {
-                excludedId = id;
-                query.Remove(NavigationKeys.EntityId);
-
-            }
-            if (query.TryGetValue(NavigationKeys.IsDefault, out var defaultObj) &&
-                bool.TryParse(defaultObj?.ToString(), out bool isDefault))
-            {
-                IsSelectingDefaultLocation = isDefault;
-                query.Remove(NavigationKeys.IsDefault);
-            }
+            excludedId = excludedContainerId;
+            IsSelectingDefaultLocation = isSelectingDefaultLocation;
         }
 
         protected override bool FilterCriterion(StorageContainer container, string normalizedSearchTerm)

@@ -11,7 +11,6 @@ using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Inventory.Tags
 {
-    [QueryProperty(nameof(TagId), NavigationKeys.EntityId)]
     public partial class AddTagToGearViewModel : BaseListViewModel<SelectableStorageContent>
     {
         private readonly ITagService tagService;

@@ -65,7 +65,7 @@ namespace GearInventoryPacking.UI.Components
             }
         }
 
-        public void HandleSelectionReturnAsync(int? locationId)
+        public void HandleSelectionReturn(int? locationId)
         {
             if (locationId == null)
             {

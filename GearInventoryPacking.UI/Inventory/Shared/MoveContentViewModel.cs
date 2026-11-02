@@ -4,12 +4,11 @@ using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
 using GearInventoryPacking.UI.Components;
-using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.UI.Inventory.Shared
 {
-    public partial class MoveContentViewModel : AppViewModel, IDisposable, IQueryAttributable
+    public partial class MoveContentViewModel : AppViewModel, IDisposable
     {
         private readonly IStorageContainerService containerService;
         private readonly IItemService itemService;
@@ -51,27 +50,21 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             TargetContainerPicker.PropertyChanged += TargetContainerPicker_PropertyChanged;
         }
 
-        public async void ApplyQueryAttributes(IDictionary<string, object> query)
+        // Called by the page's IQueryAttributable implementation on the initial
+        // navigation to this page (not on returning from the target-container picker -
+        // that's ApplyTargetContainerSelectionAsync instead).
+        public async Task LoadAsync(int entityId, InventoryContentType contentType)
         {
-            if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
-                int.TryParse(parentObj?.ToString(), out int parentId))
-            {
-                await TargetContainerPicker.HandleSelectionReturnAsync(parentId);
-                query.Remove(NavigationKeys.ParentContainerId);
-                return;
-            }
-
-            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) && int.TryParse(idObj.ToString(), out int id))
-            {
-                EntityId = id;
-            }
-
-            if (query.TryGetValue(NavigationKeys.ContentType, out var typeObj) && Enum.TryParse(typeObj.ToString(), out InventoryContentType type))
-            {
-                ContentType = type;
-            }
-
+            EntityId = entityId;
+            ContentType = contentType;
             await InitializeAsync();
+        }
+
+        // Called by the page's IQueryAttributable implementation when returning from the
+        // target-container picker - does not reload the move details, same as before.
+        public async Task ApplyTargetContainerSelectionAsync(int containerId)
+        {
+            await TargetContainerPicker.HandleSelectionReturnAsync(containerId);
         }
 
         private async Task InitializeAsync()

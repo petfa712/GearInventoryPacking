@@ -6,13 +6,12 @@ using GearInventoryPacking.Core.Extensions;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.UI.BaseViewModels;
-using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
 namespace GearInventoryPacking.UI.Inventory.Shared
 {
-    public partial class InventorySelectionViewModel : BaseListViewModel<StorageContentDTO>, IQueryAttributable
+    public partial class InventorySelectionViewModel : BaseListViewModel<StorageContentDTO>
     {
         private readonly IInventoryMovementService movementService;
         private readonly ISharedInventoryService inventoryService;
@@ -52,21 +51,11 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             SelectedContent.CollectionChanged += (s, e) => ConfirmMoveCommand.NotifyCanExecuteChanged();
         }
 
-        public void ApplyQueryAttributes(IDictionary<string, object> query)
+        // Called by the page's IQueryAttributable implementation.
+        public void SetMoveTarget(int id, InventoryContentType type)
         {
-            if (query.TryGetValue(NavigationKeys.ParentContainerId, out var containerIdObj) &&
-                int.TryParse(containerIdObj.ToString(), out int cId))
-            {
-                targetId = cId;
-                targetType = InventoryContentType.Container;
-            }
-
-            else if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locationIdObj) &&
-                     int.TryParse(locationIdObj.ToString(), out int lId))
-            {
-                targetId = lId;
-                targetType = InventoryContentType.Location;
-            }
+            targetId = id;
+            targetType = type;
         }
 
         public override async Task OnAppearingAsync()
