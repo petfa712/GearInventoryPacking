@@ -96,27 +96,15 @@ namespace GearInventoryPacking.UI.Inventory.Items
         // the two can arrive in the same navigation (e.g. "add item inside this container").
         public async Task ApplyParentSelectionAsync(int? parentContainerId, int? parentLocationId)
         {
-            // Not wrapped in SafeExecuteAsync: this runs concurrently with LoadAsync's own
-            // fire-and-forget call from the same ApplyQueryAttributes (both are called
-            // without awaiting each other), and SafeExecuteAsync's IsBusy guard is set
-            // synchronously before LoadAsync's first real await - wrapping this call too
-            // would make it see IsBusy already true and silently no-op.
-            if (parentContainerId.HasValue)
-            {
-                await ParentContainerPicker.HandleSelectionReturnAsync(parentContainerId.Value);
-
-                var containerLocationId = ParentContainerPicker.SelectedContainer?.DefaultStorageLocationId;
-                HomeLocationPicker.HandleSelectionReturn(containerLocationId);
-
-                goBackAfterSave |= currentItem == null;
-            }
-
-            if (parentLocationId.HasValue)
-            {
-                HomeLocationPicker.HandleSelectionReturn(parentLocationId);
-
-                goBackAfterSave |= currentItem == null;
-            }
+            await ParentSelectionApplier.ApplyAsync(
+                ParentContainerPicker,
+                HomeLocationPicker,
+                parentContainerId,
+                parentLocationId,
+                isNewEntity: currentItem == null,
+                orIntoGoBackAfterSave: value => goBackAfterSave |= value,
+                logger,
+                "Failed to apply the selected parent container or location.");
         }
 
         protected override async Task LoadDataAsync(int id)

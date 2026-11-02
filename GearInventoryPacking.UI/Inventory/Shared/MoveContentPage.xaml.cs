@@ -19,9 +19,10 @@ public partial class MoveContentPage : ContentPage, IQueryAttributable
     // IQueryAttributable itself (CLAUDE.md: Presentation has no MAUI references).
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetInt(NavigationKeys.ParentContainerId, out int parentId))
+        var (parentContainerId, _) = query.ResolveParentSelection();
+        if (parentContainerId.HasValue)
         {
-            _ = viewModel.ApplyTargetContainerSelectionAsync(parentId);
+            _ = viewModel.ApplyTargetContainerSelectionAsync(parentContainerId.Value);
             return;
         }
 

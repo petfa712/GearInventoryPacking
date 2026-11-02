@@ -19,13 +19,15 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         // references).
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {
-            if (query.TryGetInt(NavigationKeys.ParentContainerId, out int cId))
+            var (parentContainerId, parentLocationId) = query.ResolveParentSelection();
+
+            if (parentContainerId.HasValue)
             {
-                viewModel.SetMoveTarget(cId, InventoryContentType.Container);
+                viewModel.SetMoveTarget(parentContainerId.Value, InventoryContentType.Container);
             }
-            else if (query.TryGetInt(NavigationKeys.ParentLocationId, out int lId))
+            else if (parentLocationId.HasValue)
             {
-                viewModel.SetMoveTarget(lId, InventoryContentType.Location);
+                viewModel.SetMoveTarget(parentLocationId.Value, InventoryContentType.Location);
             }
         }
 
