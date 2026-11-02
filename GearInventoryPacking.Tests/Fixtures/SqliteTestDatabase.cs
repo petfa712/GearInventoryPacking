@@ -1,4 +1,6 @@
 using GearInventoryPacking.Application;
+using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Infrastructure;
@@ -46,15 +48,30 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
     public IItemService Items => services.GetRequiredService<IItemService>();
     public IInventoryMovementService Movement => services.GetRequiredService<IInventoryMovementService>();
 
+    // Shared test-data builders, so every placement-rule test constructs its fixture
+    // data the same way instead of copy-pasting the Item/StorageContainer constructor
+    // calls (CLAUDE.md: "No copy-pasted logic. Generalise shared behaviour into one place.").
+    public async Task<StorageLocation> GivenLocationAsync(string name)
+        => await Locations.SaveOrUpdateLocationAsync(Locations.CreateLocation(name));
+
+    public async Task<StorageContainer> GivenContainerAsync(string name, int locationId, int? parentContainerId = null)
+        => await Containers.SaveOrUpdateContainerAsync(
+            new StorageContainer(name, "", null, parentContainerId, locationId, locationId), []);
+
+    public async Task<Item> GivenItemAsync(string name, int locationId, int? containerId = null)
+        => await Items.SaveOrUpdateItemAsync(
+            new Item(name, "", 1, 500, containerId, locationId), []);
+
     public async ValueTask DisposeAsync()
     {
         await services.DisposeAsync();
 
         // Microsoft.Data.Sqlite pools connections, so the file handle can outlive
-        // disposing the DbContext. Release the pool before deleting; if some other
-        // process still has it open, leave the temp file for the OS to clean up
-        // rather than fail the test on cleanup instead of on the assertion.
-        SqliteConnection.ClearAllPools();
+        // disposing the DbContext. ClearPool (not ClearAllPools) only releases the
+        // pool for this test's own connection string, so it can't tear down a
+        // different, concurrently-running test's connection under xUnit's default
+        // cross-class parallelism.
+        SqliteConnection.ClearPool(new SqliteConnection($"Data Source={databasePath}"));
         try
         {
             if (File.Exists(databasePath)) File.Delete(databasePath);

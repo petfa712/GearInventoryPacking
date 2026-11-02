@@ -1,5 +1,4 @@
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Tests.Fixtures;
 
 namespace GearInventoryPacking.Tests.PlacementRules;
@@ -13,15 +12,12 @@ public class MoveContainerTests
     public async Task MovingContainerWithChild_RewritesChildCurrentPathAndLocation()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var attic = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Attic"));
+        var garage = await db.GivenLocationAsync("Garage");
+        var attic = await db.GivenLocationAsync("Attic");
 
-        var source = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Box", "", null, null, garage.Id, garage.Id), []);
-        var destination = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Shelf", "", null, null, attic.Id, attic.Id), []);
-        var child = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Pouch", "", null, source.Id, garage.Id, garage.Id), []);
+        var source = await db.GivenContainerAsync("Box", garage.Id);
+        var destination = await db.GivenContainerAsync("Shelf", attic.Id);
+        var child = await db.GivenContainerAsync("Pouch", garage.Id, source.Id);
 
         await db.Movement.MoveContentAsync(source.Id, InventoryContentType.Container, destination.Id, null);
 
@@ -38,9 +34,8 @@ public class MoveContainerTests
     public async Task CannotMoveContainerIntoItself()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var container = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Box", "", null, null, garage.Id, garage.Id), []);
+        var garage = await db.GivenLocationAsync("Garage");
+        var container = await db.GivenContainerAsync("Box", garage.Id);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             db.Movement.MoveContentAsync(container.Id, InventoryContentType.Container, container.Id, null));
@@ -50,11 +45,9 @@ public class MoveContainerTests
     public async Task CannotMoveContainerIntoOwnDescendant()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var parent = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Box", "", null, null, garage.Id, garage.Id), []);
-        var child = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Pouch", "", null, parent.Id, garage.Id, garage.Id), []);
+        var garage = await db.GivenLocationAsync("Garage");
+        var parent = await db.GivenContainerAsync("Box", garage.Id);
+        var child = await db.GivenContainerAsync("Pouch", garage.Id, parent.Id);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             db.Movement.MoveContentAsync(parent.Id, InventoryContentType.Container, child.Id, null));

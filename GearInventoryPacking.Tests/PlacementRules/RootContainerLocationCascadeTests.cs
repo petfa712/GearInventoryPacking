@@ -1,5 +1,3 @@
-using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Tests.Fixtures;
 
 namespace GearInventoryPacking.Tests.PlacementRules;
@@ -18,13 +16,11 @@ public class RootContainerLocationCascadeTests
     public async Task ChangingRootContainerLocationOnly_DoesNotCascadeToChildDefaultLocation_BUG()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var attic = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Attic"));
+        var garage = await db.GivenLocationAsync("Garage");
+        var attic = await db.GivenLocationAsync("Attic");
 
-        var container = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Toolbox", "", null, null, garage.Id, garage.Id), []);
-        var item = await db.Items.SaveOrUpdateItemAsync(
-            new Item("Hammer", "", 1, 500, container.Id, garage.Id), []);
+        var container = await db.GivenContainerAsync("Toolbox", garage.Id);
+        var item = await db.GivenItemAsync("Hammer", garage.Id, container.Id);
 
         container.DefaultStorageLocationId = attic.Id;
         await db.Containers.SaveOrUpdateContainerAsync(container, []);

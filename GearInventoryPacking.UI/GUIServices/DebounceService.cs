@@ -16,8 +16,19 @@
 
             debounceTimer.Tick += async (sender, e) =>
             {
-                await asyncAction.Invoke();
+                // Stop before awaiting: the timer repeats by default, and a slow
+                // action must not let a second Tick fire while the first is still
+                // running. There's no caller left to hand a failure to once a timer
+                // tick fires, so swallow rather than let it reach the UI thread
+                // unhandled.
                 debounceTimer?.Stop();
+                try
+                {
+                    await asyncAction.Invoke();
+                }
+                catch
+                {
+                }
             };
             return debounceTimer;
         }

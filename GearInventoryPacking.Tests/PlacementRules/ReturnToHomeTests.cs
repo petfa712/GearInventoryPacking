@@ -1,6 +1,4 @@
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Tests.Fixtures;
 
 namespace GearInventoryPacking.Tests.PlacementRules;
@@ -13,13 +11,11 @@ public class ReturnToHomeTests
     public async Task MovingItemToItsDefaultContainer_MakesCurrentEqualDefault()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var attic = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Attic"));
-        var home = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Toolbox", "", null, null, garage.Id, garage.Id), []);
+        var garage = await db.GivenLocationAsync("Garage");
+        var attic = await db.GivenLocationAsync("Attic");
+        var home = await db.GivenContainerAsync("Toolbox", garage.Id);
 
-        var item = await db.Items.SaveOrUpdateItemAsync(
-            new Item("Hammer", "", 1, 500, home.Id, garage.Id), []);
+        var item = await db.GivenItemAsync("Hammer", garage.Id, home.Id);
 
         await db.Movement.MoveContentAsync(item.Id, InventoryContentType.Item, null, attic.Id);
         await db.Movement.MoveContentAsync(item.Id, InventoryContentType.Item, home.Id, null);
@@ -35,10 +31,10 @@ public class ReturnToHomeTests
     public async Task MovingFreeStandingItemToDefaultLocation_MakesCurrentEqualDefault()
     {
         await using var db = new SqliteTestDatabase();
-        var garage = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var attic = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Attic"));
+        var garage = await db.GivenLocationAsync("Garage");
+        var attic = await db.GivenLocationAsync("Attic");
 
-        var item = await db.Items.SaveOrUpdateItemAsync(new Item("Ladder", "", 1, 4000, null, garage.Id), []);
+        var item = await db.GivenItemAsync("Ladder", garage.Id);
 
         await db.Movement.MoveContentAsync(item.Id, InventoryContentType.Item, null, attic.Id);
         await db.Movement.MoveContentAsync(item.Id, InventoryContentType.Item, null, garage.Id);

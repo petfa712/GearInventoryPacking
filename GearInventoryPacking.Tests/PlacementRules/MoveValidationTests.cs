@@ -1,7 +1,5 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Tests.Fixtures;
 
 namespace GearInventoryPacking.Tests.PlacementRules;
@@ -24,8 +22,8 @@ public class MoveValidationTests
     public async Task BulkMove_IntoNonexistentContainer_ThrowsKeyNotFound()
     {
         await using var db = new SqliteTestDatabase();
-        var location = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var item = await db.Items.SaveOrUpdateItemAsync(new Item("Hammer", "", 1, 500, null, location.Id), []);
+        var location = await db.GivenLocationAsync("Garage");
+        var item = await db.GivenItemAsync("Hammer", location.Id);
 
         var content = new List<StorageContentDTO> { new() { Id = item.Id, ContentType = InventoryContentType.Item } };
 
@@ -40,8 +38,8 @@ public class MoveValidationTests
     public async Task SingleMove_ItemIntoNonexistentContainer_ThrowsGenericExceptionFromFkViolation_BUG()
     {
         await using var db = new SqliteTestDatabase();
-        var location = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var item = await db.Items.SaveOrUpdateItemAsync(new Item("Hammer", "", 1, 500, null, location.Id), []);
+        var location = await db.GivenLocationAsync("Garage");
+        var item = await db.GivenItemAsync("Hammer", location.Id);
 
         var ex = await Assert.ThrowsAsync<Exception>(() =>
             db.Movement.MoveContentAsync(item.Id, InventoryContentType.Item, targetParentId: 999_999, targetLocationId: null));
@@ -54,9 +52,8 @@ public class MoveValidationTests
     public async Task SingleMove_ContainerIntoNonexistentContainer_ThrowsGenericExceptionFromFkViolation_BUG()
     {
         await using var db = new SqliteTestDatabase();
-        var location = await db.Locations.SaveOrUpdateLocationAsync(db.Locations.CreateLocation("Garage"));
-        var container = await db.Containers.SaveOrUpdateContainerAsync(
-            new StorageContainer("Box", "", null, null, location.Id, location.Id), []);
+        var location = await db.GivenLocationAsync("Garage");
+        var container = await db.GivenContainerAsync("Box", location.Id);
 
         var ex = await Assert.ThrowsAsync<Exception>(() =>
             db.Movement.MoveContentAsync(container.Id, InventoryContentType.Container, targetParentId: 999_999, targetLocationId: null));
