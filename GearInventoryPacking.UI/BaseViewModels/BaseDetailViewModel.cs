@@ -13,6 +13,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
         public virtual bool CanSave => !HasErrors && IsEditing;
         public bool IsNotEditing => !IsEditing;
         public bool IsDeleteVisible => IsEditing && !IsNewItem;
+
+        // The page's own IQueryAttributable implementation needs this as the fallback
+        // for navigations that don't carry an entity id of their own (e.g. returning
+        // from the parent-container picker after this entity was saved for the first
+        // time) - EntityId itself stays protected since nothing else outside the view
+        // model should be setting it.
+        public int CurrentEntityId => EntityId;
+
         protected abstract int EntityId { get; set; }
         protected abstract InventoryContentType EntityType { get; }
         protected abstract string EntityName { get; }

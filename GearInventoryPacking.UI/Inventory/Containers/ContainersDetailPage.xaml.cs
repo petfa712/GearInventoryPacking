@@ -5,8 +5,6 @@ namespace GearInventoryPacking.UI.Inventory.Containers;
 public partial class ContainersDetailPage : ContentPage, IQueryAttributable
 {
     private readonly ContainersDetailViewModel viewModel;
-    private int entityId;
-    private bool startEditing;
 
 	public ContainersDetailPage(ContainersDetailViewModel viewModel)
 	{
@@ -18,35 +16,19 @@ public partial class ContainersDetailPage : ContentPage, IQueryAttributable
     // MAUI's navigation query dictionary never leaves the UI layer - this page parses it
     // and calls typed methods on the view model instead of the view model implementing
     // IQueryAttributable itself (CLAUDE.md: Presentation has no MAUI references).
+    // A key absent from this particular navigation (e.g. returning from the parent-
+    // container picker, which doesn't resend an entity id) falls back to the view
+    // model's own current value rather than a page-cached one, so a just-saved entity's
+    // real id isn't lost on the next return trip.
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetValue(NavigationKeys.StartEditing, out var editObj) &&
-            bool.TryParse(editObj?.ToString(), out bool editMode))
-        {
-            startEditing = editMode;
-        }
-
-        if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
-            int.TryParse(idObj?.ToString(), out int id))
-        {
-            entityId = id;
-        }
+        var startEditing = query.TryGetBool(NavigationKeys.StartEditing, out bool editMode) ? editMode : viewModel.IsEditing;
+        var entityId = query.TryGetInt(NavigationKeys.EntityId, out int id) ? id : viewModel.CurrentEntityId;
 
         _ = viewModel.LoadAsync(entityId, startEditing);
 
-        int? parentContainerId = null;
-        if (query.TryGetValue(NavigationKeys.ParentContainerId, out var parentObj) &&
-            int.TryParse(parentObj?.ToString(), out int parsedParentContainerId))
-        {
-            parentContainerId = parsedParentContainerId;
-        }
-
-        int? parentLocationId = null;
-        if (query.TryGetValue(NavigationKeys.ParentLocationId, out var locObj) &&
-            int.TryParse(locObj?.ToString(), out int parsedParentLocationId))
-        {
-            parentLocationId = parsedParentLocationId;
-        }
+        int? parentContainerId = query.TryGetInt(NavigationKeys.ParentContainerId, out int parsedParentContainerId) ? parsedParentContainerId : null;
+        int? parentLocationId = query.TryGetInt(NavigationKeys.ParentLocationId, out int parsedParentLocationId) ? parsedParentLocationId : null;
 
         if (parentContainerId.HasValue || parentLocationId.HasValue)
         {

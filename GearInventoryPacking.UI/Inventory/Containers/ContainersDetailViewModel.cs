@@ -97,22 +97,25 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         // the two can arrive in the same navigation (e.g. "add container inside this one").
         public async Task ApplyParentSelectionAsync(int? parentContainerId, int? parentLocationId)
         {
-            if (parentContainerId.HasValue)
+            await SafeExecuteAsync(async () =>
             {
-                await ParentContainerPicker.HandleSelectionReturnAsync(parentContainerId.Value);
+                if (parentContainerId.HasValue)
+                {
+                    await ParentContainerPicker.HandleSelectionReturnAsync(parentContainerId.Value);
 
-                var containerLocationId = ParentContainerPicker.SelectedContainer?.DefaultStorageLocationId;
-                HomeLocationPicker.HandleSelectionReturn(containerLocationId);
+                    var containerLocationId = ParentContainerPicker.SelectedContainer?.DefaultStorageLocationId;
+                    HomeLocationPicker.HandleSelectionReturn(containerLocationId);
 
-                goBackAfterSave |= currentContainer == null;
-            }
+                    goBackAfterSave |= currentContainer == null;
+                }
 
-            if (parentLocationId.HasValue)
-            {
-                HomeLocationPicker.HandleSelectionReturn(parentLocationId);
+                if (parentLocationId.HasValue)
+                {
+                    HomeLocationPicker.HandleSelectionReturn(parentLocationId);
 
-                goBackAfterSave |= currentContainer == null;
-            }
+                    goBackAfterSave |= currentContainer == null;
+                }
+            }, "Failed to apply the selected parent container or location.");
         }
 
         public void Dispose()

@@ -17,19 +17,8 @@ public partial class ContainerSelectionPage : ContentPage, IQueryAttributable
     // IQueryAttributable itself (CLAUDE.md: Presentation has no MAUI references).
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        int? excludedId = null;
-        if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
-            int.TryParse(idObj?.ToString(), out int id))
-        {
-            excludedId = id;
-        }
-
-        bool isSelectingDefaultLocation = false;
-        if (query.TryGetValue(NavigationKeys.IsDefault, out var defaultObj) &&
-            bool.TryParse(defaultObj?.ToString(), out bool isDefault))
-        {
-            isSelectingDefaultLocation = isDefault;
-        }
+        int? excludedId = query.TryGetInt(NavigationKeys.EntityId, out int id) ? id : null;
+        bool isSelectingDefaultLocation = query.TryGetBool(NavigationKeys.IsDefault, out bool isDefault) && isDefault;
 
         viewModel.SetSelectionContext(excludedId, isSelectingDefaultLocation);
     }

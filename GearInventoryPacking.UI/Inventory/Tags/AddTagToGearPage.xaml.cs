@@ -16,8 +16,7 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         // itself per CLAUDE.md) - the page sets the plain property directly instead.
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {
-            if (query.TryGetValue(NavigationKeys.EntityId, out var idObj) &&
-                int.TryParse(idObj?.ToString(), out int id))
+            if (query.TryGetInt(NavigationKeys.EntityId, out int id))
             {
                 viewModel.TagId = id;
             }
