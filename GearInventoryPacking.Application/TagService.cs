@@ -26,6 +26,7 @@ namespace GearInventoryPacking.Application
 
             await using var unitOfWork = unitOfWorkFactory.Create();
             await unitOfWork.Repository.AddTagsBulkAsync(tagId, itemIds, containerIds);
+            await unitOfWork.SaveChangesAsync();
         }
 
         public async Task<TagDTO> GetTagByIdAsync(int id)

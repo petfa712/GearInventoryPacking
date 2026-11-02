@@ -6,7 +6,6 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using GearInventoryPacking.Core.Domain;
 
@@ -45,7 +44,7 @@ namespace GearInventoryPacking.Application
                 await transaction.CommitAsync();
                 return updatedItem;
             }
-            catch (DbUpdateException ex)
+            catch (DataPersistenceException ex)
             {
                 await transaction.RollbackAsync();
                 logger.LogError(ex, "Database failure while saving item {Id}. Transaction rolled back.", item.Id);
@@ -61,25 +60,31 @@ namespace GearInventoryPacking.Application
 
         public async Task DeleteItemAsync(int itemId)
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
+            string itemName;
             try
             {
-                await using var unitOfWork = unitOfWorkFactory.Create();
-                var containerName = await unitOfWork.Repository
-                    .DeleteItemAsync(itemId)
-                    .ConfigureAwait(false);
-
-                logger.LogWarning("Item {containerName} with ID: {itemId} successfully deleted.", containerName, itemId);
+                itemName = await unitOfWork.Repository.DeleteItemAsync(itemId).ConfigureAwait(false);
             }
             catch (ItemNotFoundException e)
             {
                 logger.LogWarning(e, "Attempted to delete non-existent item ID:{itemId}.", itemId);
                 throw;
             }
-            catch (CannotDeleteItemException e)
+
+            try
+            {
+                await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            }
+            catch (DataPersistenceException e)
             {
                 logger.LogError(e, "Failed to delete item ID: {itemId}", itemId);
-                throw;
+                throw new CannotDeleteItemException(
+                    $"Database error deleting item {itemName}. Likely due to foreign key constraint.", e);
             }
+
+            logger.LogWarning("Item {itemName} with ID: {itemId} successfully deleted.", itemName, itemId);
         }
 
         // =================================================================
@@ -141,12 +146,15 @@ namespace GearInventoryPacking.Application
         {
             var savedItem = await repository.AddItemAsync(item).ConfigureAwait(false);
 
-            await GenerateAndSavePathsAsync(repository, item).ConfigureAwait(false);
+            await AssignHomePathsAsync(repository, item).ConfigureAwait(false);
 
             return savedItem;
         }
 
-        private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
+        // The item is already tracked (AddItemAsync just staged it), so setting its
+        // properties is enough - EF picks the change up without a separate Update() call,
+        // which would fail anyway while the item's key is still a pre-save temporary value.
+        private async Task AssignHomePathsAsync(IInventoryRepository repository, Item item)
         {
             await ApplyResolvedHomeAsync(repository, item.DefaultContainerId, isDefaultPath: true,
                 setPath: path => item.DefaultPath = path,
@@ -154,8 +162,6 @@ namespace GearInventoryPacking.Application
             await ApplyResolvedHomeAsync(repository, item.CurrentContainerId, isDefaultPath: false,
                 setPath: path => item.CurrentPath = path,
                 setLocation: locationId => item.CurrentStorageLocationId = locationId).ConfigureAwait(false);
-
-            await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
         // Resolves an item's path and location from the container it sits in, then applies

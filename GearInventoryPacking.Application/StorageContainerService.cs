@@ -7,7 +7,6 @@ using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Interfaces.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Application
@@ -38,7 +37,7 @@ namespace GearInventoryPacking.Application
                 StorageContainer updatedContainer;
                 if (IsNewContainer(container.Id))
                 {
-                    updatedContainer = await CreateNewContainerAsync(unitOfWork.Repository, container).ConfigureAwait(false);
+                    updatedContainer = await CreateNewContainerAsync(unitOfWork, container).ConfigureAwait(false);
                 }
                 else
                 {
@@ -52,7 +51,7 @@ namespace GearInventoryPacking.Application
                 return updatedContainer;
             }
 
-            catch (DbUpdateException ex)
+            catch (DataPersistenceException ex)
             {
                 await transaction.RollbackAsync();
                 logger.LogError(ex, "Database failure while saving container {Id}. Transaction rolled back.", container.Id);
@@ -68,25 +67,31 @@ namespace GearInventoryPacking.Application
 
         public async Task DeleteContainerAsync(int containerId)
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
+            string containerName;
             try
             {
-                await using var unitOfWork = unitOfWorkFactory.Create();
-                var containerName = await unitOfWork.Repository
-                    .DeleteContainerAsync(containerId)
-                    .ConfigureAwait(false);
-
-                logger.LogInformation("Container {containerName} with ID: {containerId} successfully deleted.", containerName, containerId);
+                containerName = await unitOfWork.Repository.DeleteContainerAsync(containerId).ConfigureAwait(false);
             }
             catch (StorageContainerNotFoundException e)
             {
                 logger.LogWarning(e, "Attempted to delete non-existent container ID: {containerId}.", containerId);
                 throw;
             }
-            catch (CannotDeleteContainerException e)
+
+            try
+            {
+                await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            }
+            catch (DataPersistenceException e)
             {
                 logger.LogError(e, "Failed to delete container ID: {containerId}", containerId);
-                throw;
+                throw new CannotDeleteContainerException(
+                    $"Container {containerName} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", e);
             }
+
+            logger.LogInformation("Container {containerName} with ID: {containerId} successfully deleted.", containerName, containerId);
         }
 
         // =================================================================
@@ -189,9 +194,14 @@ namespace GearInventoryPacking.Application
         // PRIVATE: CREATE FLOW
         // =================================================================
 
-        private async Task<StorageContainer> CreateNewContainerAsync(IInventoryRepository repository, StorageContainer container)
+        private async Task<StorageContainer> CreateNewContainerAsync(IUnitOfWork unitOfWork, StorageContainer container)
         {
+            var repository = unitOfWork.Repository;
             var savedContainer = await repository.AddContainerAsync(container).ConfigureAwait(false);
+
+            // Unlike an item's path, a container's own id is part of its path - flush now so
+            // it's assigned before GenerateAndSavePathsAsync reads container.Id.
+            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
             await GenerateAndSavePathsAsync(repository, container).ConfigureAwait(false);
 

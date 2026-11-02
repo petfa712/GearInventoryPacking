@@ -1,4 +1,6 @@
+using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Interfaces.Repos;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Infrastructure.Repositories
@@ -15,7 +17,19 @@ namespace GearInventoryPacking.Infrastructure.Repositories
 
         public IInventoryRepository Repository { get; }
 
-        public Task<int> SaveChangesAsync(CancellationToken ct = default) => context.SaveChangesAsync(ct);
+        // The one place a raw DbUpdateException becomes a Core-defined exception - Application
+        // has no EF Core reference, so this is as far "up" as the EF Core type is allowed to surface.
+        public async Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                return await context.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DataPersistenceException("A database write failed.", ex);
+            }
+        }
 
         public async Task<ITransactionScope> BeginTransactionAsync(CancellationToken ct = default)
         {

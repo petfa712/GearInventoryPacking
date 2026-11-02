@@ -38,6 +38,19 @@ namespace GearInventoryPacking.Application
             await using var unitOfWork = unitOfWorkFactory.Create();
             var updatedLocation = await unitOfWork.Repository.SaveLocationAsync(location).ConfigureAwait(false);
 
+            try
+            {
+                await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            }
+            catch (DataPersistenceException ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("UNIQUE constraint failed") == true)
+                {
+                    throw new DuplicateLocationNameException(location.Name, ex);
+                }
+                throw;
+            }
+
             logger.LogInformation("Location {location.Name} ID: {location.Id} saved/updated.", location.Name, location.Id);
 
             return updatedLocation;
@@ -56,23 +69,31 @@ namespace GearInventoryPacking.Application
 
         public async Task DeleteLocationAsync(int locationId)
         {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
+            string locationName;
             try
             {
-                await using var unitOfWork = unitOfWorkFactory.Create();
-                var locationName = await unitOfWork.Repository.DeleteLocationAsync(locationId).ConfigureAwait(false);
-
-                logger.LogWarning("Location {locationName} with ID: {locationId} successfully deleted.", locationName, locationId);
+                locationName = await unitOfWork.Repository.DeleteLocationAsync(locationId).ConfigureAwait(false);
             }
             catch (StorageLocationNotFoundException e)
             {
                 logger.LogWarning(e, "Attempted to delete non-exsisten location ID:{locationId}.", locationId);
                 throw;
             }
-            catch (CannotDeleteLocationException e)
+
+            try
+            {
+                await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            }
+            catch (DataPersistenceException e)
             {
                 logger.LogError(e, "Failed to delete Location ID: {locationId}", locationId);
-                throw;
+                throw new CannotDeleteLocationException(
+                    $"Location {locationName} cannot be deleted because it is still referenced by one or more containers or items. Please move contents first.", e);
             }
+
+            logger.LogWarning("Location {locationName} with ID: {locationId} successfully deleted.", locationName, locationId);
         }
 
         public async Task<bool> DoesLocationHaveContentAsync(int id)

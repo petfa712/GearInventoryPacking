@@ -227,6 +227,7 @@ namespace GearInventoryPacking.Application
             item.CurrentStorageLocation = null;
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
+            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
     }
 }
