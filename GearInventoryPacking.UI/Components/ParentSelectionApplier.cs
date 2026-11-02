@@ -1,4 +1,5 @@
 using GearInventoryPacking.UI.GUIServices;
+using GearInventoryPacking.UI.Helpers;
 using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.UI.Components
@@ -13,8 +14,6 @@ namespace GearInventoryPacking.UI.Components
     // silently no-op.
     public static class ParentSelectionApplier
     {
-        private const string FailureMessage = "Failed to apply the selected parent container or location.";
-
         public static async Task<bool> ApplyAsync(
             ContainerPickerViewModel parentContainerPicker,
             LocationPickerViewModel homeLocationPicker,
@@ -23,8 +22,6 @@ namespace GearInventoryPacking.UI.Components
             ILogger logger,
             IDialogService dialogService)
         {
-            bool appliedSelection = false;
-
             try
             {
                 if (parentContainerId.HasValue)
@@ -33,25 +30,21 @@ namespace GearInventoryPacking.UI.Components
 
                     var containerLocationId = parentContainerPicker.SelectedContainer?.DefaultStorageLocationId;
                     homeLocationPicker.HandleSelectionReturn(containerLocationId);
-
-                    appliedSelection = true;
                 }
 
                 if (parentLocationId.HasValue)
                 {
                     homeLocationPicker.HandleSelectionReturn(parentLocationId);
-
-                    appliedSelection = true;
                 }
+
+                return parentContainerId.HasValue || parentLocationId.HasValue;
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, FailureMessage);
-                await dialogService.ShowAlertAsync("Error", FailureMessage, "OK");
+                logger.LogError(ex, UserMessages.FailedToApplyParentSelection);
+                await dialogService.ShowAlertAsync("Error", UserMessages.FailedToApplyParentSelection, "OK");
                 return false;
             }
-
-            return appliedSelection;
         }
     }
 }

@@ -1,7 +1,10 @@
 ﻿namespace GearInventoryPacking.UI.Helpers
 {
     public static class UserMessages
-    {        public static string GetEmptyStateMessage(string entityTypeNamePlural, int? totalEntityCount = null, bool? IsMissingTab = null )
+    {
+        public const string FailedToApplyParentSelection = "Failed to apply the selected parent container or location.";
+
+        public static string GetEmptyStateMessage(string entityTypeNamePlural, int? totalEntityCount = null, bool? IsMissingTab = null )
         {
             if (totalEntityCount is not null and > 0)
             {
