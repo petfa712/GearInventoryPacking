@@ -1,5 +1,8 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Extensions;
 using GearInventoryPacking.Core.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
@@ -97,6 +100,44 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             }, "An unexpected error occured during deletion.",
             $"Failed to delete {contentType} with ID {id}");
+        }
+
+        // Pass null for whichever service the caller doesn't have; a content type with
+        // no matching service is a no-op, same as a content type the screen never shows.
+        protected async Task DeleteContentAsync(
+            StorageContentDTO content,
+            IStorageLocationService? locationService,
+            IStorageContainerService? containerService,
+            IItemService? itemService,
+            Action onSyncLists)
+        {
+            if (content == null) return;
+
+            Func<int, Task<bool>>? hasContentCheck = null;
+            Func<int, Task> deleteAction;
+            string contentTypeDescription;
+
+            switch (content.ContentType)
+            {
+                case InventoryContentType.Location when locationService != null:
+                    hasContentCheck = id => locationService.DoesLocationHaveContentAsync(id);
+                    deleteAction = id => locationService.DeleteLocationAsync(id);
+                    contentTypeDescription = InventoryContentType.Location.GetDescription();
+                    break;
+                case InventoryContentType.Container when containerService != null:
+                    hasContentCheck = id => containerService.DoesContainerHaveContentAsync(id);
+                    deleteAction = id => containerService.DeleteContainerAsync(id);
+                    contentTypeDescription = InventoryContentType.Container.GetDescription();
+                    break;
+                case InventoryContentType.Item when itemService != null:
+                    deleteAction = id => itemService.DeleteItemAsync(id);
+                    contentTypeDescription = InventoryContentType.Item.GetDescription();
+                    break;
+                default:
+                    return;
+            }
+
+            await DeleteEntityAsync(content.Name, content.Id, contentTypeDescription, hasContentCheck, deleteAction, onSuccess: onSyncLists);
         }
 
         protected virtual string? EvaluateException(Exception ex)

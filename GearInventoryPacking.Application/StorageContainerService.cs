@@ -200,8 +200,18 @@ namespace GearInventoryPacking.Application
 
         private static async Task GenerateAndSavePathsAsync(IInventoryRepository repository, StorageContainer container)
         {
-            container.DefaultPath = await BuildContainerPathAsync(repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
-            container.CurrentPath = await BuildContainerPathAsync(repository, container.Id, container.CurrentParentContainerId, isDefaultPath: false);
+            var (defaultPath, defaultParentLocationId) = await ResolveHomeFromParentAsync(
+                repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
+            var (currentPath, currentParentLocationId) = await ResolveHomeFromParentAsync(
+                repository, container.Id, container.CurrentParentContainerId, isDefaultPath: false);
+
+            container.DefaultPath = defaultPath;
+            container.CurrentPath = currentPath;
+
+            // Anything inside a container shares that container's location - a parent
+            // container, once set, is the source of truth, not whatever the caller passed.
+            if (container.DefaultParentContainerId.HasValue) container.DefaultStorageLocationId = defaultParentLocationId;
+            if (container.CurrentParentContainerId.HasValue) container.CurrentStorageLocationId = currentParentLocationId;
 
             await repository.UpdateContainerAsync(container).ConfigureAwait(false);
         }
@@ -215,13 +225,13 @@ namespace GearInventoryPacking.Application
             var existingContainer = await repository.GetContainerWithTrackingByIdAsync(container.Id).ConfigureAwait(false) ??
                 throw new KeyNotFoundException($"Container {container.Id} not found.");
 
-            bool homeHasChanged = HasDefaultParentChanged(existingContainer, container);
+            bool homeHasChanged = HasDefaultHomeChanged(existingContainer, container);
 
             UpdateContainerProperties(existingContainer, container);
 
             if (homeHasChanged)
             {
-                await HandleDefaultParentChangeAsync(repository, existingContainer, container.DefaultParentContainerId).ConfigureAwait(false);
+                await HandleDefaultHomeChangeAsync(repository, existingContainer).ConfigureAwait(false);
             }
 
             await repository.UpdateContainerAsync(existingContainer).ConfigureAwait(false);
@@ -229,9 +239,12 @@ namespace GearInventoryPacking.Application
             return existingContainer;
         }
 
-        private static bool HasDefaultParentChanged(StorageContainer existing, StorageContainer updated)
+        // A container's home is its default parent container and its default location.
+        // Either one changing must cascade to what lives beneath it by default.
+        private static bool HasDefaultHomeChanged(StorageContainer existing, StorageContainer updated)
         {
-            return existing.DefaultParentContainerId != updated.DefaultParentContainerId;
+            return existing.DefaultParentContainerId != updated.DefaultParentContainerId
+                || existing.DefaultStorageLocationId != updated.DefaultStorageLocationId;
         }
 
         private static void UpdateContainerProperties(StorageContainer target, StorageContainer source)
@@ -243,12 +256,21 @@ namespace GearInventoryPacking.Application
             target.DefaultParentContainerId = source.DefaultParentContainerId;
         }
 
-        private async Task HandleDefaultParentChangeAsync(IInventoryRepository repository, StorageContainer container, int? newDefaultParentId)
+        private async Task HandleDefaultHomeChangeAsync(IInventoryRepository repository, StorageContainer container)
         {
             string previousDefaultPath = container.DefaultPath;
 
-            string newDefaultPath = await BuildContainerPathAsync(repository, container.Id, newDefaultParentId, isDefaultPath: true);
+            var (newDefaultPath, parentLocationId) = await ResolveHomeFromParentAsync(
+                repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
+
             container.DefaultPath = newDefaultPath;
+
+            // Anything inside a container shares that container's location - a parent
+            // container, once set, is the source of truth, not whatever the caller passed.
+            if (container.DefaultParentContainerId.HasValue)
+            {
+                container.DefaultStorageLocationId = parentLocationId;
+            }
 
             if (!string.IsNullOrEmpty(previousDefaultPath))
             {
@@ -260,16 +282,23 @@ namespace GearInventoryPacking.Application
         // PRIVATE: SHARED PATH LOGIC
         // =================================================================
 
-        private static async Task<string> BuildContainerPathAsync(IInventoryRepository repository, int containerId, int? parentId, bool isDefaultPath)
+        // Resolves a container's path and location from its parent container (or, with
+        // no parent, just the root-level path - the caller keeps whatever location it
+        // already has, since a root container's location isn't inherited from anything).
+        private static async Task<(string Path, int? LocationId)> ResolveHomeFromParentAsync(
+            IInventoryRepository repository, int containerId, int? parentId, bool isDefaultPath)
         {
-            if (IsRootContainer(parentId)) return MaterializedPath.ForContainer(null, containerId);
+            if (IsRootContainer(parentId)) return (MaterializedPath.ForContainer(null, containerId), null);
 
 #pragma warning disable CS8629 // That is what IsRootContainer checks
             var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ??
 
                 throw new InvalidOperationException("Parent container not found.");
 
-            return MaterializedPath.ForContainer(isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath, containerId);
+            var parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
+            var parentLocationId = isDefaultPath ? parentContainer.DefaultStorageLocationId : parentContainer.CurrentStorageLocationId;
+
+            return (MaterializedPath.ForContainer(parentPath, containerId), parentLocationId);
         }
 
         private static bool IsNewContainer(int containerId) => containerId == 0;

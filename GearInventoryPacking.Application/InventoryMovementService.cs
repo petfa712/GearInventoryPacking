@@ -180,8 +180,10 @@ namespace GearInventoryPacking.Application
             if (containerId == newParentId) throw new InvalidOperationException("Cannot move a container inside itself.");
             if (newParentId.HasValue)
             {
-                newParentContainer = await repository.GetContainerByIdAsync(newParentId.Value).ConfigureAwait(false);
-                if (newParentContainer != null && newParentContainer.CurrentPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
+                newParentContainer = await repository.GetContainerByIdAsync(newParentId.Value).ConfigureAwait(false) ??
+                    throw new KeyNotFoundException($"Target parent container {newParentId} not found.");
+
+                if (newParentContainer.CurrentPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
                     throw new InvalidOperationException("Circular dependency detected.");
             }
 
@@ -217,7 +219,8 @@ namespace GearInventoryPacking.Application
 
             if (newParentId.HasValue)
             {
-                newParentContainer = await repository.GetContainerByIdAsync(newParentId.Value).ConfigureAwait(false);
+                newParentContainer = await repository.GetContainerByIdAsync(newParentId.Value).ConfigureAwait(false) ??
+                    throw new KeyNotFoundException($"Target parent container {newParentId} not found.");
             }
 
             item.CurrentContainerId = newParentId;

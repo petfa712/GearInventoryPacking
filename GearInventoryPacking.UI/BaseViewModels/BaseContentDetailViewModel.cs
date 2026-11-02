@@ -57,47 +57,20 @@ namespace GearInventoryPacking.UI.BaseViewModels
         }
 
         [RelayCommand]
-        private void BringExisting()
+        private async Task BringExisting()
         {
-            NavigationService.GoToBringContentHereAsync(EntityId, EntityType);
+            await NavigationService.GoToBringContentHereAsync(EntityId, EntityType);
         }
 
         [RelayCommand]
         protected async Task DeleteContent(StorageContentDTO content)
         {
-            if (content == null) return;
-
-            Func<int, Task<bool>>? hasContentCheck = null;
-            Func<int, Task> deleteAction;
-            string contentType = string.Empty;
-
-            switch (content.ContentType)
-            {
-                case InventoryContentType.Container:
-                    hasContentCheck = id => containerService.DoesContainerHaveContentAsync(id);
-                    deleteAction = id => containerService.DeleteContainerAsync(id);
-                    contentType = InventoryContentType.Container.GetDescription();
-                    break;
-
-                case InventoryContentType.Item:
-                    deleteAction = id => itemService.DeleteItemAsync(id);
-                    contentType = InventoryContentType.Item.GetDescription();
-                    break;
-                default:
-                    return;
-            }
-
-            await DeleteEntityAsync(
-                content.Name,  
-                content.Id,
-                contentType,
-                hasContentCheck,
-                deleteAction,
-                onSuccess: () =>
-                {
-                    SyncListsAfterAction(content, shouldBeVisible: false);
-                    NotificationService.ShowSnackbarAsync($"{content.Name} successfully deleted.");
-                });
+            await DeleteContentAsync(
+                content,
+                locationService: null, // a container/item detail screen never lists a location as its content
+                containerService,
+                itemService,
+                onSyncLists: () => SyncListsAfterAction(content, shouldBeVisible: false));
         }
 
         [RelayCommand]
