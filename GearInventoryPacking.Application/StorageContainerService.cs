@@ -189,7 +189,7 @@ namespace GearInventoryPacking.Application
         // PRIVATE: CREATE FLOW
         // =================================================================
 
-        private static async Task<StorageContainer> CreateNewContainerAsync(IInventoryRepository repository, StorageContainer container)
+        private async Task<StorageContainer> CreateNewContainerAsync(IInventoryRepository repository, StorageContainer container)
         {
             var savedContainer = await repository.AddContainerAsync(container).ConfigureAwait(false);
 
@@ -198,7 +198,7 @@ namespace GearInventoryPacking.Application
             return savedContainer;
         }
 
-        private static async Task GenerateAndSavePathsAsync(IInventoryRepository repository, StorageContainer container)
+        private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, StorageContainer container)
         {
             var (defaultPath, defaultParentLocationId) = await ResolveHomeFromParentAsync(
                 repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
@@ -283,20 +283,16 @@ namespace GearInventoryPacking.Application
         // =================================================================
 
         // Resolves a container's path and location from its parent container (or, with
-        // no parent, just the root-level path - the caller keeps whatever location it
-        // already has, since a root container's location isn't inherited from anything).
-        private static async Task<(string Path, int? LocationId)> ResolveHomeFromParentAsync(
+        // no parent, just the root-level path and no location - the caller's own
+        // location is left untouched by whoever calls this, since a root container's
+        // location isn't inherited from anything).
+        private async Task<(string Path, int? LocationId)> ResolveHomeFromParentAsync(
             IInventoryRepository repository, int containerId, int? parentId, bool isDefaultPath)
         {
             if (IsRootContainer(parentId)) return (MaterializedPath.ForContainer(null, containerId), null);
 
 #pragma warning disable CS8629 // That is what IsRootContainer checks
-            var parentContainer = await repository.GetContainerByIdAsync(parentId.Value).ConfigureAwait(false) ??
-
-                throw new InvalidOperationException("Parent container not found.");
-
-            var parentPath = isDefaultPath ? parentContainer.DefaultPath : parentContainer.CurrentPath;
-            var parentLocationId = isDefaultPath ? parentContainer.DefaultStorageLocationId : parentContainer.CurrentStorageLocationId;
+            var (parentPath, parentLocationId) = await pathsService.GetContainerHomeAsync(repository, parentId.Value, isDefaultPath).ConfigureAwait(false);
 
             return (MaterializedPath.ForContainer(parentPath, containerId), parentLocationId);
         }

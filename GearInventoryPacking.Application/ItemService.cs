@@ -137,7 +137,7 @@ namespace GearInventoryPacking.Application
         private static bool IsFreeStanding(int? parentId) => parentId == null;
 
 
-        private static async Task<Item> CreateNewItemAsync(IInventoryRepository repository, Item item)
+        private async Task<Item> CreateNewItemAsync(IInventoryRepository repository, Item item)
         {
             var savedItem = await repository.AddItemAsync(item).ConfigureAwait(false);
 
@@ -146,7 +146,7 @@ namespace GearInventoryPacking.Application
             return savedItem;
         }
 
-        private static async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
+        private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
         {
             var (defaultPath, defaultContainerLocationId) = await ResolveHomeFromContainerAsync(repository, item.DefaultContainerId, isDefaultPath: true);
             var (currentPath, currentContainerLocationId) = await ResolveHomeFromContainerAsync(repository, item.CurrentContainerId, isDefaultPath: false);
@@ -163,36 +163,35 @@ namespace GearInventoryPacking.Application
         }
 
         // Resolves an item's path and location from the container it sits in (or, for a
-        // free-standing item, just the empty path - the caller keeps whatever location
-        // it already has, since a free-standing item's location isn't inherited).
-        private static async Task<(string Path, int? LocationId)> ResolveHomeFromContainerAsync(IInventoryRepository repository, int? containerId, bool isDefaultPath)
+        // free-standing item, just the empty path and no location - the caller's own
+        // location is left untouched by whoever calls this, since a free-standing
+        // item's location isn't inherited from anything).
+        private async Task<(string Path, int? LocationId)> ResolveHomeFromContainerAsync(IInventoryRepository repository, int? containerId, bool isDefaultPath)
         {
             if (IsFreeStanding(containerId)) return (MaterializedPath.ForItem(null), null);
 
 #pragma warning disable CS8629 // That is what IsFreeStanding checks
-            var container = await repository.GetContainerByIdAsync(containerId.Value).ConfigureAwait(false) ??
-                throw new InvalidOperationException("Parent container not found.");
-
-            var containerPath = isDefaultPath ? container.DefaultPath : container.CurrentPath;
-            var containerLocationId = isDefaultPath ? container.DefaultStorageLocationId : container.CurrentStorageLocationId;
+            var (containerPath, containerLocationId) = await pathsService.GetContainerHomeAsync(repository, containerId.Value, isDefaultPath).ConfigureAwait(false);
 
             return (MaterializedPath.ForItem(containerPath), containerLocationId);
         }
 
-        private static async Task<Item> UpdateItemDefinitionAsync(IInventoryRepository repository, Item item)
+        private async Task<Item> UpdateItemDefinitionAsync(IInventoryRepository repository, Item item)
         {
             var existingItem = await repository.GetItemWithTrackingByIdAsync(item.Id).ConfigureAwait(false) ?? throw new KeyNotFoundException($"Item {item.Id} not found.");
 
             UpdateItemProperties(existingItem, item);
 
-            // Always re-derive from the container rather than gating on "did the
-            // container change" - an item has no descendants, so there's no cascade
-            // cost to avoid, and this also corrects a caller that changed the location
-            // without changing the container.
+            // Always re-derive the path (correctly empty when existingItem.DefaultContainerId
+            // is now null) rather than gating on "did the container change" - an item has no
+            // descendants, so there's no cascade cost to avoid, and this also corrects a
+            // caller that changed the location without changing the container. The location
+            // is only overridden when there's a container to inherit it from; a free-standing
+            // item keeps whatever location UpdateItemProperties already copied from the caller.
+            var (defaultPath, containerLocationId) = await ResolveHomeFromContainerAsync(repository, existingItem.DefaultContainerId, isDefaultPath: true);
+            existingItem.DefaultPath = defaultPath;
             if (existingItem.DefaultContainerId.HasValue)
             {
-                var (containerPath, containerLocationId) = await ResolveHomeFromContainerAsync(repository, existingItem.DefaultContainerId, isDefaultPath: true);
-                existingItem.DefaultPath = containerPath;
                 existingItem.DefaultStorageLocationId = containerLocationId;
             }
 

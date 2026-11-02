@@ -46,6 +46,16 @@ namespace GearInventoryPacking.Application
             if (affectedItems.Count != 0) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
+        public async Task<(string Path, int? LocationId)> GetContainerHomeAsync(IInventoryRepository repository, int containerId, bool isDefaultPath)
+        {
+            var container = await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false)
+                ?? throw new KeyNotFoundException($"Container {containerId} not found.");
+
+            return isDefaultPath
+                ? (container.DefaultPath, container.DefaultStorageLocationId)
+                : (container.CurrentPath, container.CurrentStorageLocationId);
+        }
+
         public async Task<List<PathNode>> GetReadablePathNodesAsync(int? locationId, string? pathString, int entityId, bool excludeSelf = false)
         {
             if (pathString == null) throw new ArgumentNullException(nameof(pathString));

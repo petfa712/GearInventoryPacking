@@ -71,4 +71,27 @@ public class ServiceEnforcesContainerLocationTests
 
         Assert.Equal(garage.Id, saved.DefaultStorageLocationId);
     }
+
+    // Regression caught in review: the first version of the location-enforcement fix
+    // gated the whole DefaultPath/DefaultStorageLocationId recompute on "has a
+    // container", checked after the container id was already cleared to null - so
+    // clearing an item's container left its path and location stuck at the old
+    // container's values instead of resetting to free-standing.
+    [Fact]
+    public async Task ClearingItemDefaultContainer_ResetsPathAndKeepsCallersLocation()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var attic = await db.GivenLocationAsync("Attic");
+        var container = await db.GivenContainerAsync("Toolbox", garage.Id);
+        var item = await db.GivenItemAsync("Hammer", garage.Id, container.Id);
+
+        item.DefaultContainerId = null;
+        item.DefaultStorageLocationId = attic.Id; // now free-standing - this is the caller's choice to keep
+
+        var saved = await db.Items.SaveOrUpdateItemAsync(item, []);
+
+        Assert.Equal(string.Empty, saved.DefaultPath);
+        Assert.Equal(attic.Id, saved.DefaultStorageLocationId);
+    }
 }
