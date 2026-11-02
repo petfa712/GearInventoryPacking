@@ -18,12 +18,17 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         public IInventoryRepository Repository { get; }
 
         // The one place a raw DbUpdateException becomes a Core-defined exception - Application
-        // has no EF Core reference, so this is as far "up" as the EF Core type is allowed to surface.
+        // has no EF Core reference, so this is as far "up" as the EF Core type (or knowledge of
+        // how the SQLite provider phrases a constraint violation) is allowed to surface.
         public async Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
             try
             {
                 return await context.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("UNIQUE constraint failed") == true)
+            {
+                throw new UniqueConstraintViolationException("A unique constraint was violated.", ex);
             }
             catch (DbUpdateException ex)
             {

@@ -48,6 +48,8 @@ namespace GearInventoryPacking.Application
 
                 await unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                logger.LogInformation("Container {Id} ({Name}) saved.", updatedContainer.Id, updatedContainer.Name);
                 return updatedContainer;
             }
 

@@ -42,13 +42,9 @@ namespace GearInventoryPacking.Application
             {
                 await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
             }
-            catch (DataPersistenceException ex)
+            catch (UniqueConstraintViolationException ex)
             {
-                if (ex.InnerException?.InnerException?.Message.Contains("UNIQUE constraint failed") == true)
-                {
-                    throw new DuplicateLocationNameException(location.Name, ex);
-                }
-                throw;
+                throw new DuplicateLocationNameException(location.Name, ex);
             }
 
             logger.LogInformation("Location {location.Name} ID: {location.Id} saved/updated.", location.Name, location.Id);

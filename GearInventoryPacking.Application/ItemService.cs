@@ -42,6 +42,8 @@ namespace GearInventoryPacking.Application
 
                 await unitOfWork.SaveChangesAsync();
                 await transaction.CommitAsync();
+
+                logger.LogInformation("Item {Id} ({Name}) saved.", updatedItem.Id, updatedItem.Name);
                 return updatedItem;
             }
             catch (DataPersistenceException ex)
