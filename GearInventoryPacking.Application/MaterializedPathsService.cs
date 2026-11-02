@@ -2,6 +2,7 @@ using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain;
+using GearInventoryPacking.Core.Domain.Storage;
 
 namespace GearInventoryPacking.Application
 {
@@ -46,10 +47,15 @@ namespace GearInventoryPacking.Application
             if (affectedItems.Count != 0) await repository.UpdateItemsRangeAsync(affectedItems).ConfigureAwait(false);
         }
 
+        public async Task<StorageContainer> GetContainerOrThrowAsync(IInventoryRepository repository, int containerId)
+        {
+            return await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false)
+                ?? throw new KeyNotFoundException($"Container {containerId} not found.");
+        }
+
         public async Task<(string Path, int? LocationId)> GetContainerHomeAsync(IInventoryRepository repository, int containerId, bool isDefaultPath)
         {
-            var container = await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false)
-                ?? throw new KeyNotFoundException($"Container {containerId} not found.");
+            var container = await GetContainerOrThrowAsync(repository, containerId).ConfigureAwait(false);
 
             return isDefaultPath
                 ? (container.DefaultPath, container.DefaultStorageLocationId)

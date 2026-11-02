@@ -200,20 +200,26 @@ namespace GearInventoryPacking.Application
 
         private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, StorageContainer container)
         {
-            var (defaultPath, defaultParentLocationId) = await ResolveHomeFromParentAsync(
-                repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
-            var (currentPath, currentParentLocationId) = await ResolveHomeFromParentAsync(
-                repository, container.Id, container.CurrentParentContainerId, isDefaultPath: false);
-
-            container.DefaultPath = defaultPath;
-            container.CurrentPath = currentPath;
-
-            // Anything inside a container shares that container's location - a parent
-            // container, once set, is the source of truth, not whatever the caller passed.
-            if (container.DefaultParentContainerId.HasValue) container.DefaultStorageLocationId = defaultParentLocationId;
-            if (container.CurrentParentContainerId.HasValue) container.CurrentStorageLocationId = currentParentLocationId;
+            await ApplyResolvedHomeAsync(repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true,
+                setPath: path => container.DefaultPath = path,
+                setLocation: locationId => container.DefaultStorageLocationId = locationId).ConfigureAwait(false);
+            await ApplyResolvedHomeAsync(repository, container.Id, container.CurrentParentContainerId, isDefaultPath: false,
+                setPath: path => container.CurrentPath = path,
+                setLocation: locationId => container.CurrentStorageLocationId = locationId).ConfigureAwait(false);
 
             await repository.UpdateContainerAsync(container).ConfigureAwait(false);
+        }
+
+        // Resolves a container's path and location from its parent, then applies them: the
+        // path always (correctly root-level with no parent), the location only when there's
+        // a parent to inherit it from - a parent container, once set, is the source of truth
+        // for location, not whatever the caller passed; a root container's location isn't
+        // inherited from anything, so it's left to the caller.
+        private async Task ApplyResolvedHomeAsync(IInventoryRepository repository, int containerId, int? parentId, bool isDefaultPath, Action<string> setPath, Action<int?> setLocation)
+        {
+            var (path, locationId) = await ResolveHomeFromParentAsync(repository, containerId, parentId, isDefaultPath).ConfigureAwait(false);
+            setPath(path);
+            if (parentId.HasValue) setLocation(locationId);
         }
 
         // =================================================================
@@ -260,21 +266,13 @@ namespace GearInventoryPacking.Application
         {
             string previousDefaultPath = container.DefaultPath;
 
-            var (newDefaultPath, parentLocationId) = await ResolveHomeFromParentAsync(
-                repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true);
-
-            container.DefaultPath = newDefaultPath;
-
-            // Anything inside a container shares that container's location - a parent
-            // container, once set, is the source of truth, not whatever the caller passed.
-            if (container.DefaultParentContainerId.HasValue)
-            {
-                container.DefaultStorageLocationId = parentLocationId;
-            }
+            await ApplyResolvedHomeAsync(repository, container.Id, container.DefaultParentContainerId, isDefaultPath: true,
+                setPath: path => container.DefaultPath = path,
+                setLocation: locationId => container.DefaultStorageLocationId = locationId).ConfigureAwait(false);
 
             if (!string.IsNullOrEmpty(previousDefaultPath))
             {
-                await pathsService.UpdateDescendantPathsAsync(repository, previousDefaultPath, newDefaultPath, isDefaultPath: true, container.DefaultStorageLocationId, container.Id).ConfigureAwait(false);
+                await pathsService.UpdateDescendantPathsAsync(repository, previousDefaultPath, container.DefaultPath, isDefaultPath: true, container.DefaultStorageLocationId, container.Id).ConfigureAwait(false);
             }
         }
 

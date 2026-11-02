@@ -148,24 +148,28 @@ namespace GearInventoryPacking.Application
 
         private async Task GenerateAndSavePathsAsync(IInventoryRepository repository, Item item)
         {
-            var (defaultPath, defaultContainerLocationId) = await ResolveHomeFromContainerAsync(repository, item.DefaultContainerId, isDefaultPath: true);
-            var (currentPath, currentContainerLocationId) = await ResolveHomeFromContainerAsync(repository, item.CurrentContainerId, isDefaultPath: false);
-
-            item.DefaultPath = defaultPath;
-            item.CurrentPath = currentPath;
-
-            // Anything inside a container shares that container's location - a
-            // container, once set, is the source of truth, not whatever the caller passed.
-            if (item.DefaultContainerId.HasValue) item.DefaultStorageLocationId = defaultContainerLocationId;
-            if (item.CurrentContainerId.HasValue) item.CurrentStorageLocationId = currentContainerLocationId;
+            await ApplyResolvedHomeAsync(repository, item.DefaultContainerId, isDefaultPath: true,
+                setPath: path => item.DefaultPath = path,
+                setLocation: locationId => item.DefaultStorageLocationId = locationId).ConfigureAwait(false);
+            await ApplyResolvedHomeAsync(repository, item.CurrentContainerId, isDefaultPath: false,
+                setPath: path => item.CurrentPath = path,
+                setLocation: locationId => item.CurrentStorageLocationId = locationId).ConfigureAwait(false);
 
             await repository.UpdateItemAsync(item).ConfigureAwait(false);
         }
 
-        // Resolves an item's path and location from the container it sits in (or, for a
-        // free-standing item, just the empty path and no location - the caller's own
-        // location is left untouched by whoever calls this, since a free-standing
-        // item's location isn't inherited from anything).
+        // Resolves an item's path and location from the container it sits in, then applies
+        // them: the path always (correctly empty for a free-standing item), the location
+        // only when there's a container to inherit it from - a container, once set, is the
+        // source of truth for location, not whatever the caller passed; a free-standing
+        // item's location isn't inherited from anything, so it's left to the caller.
+        private async Task ApplyResolvedHomeAsync(IInventoryRepository repository, int? containerId, bool isDefaultPath, Action<string> setPath, Action<int?> setLocation)
+        {
+            var (path, locationId) = await ResolveHomeFromContainerAsync(repository, containerId, isDefaultPath).ConfigureAwait(false);
+            setPath(path);
+            if (containerId.HasValue) setLocation(locationId);
+        }
+
         private async Task<(string Path, int? LocationId)> ResolveHomeFromContainerAsync(IInventoryRepository repository, int? containerId, bool isDefaultPath)
         {
             if (IsFreeStanding(containerId)) return (MaterializedPath.ForItem(null), null);
@@ -182,18 +186,13 @@ namespace GearInventoryPacking.Application
 
             UpdateItemProperties(existingItem, item);
 
-            // Always re-derive the path (correctly empty when existingItem.DefaultContainerId
-            // is now null) rather than gating on "did the container change" - an item has no
-            // descendants, so there's no cascade cost to avoid, and this also corrects a
-            // caller that changed the location without changing the container. The location
-            // is only overridden when there's a container to inherit it from; a free-standing
-            // item keeps whatever location UpdateItemProperties already copied from the caller.
-            var (defaultPath, containerLocationId) = await ResolveHomeFromContainerAsync(repository, existingItem.DefaultContainerId, isDefaultPath: true);
-            existingItem.DefaultPath = defaultPath;
-            if (existingItem.DefaultContainerId.HasValue)
-            {
-                existingItem.DefaultStorageLocationId = containerLocationId;
-            }
+            // Always re-derive the default path/location rather than gating on "did the
+            // container change" - an item has no descendants, so there's no cascade cost to
+            // avoid, and this also corrects a caller that changed the location without
+            // changing the container.
+            await ApplyResolvedHomeAsync(repository, existingItem.DefaultContainerId, isDefaultPath: true,
+                setPath: path => existingItem.DefaultPath = path,
+                setLocation: locationId => existingItem.DefaultStorageLocationId = locationId).ConfigureAwait(false);
 
             await repository.UpdateItemAsync(existingItem).ConfigureAwait(false);
 

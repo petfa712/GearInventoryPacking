@@ -87,20 +87,14 @@ namespace GearInventoryPacking.Application
             return (containerIds, itemIds);
         }
 
-        private static async Task<(StorageContainer? Parent, int? LocationId)> ResolveTargetDestinationAsync(IInventoryRepository repository, int? targetParentId, int? targetLocationId)
+        private async Task<(StorageContainer? Parent, int? LocationId)> ResolveTargetDestinationAsync(IInventoryRepository repository, int? targetParentId, int? targetLocationId)
         {
             if (!targetParentId.HasValue)
                 return (null, targetLocationId);
 
-            var parentContainer = await GetContainerOrThrowAsync(repository, targetParentId.Value).ConfigureAwait(false);
+            var parentContainer = await pathsService.GetContainerOrThrowAsync(repository, targetParentId.Value).ConfigureAwait(false);
 
             return (parentContainer, parentContainer.CurrentStorageLocationId);
-        }
-
-        private static async Task<StorageContainer> GetContainerOrThrowAsync(IInventoryRepository repository, int containerId)
-        {
-            return await repository.GetContainerByIdAsync(containerId).ConfigureAwait(false)
-                ?? throw new KeyNotFoundException($"Target parent container {containerId} not found.");
         }
 
         private static async Task ProcessItemsBulkAsync(IInventoryRepository repository, List<int> itemIds, (StorageContainer? Parent, int? LocationId) target)
@@ -185,7 +179,7 @@ namespace GearInventoryPacking.Application
             if (containerId == newParentId) throw new InvalidOperationException("Cannot move a container inside itself.");
             if (newParentId.HasValue)
             {
-                newParentContainer = await GetContainerOrThrowAsync(repository, newParentId.Value).ConfigureAwait(false);
+                newParentContainer = await pathsService.GetContainerOrThrowAsync(repository, newParentId.Value).ConfigureAwait(false);
 
                 if (newParentContainer.CurrentPath.StartsWith(container.CurrentPath, StringComparison.Ordinal))
                     throw new InvalidOperationException("Circular dependency detected.");
@@ -223,7 +217,7 @@ namespace GearInventoryPacking.Application
 
             if (newParentId.HasValue)
             {
-                newParentContainer = await GetContainerOrThrowAsync(repository, newParentId.Value).ConfigureAwait(false);
+                newParentContainer = await pathsService.GetContainerOrThrowAsync(repository, newParentId.Value).ConfigureAwait(false);
             }
 
             item.CurrentContainerId = newParentId;
