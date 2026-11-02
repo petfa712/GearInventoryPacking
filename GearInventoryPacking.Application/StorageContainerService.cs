@@ -77,12 +77,12 @@ namespace GearInventoryPacking.Application
 
                 logger.LogInformation("Container {containerName} with ID: {containerId} successfully deleted.", containerName, containerId);
             }
-            catch (StorageLocationNotFoundException e)
+            catch (StorageContainerNotFoundException e)
             {
-                logger.LogWarning(e, "Attempted to delete non-exsisten container ID: {containerId}.", containerId);
+                logger.LogWarning(e, "Attempted to delete non-existent container ID: {containerId}.", containerId);
                 throw;
             }
-            catch (CannotDeleteLocationException e)
+            catch (CannotDeleteContainerException e)
             {
                 logger.LogError(e, "Failed to delete container ID: {containerId}", containerId);
                 throw;
