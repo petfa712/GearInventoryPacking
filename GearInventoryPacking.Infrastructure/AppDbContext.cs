@@ -1,5 +1,5 @@
 ﻿using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.PackingList;
+using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +19,7 @@ namespace GearInventoryPacking.Infrastructure
         public DbSet<ItemTag> ItemTags => Set<ItemTag>();
         public DbSet<StorageLocation> StorageLocations => Set<StorageLocation>();
         public DbSet<StorageContainer> Containers => Set<StorageContainer>();
-        public DbSet<Core.Domain.PackingList.PackingList> PackingLists => Set<Core.Domain.PackingList.PackingList>();
+        public DbSet<PackingList> PackingLists => Set<PackingList>();
         public DbSet<PackingListEntry> PackingListEntries => Set<PackingListEntry>();
         public DbSet<PackingContainer> PackingContainers => Set<PackingContainer>();
 

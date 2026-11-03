@@ -1,7 +1,7 @@
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 
-namespace GearInventoryPacking.Core.Domain.PackingList
+namespace GearInventoryPacking.Core.Domain.Packing
 {
     // A bag/box used for one packing list - like a StorageContainer, but scoped to this
     // list only. May optionally be linked to a real StorageContainer (StorageContainerId);

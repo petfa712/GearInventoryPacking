@@ -1,6 +1,6 @@
 using GearInventoryPacking.Core.Domain.Enums;
 
-namespace GearInventoryPacking.Core.Domain.PackingList
+namespace GearInventoryPacking.Core.Domain.Packing
 {
     public class PackingList
     {

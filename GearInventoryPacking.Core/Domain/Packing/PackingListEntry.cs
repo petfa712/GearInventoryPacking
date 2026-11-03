@@ -1,7 +1,7 @@
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Items;
 
-namespace GearInventoryPacking.Core.Domain.PackingList
+namespace GearInventoryPacking.Core.Domain.Packing
 {
     // One item to pack. InventoryItemId null means a packing-only entry (e.g. snacks)
     // that's never tracked in inventory and never appears in the Gather or Return steps.
