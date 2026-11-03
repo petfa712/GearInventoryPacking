@@ -47,6 +47,7 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
     public IStorageContainerService Containers => services.GetRequiredService<IStorageContainerService>();
     public IItemService Items => services.GetRequiredService<IItemService>();
     public IInventoryMovementService Movement => services.GetRequiredService<IInventoryMovementService>();
+    public IUnitOfWorkFactory UnitOfWorkFactory => services.GetRequiredService<IUnitOfWorkFactory>();
 
     // Shared test-data builders, so every placement-rule test constructs its fixture
     // data the same way instead of copy-pasting the Item/StorageContainer constructor

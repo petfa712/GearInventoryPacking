@@ -58,6 +58,16 @@ namespace GearInventoryPacking.Infrastructure.Repositories
                 .FindAsync(packingListId)
                 .ConfigureAwait(false) ?? throw new PackingListNotFoundException($"Cannot delete packing list with ID:{packingListId}. Packing list does not exist.");
 
+            // PackingContainer.ParentPackingContainerId is Restrict, so SQLite's own
+            // ON DELETE CASCADE from PackingLists can't safely sweep a nested container
+            // hierarchy on its own. Loading the containers so EF tracks them lets
+            // SaveChanges order their DELETEs child-before-parent itself.
+            var containers = await context.PackingContainers
+                .Where(container => container.PackingListId == packingListId)
+                .ToListAsync()
+                .ConfigureAwait(false);
+            context.PackingContainers.RemoveRange(containers);
+
             var name = packingList.Name;
             context.PackingLists.Remove(packingList);
             return name;
