@@ -15,7 +15,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.22");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Items.Item", b =>
                 {
@@ -108,6 +108,102 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingContainer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PackingListId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ParentPackingContainerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("StorageContainerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PackingListId");
+
+                    b.HasIndex("ParentPackingContainerId");
+
+                    b.HasIndex("Path");
+
+                    b.HasIndex("StorageContainerId");
+
+                    b.ToTable("PackingContainers");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PackingLists");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingListEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("InventoryItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PackingContainerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PackingListId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventoryItemId");
+
+                    b.HasIndex("PackingContainerId");
+
+                    b.HasIndex("PackingListId");
+
+                    b.ToTable("PackingListEntries");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.ContainerTag", b =>
@@ -246,6 +342,56 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("Tag");
                 });
 
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingContainer", b =>
+                {
+                    b.HasOne("GearInventoryPacking.Core.Domain.PackingList.PackingList", "PackingList")
+                        .WithMany("Containers")
+                        .HasForeignKey("PackingListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GearInventoryPacking.Core.Domain.PackingList.PackingContainer", "ParentPackingContainer")
+                        .WithMany("ChildContainers")
+                        .HasForeignKey("ParentPackingContainerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "StorageContainer")
+                        .WithMany()
+                        .HasForeignKey("StorageContainerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PackingList");
+
+                    b.Navigation("ParentPackingContainer");
+
+                    b.Navigation("StorageContainer");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingListEntry", b =>
+                {
+                    b.HasOne("GearInventoryPacking.Core.Domain.Items.Item", "InventoryItem")
+                        .WithMany()
+                        .HasForeignKey("InventoryItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GearInventoryPacking.Core.Domain.PackingList.PackingContainer", "PackingContainer")
+                        .WithMany("Entries")
+                        .HasForeignKey("PackingContainerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("GearInventoryPacking.Core.Domain.PackingList.PackingList", "PackingList")
+                        .WithMany("Entries")
+                        .HasForeignKey("PackingListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InventoryItem");
+
+                    b.Navigation("PackingContainer");
+
+                    b.Navigation("PackingList");
+                });
+
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.ContainerTag", b =>
                 {
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "Container")
@@ -304,6 +450,20 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("ContainerTags");
 
                     b.Navigation("ItemTags");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingContainer", b =>
+                {
+                    b.Navigation("ChildContainers");
+
+                    b.Navigation("Entries");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.PackingList.PackingList", b =>
+                {
+                    b.Navigation("Containers");
+
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Storage.StorageContainer", b =>

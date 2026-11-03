@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Core.Domain.PackingList;
 using GearInventoryPacking.Core.Domain.Storage;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ namespace GearInventoryPacking.Infrastructure
         // MinimumSupportedSchemaVersion is how far back an imported backup is still
         // accepted (and then upgraded in place by the next Migrate() call); raise it
         // only if an old backup format is deliberately dropped.
-        public const int CurrentSchemaVersion = 48;
+        public const int CurrentSchemaVersion = 49;
         public const int MinimumSupportedSchemaVersion = 48;
 
         public DbSet<Item> Items => Set<Item>();
@@ -18,6 +19,9 @@ namespace GearInventoryPacking.Infrastructure
         public DbSet<ItemTag> ItemTags => Set<ItemTag>();
         public DbSet<StorageLocation> StorageLocations => Set<StorageLocation>();
         public DbSet<StorageContainer> Containers => Set<StorageContainer>();
+        public DbSet<Core.Domain.PackingList.PackingList> PackingLists => Set<Core.Domain.PackingList.PackingList>();
+        public DbSet<PackingListEntry> PackingListEntries => Set<PackingListEntry>();
+        public DbSet<PackingContainer> PackingContainers => Set<PackingContainer>();
 
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options) { }
@@ -109,6 +113,51 @@ namespace GearInventoryPacking.Infrastructure
             {
                 entity.HasIndex(container => container.CurrentPath);
                 entity.HasIndex(container => container.DefaultPath);
+            });
+
+            modelBuilder.Entity<PackingListEntry>()
+                .HasOne(entry => entry.PackingList)
+                .WithMany(list => list.Entries)
+                .HasForeignKey(entry => entry.PackingListId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PackingListEntry>()
+                .HasOne(entry => entry.PackingContainer)
+                .WithMany(container => container.Entries)
+                .HasForeignKey(entry => entry.PackingContainerId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // No navigation collection back from Item - the inventory domain doesn't
+            // know packing lists exist.
+            modelBuilder.Entity<PackingListEntry>()
+                .HasOne(entry => entry.InventoryItem)
+                .WithMany()
+                .HasForeignKey(entry => entry.InventoryItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PackingContainer>()
+                .HasOne(container => container.PackingList)
+                .WithMany(list => list.Containers)
+                .HasForeignKey(container => container.PackingListId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PackingContainer>()
+                .HasOne(container => container.ParentPackingContainer)
+                .WithMany(parent => parent.ChildContainers)
+                .HasForeignKey(container => container.ParentPackingContainerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // No navigation collection back from StorageContainer - same reasoning as
+            // PackingListEntry.InventoryItem above.
+            modelBuilder.Entity<PackingContainer>()
+                .HasOne(container => container.StorageContainer)
+                .WithMany()
+                .HasForeignKey(container => container.StorageContainerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PackingContainer>(entity =>
+            {
+                entity.HasIndex(container => container.Path);
             });
         }
     }
