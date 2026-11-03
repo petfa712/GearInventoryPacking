@@ -50,8 +50,21 @@ namespace GearInventoryPacking.UI.GUIServices
             {
                 if (OperatingSystem.IsWindows())
                 {
-                    var popup = new WindowsToastPopup(message);
-                    Shell.Current.ShowPopup(popup);
+                    if (Shell.Current == null) return;
+
+                    // Only one toast at a time: closing whatever's already open before
+                    // showing the next avoids both a pile of stacked popups and
+                    // ClosePopupAsync() (which closes whichever popup is open, not a
+                    // specific instance) later closing the wrong one.
+                    try
+                    {
+                        await Shell.Current.ClosePopupAsync();
+                    }
+                    catch (PopupNotFoundException)
+                    {
+                    }
+
+                    Shell.Current.ShowPopup(new WindowsToastPopup(message));
                 }
                 else
                 {
@@ -61,15 +74,12 @@ namespace GearInventoryPacking.UI.GUIServices
                         actionButtonText: "OK",
                         duration: TimeSpan.FromSeconds(3),
                         visualOptions: options,
-                        anchor: CurrentPage);
+                        anchor: Shell.Current);
 
                     await snackbar.Show();
                 }
             });
         }
-
-        // Application.MainPage is obsolete in favor of the owning window's Page.
-        private static Page? CurrentPage => App.Current?.Windows.FirstOrDefault()?.Page;
 
         private Color GetColorFromResource(string key, Color fallback)
         {

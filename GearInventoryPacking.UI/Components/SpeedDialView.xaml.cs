@@ -108,13 +108,15 @@ namespace GearInventoryPacking.UI.Components
 
                 try
                 {
-                    // 1. Rotate Main Button (+ to x)
-                    _ = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
+                    // 1. Rotate Main Button (+ to x) - starts now, runs alongside the row
+                    // animations below, but is still awaited (at the end, with the last
+                    // row animations) rather than left unobserved.
+                    var rotateTask = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
                     await AnimateRow(ItemRow, duration, cancellationToken);
                     await Task.Delay(5, cancellationToken);
                     await AnimateRow(ContainerRow, duration, cancellationToken);
                     await Task.Delay(5, cancellationToken);
-                    await Task.WhenAll(AnimateRow(BringRow, duration, cancellationToken), AnimateRow(LocationRow, duration, cancellationToken));
+                    await Task.WhenAll(rotateTask, AnimateRow(BringRow, duration, cancellationToken), AnimateRow(LocationRow, duration, cancellationToken));
                 }
                 catch (OperationCanceledException) { /* Animation pivoted, ignore */ }
             }
