@@ -111,6 +111,37 @@ public class PackingListServiceTests
     }
 
     [Fact]
+    public async Task PackingAnEntryIntoAContainerFromADifferentList_Throws()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var torch = await db.GivenItemAsync("Torch", garage.Id);
+
+        var listA = await db.Packing.CreatePackingListAsync("List A", PackingListStatus.Draft);
+        await db.Packing.ReplaceEntriesAsync(listA.Id, [
+            new PackingEntrySelectionDTO { DisplayName = torch.Name, Quantity = 1, InventoryItemId = torch.Id }
+        ]);
+        var entry = Assert.Single((await db.Packing.GetPackingListByIdAsync(listA.Id)).Entries);
+
+        var listB = await db.Packing.CreatePackingListAsync("List B", PackingListStatus.Draft);
+        var containerInListB = await db.Packing.AddPackingContainerAsync(listB.Id, "Bag", null, null);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.PackEntryIntoContainerAsync(entry.Id, containerInListB.Id));
+    }
+
+    [Fact]
+    public async Task AddingAPackingContainerUnderAParentFromADifferentList_Throws()
+    {
+        await using var db = new SqliteTestDatabase();
+        var listA = await db.Packing.CreatePackingListAsync("List A", PackingListStatus.Draft);
+        var parentInListA = await db.Packing.AddPackingContainerAsync(listA.Id, "Bag", null, null);
+
+        var listB = await db.Packing.CreatePackingListAsync("List B", PackingListStatus.Draft);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.AddPackingContainerAsync(listB.Id, "Pouch", parentInListA.Id, null));
+    }
+
+    [Fact]
     public async Task RemovingAPackingContainerWithChildren_DeletesTheWholeSubtreeButLeavesTheRestOfTheList()
     {
         await using var db = new SqliteTestDatabase();

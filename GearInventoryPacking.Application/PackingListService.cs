@@ -202,12 +202,12 @@ namespace GearInventoryPacking.Application
         // marking one gathered is a caller error, not a state this method tolerates.
         public async Task MarkEntryGatheredAsync(int entryId)
         {
-            PackingListEntry entry;
+            int inventoryItemId;
             int packingSpotLocationId;
 
             await using (var unitOfWork = unitOfWorkFactory.Create())
             {
-                entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
                     ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
 
                 if (entry.InventoryItemId == null)
@@ -219,12 +219,22 @@ namespace GearInventoryPacking.Application
                 packingSpotLocationId = list.PackingSpotLocationId
                     ?? throw new InvalidOperationException("Gathering hasn't started for this list yet - no packing spot is set.");
 
+                inventoryItemId = entry.InventoryItemId.Value;
+            }
+
+            // The physical move runs before the entry is marked Gathered, so a failure
+            // here never leaves the entry claiming to be gathered when it isn't.
+            await movementService.MoveContentAsync(inventoryItemId, InventoryContentType.Item, null, packingSpotLocationId).ConfigureAwait(false);
+
+            await using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                    ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
+
                 entry.Status = PackingEntryStatus.Gathered;
                 await unitOfWork.PackingRepository.UpdateEntryAsync(entry).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
             }
-
-            await movementService.MoveContentAsync(entry.InventoryItemId!.Value, InventoryContentType.Item, null, packingSpotLocationId).ConfigureAwait(false);
         }
 
         // =================================================================
@@ -241,6 +251,8 @@ namespace GearInventoryPacking.Application
                 {
                     var parent = await unitOfWork.PackingRepository.GetContainerWithTrackingByIdAsync(parentPackingContainerId.Value).ConfigureAwait(false)
                         ?? throw new PackingContainerNotFoundException($"Packing container with ID {parentPackingContainerId} not found.");
+                    if (parent.PackingListId != packingListId)
+                        throw new InvalidOperationException($"Packing container {parentPackingContainerId} belongs to a different packing list.");
                     parentPath = parent.Path;
                 }
 
@@ -269,28 +281,40 @@ namespace GearInventoryPacking.Application
         // nothing real to move the item into, so it's left wherever it already is.
         public async Task PackEntryIntoContainerAsync(int entryId, int packingContainerId)
         {
-            PackingListEntry entry;
+            int? inventoryItemId;
             int? resolvedStorageContainerId;
 
             await using (var unitOfWork = unitOfWorkFactory.Create())
             {
-                entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
                     ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
 
                 var container = await unitOfWork.PackingRepository.GetContainerWithTrackingByIdAsync(packingContainerId).ConfigureAwait(false)
                     ?? throw new PackingContainerNotFoundException($"Packing container with ID {packingContainerId} not found.");
 
+                if (container.PackingListId != entry.PackingListId)
+                    throw new InvalidOperationException($"Packing container {packingContainerId} belongs to a different packing list than entry {entryId}.");
+
+                inventoryItemId = entry.InventoryItemId;
+                resolvedStorageContainerId = await ResolveInventoryContainerIdAsync(unitOfWork, container).ConfigureAwait(false);
+            }
+
+            // The physical move runs before the entry is marked Packed, so a failure
+            // here never leaves the entry claiming to be packed when it isn't.
+            if (inventoryItemId.HasValue && resolvedStorageContainerId.HasValue)
+            {
+                await movementService.MoveContentAsync(inventoryItemId.Value, InventoryContentType.Item, resolvedStorageContainerId.Value, null).ConfigureAwait(false);
+            }
+
+            await using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                    ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
+
                 entry.PackingContainerId = packingContainerId;
                 entry.Status = PackingEntryStatus.Packed;
                 await unitOfWork.PackingRepository.UpdateEntryAsync(entry).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
-
-                resolvedStorageContainerId = await ResolveInventoryContainerIdAsync(unitOfWork, container).ConfigureAwait(false);
-            }
-
-            if (entry.InventoryItemId.HasValue && resolvedStorageContainerId.HasValue)
-            {
-                await movementService.MoveContentAsync(entry.InventoryItemId.Value, InventoryContentType.Item, resolvedStorageContainerId.Value, null).ConfigureAwait(false);
             }
         }
 
@@ -347,13 +371,13 @@ namespace GearInventoryPacking.Application
         // appear in the Return view either.
         public async Task MarkEntryReturnedAsync(int entryId)
         {
-            PackingListEntry entry;
+            int inventoryItemId;
             int? defaultContainerId;
             int? defaultStorageLocationId;
 
             await using (var unitOfWork = unitOfWorkFactory.Create())
             {
-                entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
                     ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
 
                 if (entry.InventoryItemId == null)
@@ -362,15 +386,24 @@ namespace GearInventoryPacking.Application
                 var inventoryItem = await unitOfWork.Repository.GetItemByIdAsync(entry.InventoryItemId.Value).ConfigureAwait(false)
                     ?? throw new KeyNotFoundException($"Item with ID {entry.InventoryItemId} not found.");
 
+                inventoryItemId = entry.InventoryItemId.Value;
                 defaultContainerId = inventoryItem.DefaultContainerId;
                 defaultStorageLocationId = inventoryItem.DefaultStorageLocationId;
+            }
+
+            // The physical move runs before the entry is marked Returned, so a failure
+            // here never leaves the entry claiming to be returned when it isn't.
+            await movementService.MoveContentAsync(inventoryItemId, InventoryContentType.Item, defaultContainerId, defaultStorageLocationId).ConfigureAwait(false);
+
+            await using (var unitOfWork = unitOfWorkFactory.Create())
+            {
+                var entry = await unitOfWork.PackingRepository.GetEntryWithTrackingByIdAsync(entryId).ConfigureAwait(false)
+                    ?? throw new PackingListEntryNotFoundException($"Packing list entry with ID {entryId} not found.");
 
                 entry.Status = PackingEntryStatus.Returned;
                 await unitOfWork.PackingRepository.UpdateEntryAsync(entry).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
             }
-
-            await movementService.MoveContentAsync(entry.InventoryItemId!.Value, InventoryContentType.Item, defaultContainerId, defaultStorageLocationId).ConfigureAwait(false);
         }
     }
 }
