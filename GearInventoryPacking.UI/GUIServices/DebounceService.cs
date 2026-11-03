@@ -1,9 +1,9 @@
-﻿using GearInventoryPacking.Core.Interfaces.Services;
+﻿using GearInventoryPacking.Presentation.Services;
 
 namespace GearInventoryPacking.UI.GUIServices
 {
     // The only place IDispatcherTimer is allowed to appear - IDebounceService itself
-    // (Core.Interfaces.Services) exposes IDebounceHandle instead, so nothing above UI
+    // (Presentation.Services) exposes IDebounceHandle instead, so nothing above UI
     // has to know this is backed by a MAUI dispatcher timer at all.
     public class DebounceService : IDebounceService
     {

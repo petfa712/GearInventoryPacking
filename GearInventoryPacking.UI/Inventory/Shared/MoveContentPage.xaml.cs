@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Shared;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.UI.Helpers;
 

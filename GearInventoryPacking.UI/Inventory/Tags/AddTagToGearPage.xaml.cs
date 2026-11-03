@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Tags;
 using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.Inventory.Tags

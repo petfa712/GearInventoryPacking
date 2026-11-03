@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Menus;
 ﻿
 namespace GearInventoryPacking.UI.Menus;
 

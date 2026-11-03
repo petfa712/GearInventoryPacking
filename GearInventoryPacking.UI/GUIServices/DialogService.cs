@@ -1,4 +1,6 @@
-﻿namespace GearInventoryPacking.UI.GUIServices
+﻿using GearInventoryPacking.Presentation.Services;
+
+namespace GearInventoryPacking.UI.GUIServices
 {
     public class DialogService : IDialogService
     {

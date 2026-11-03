@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
-using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.Services;
 
 namespace GearInventoryPacking.UI.Components;
 

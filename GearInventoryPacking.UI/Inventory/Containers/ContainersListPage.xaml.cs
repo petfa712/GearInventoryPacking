@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Containers;
 namespace GearInventoryPacking.UI.Inventory.Containers;
 
 public partial class ContainersListPage : ContentPage

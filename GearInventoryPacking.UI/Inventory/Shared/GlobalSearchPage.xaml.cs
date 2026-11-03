@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Shared;
 namespace GearInventoryPacking.UI.Inventory.Shared;
 
 public partial class GlobalSearchPage : ContentPage

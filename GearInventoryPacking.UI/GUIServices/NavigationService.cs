@@ -1,5 +1,5 @@
 ﻿using GearInventoryPacking.UI.Helpers;
-using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.Services;
 using GearInventoryPacking.Core.Domain.Enums;
 
 namespace GearInventoryPacking.UI.GUIServices

@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Locations;
 namespace GearInventoryPacking.UI.Inventory.Locations;
 
 public partial class LocationsListPage : ContentPage

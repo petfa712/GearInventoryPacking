@@ -1,4 +1,4 @@
-using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.Services;
 
 namespace GearInventoryPacking.UI.GUIServices
 {

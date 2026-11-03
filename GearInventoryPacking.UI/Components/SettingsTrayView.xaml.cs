@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui.Storage;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel;
 using System.Windows.Input;

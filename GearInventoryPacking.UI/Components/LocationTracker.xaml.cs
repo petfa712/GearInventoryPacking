@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.Services;
 using System.Windows.Input;
 
 namespace GearInventoryPacking.UI.Components;

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:GearInventoryPacking.UI.Inventory.Tags"
+             xmlns:vm="clr-namespace:GearInventoryPacking.Presentation.Inventory.Tags;assembly=GearInventoryPacking.Presentation"
              xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
-             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.Presentation.Helpers;assembly=GearInventoryPacking.Presentation"
              x:Class="GearInventoryPacking.UI.Inventory.Tags.TagContentPage"
              x:DataType="vm:TagContentViewModel"
              x:Name="Page"

@@ -1,3 +1,4 @@
+using GearInventoryPacking.Presentation.Inventory.Locations;
 using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.Inventory.Locations;

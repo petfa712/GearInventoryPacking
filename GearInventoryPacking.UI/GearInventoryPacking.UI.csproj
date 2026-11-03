@@ -86,6 +86,7 @@
 		<ProjectReference Include="..\GearInventoryPacking.Application\GearInventoryPacking.Application.csproj" />
 		<ProjectReference Include="..\GearInventoryPacking.Core\GearInventoryPacking.Core.csproj" />
 		<ProjectReference Include="..\GearInventoryPacking.Infrastructure\GearInventoryPacking.Infrastructure.csproj" />
+		<ProjectReference Include="..\GearInventoryPacking.Presentation\GearInventoryPacking.Presentation.csproj" />
 	</ItemGroup>
 	<PropertyGroup>
 		<NoWarn>WMC1006</NoWarn>
