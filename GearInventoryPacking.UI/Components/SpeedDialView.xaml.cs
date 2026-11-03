@@ -106,12 +106,11 @@ namespace GearInventoryPacking.UI.Components
                     row.TranslationX = 30;
                 }
 
+                // 1. Rotate Main Button (+ to x) - starts now, runs alongside the row
+                // animations below.
+                var rotateTask = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
                 try
                 {
-                    // 1. Rotate Main Button (+ to x) - starts now, runs alongside the row
-                    // animations below, but is still awaited (at the end, with the last
-                    // row animations) rather than left unobserved.
-                    var rotateTask = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
                     await AnimateRow(ItemRow, duration, cancellationToken);
                     await Task.Delay(5, cancellationToken);
                     await AnimateRow(ContainerRow, duration, cancellationToken);
@@ -119,6 +118,14 @@ namespace GearInventoryPacking.UI.Components
                     await Task.WhenAll(rotateTask, AnimateRow(BringRow, duration, cancellationToken), AnimateRow(LocationRow, duration, cancellationToken));
                 }
                 catch (OperationCanceledException) { /* Animation pivoted, ignore */ }
+                finally
+                {
+                    // RotateToAsync doesn't throw on cancellation (the next AnimateState
+                    // call's MainFab.CancelAnimations() just completes it early with a
+                    // bool result), so this is only about not leaving it unobserved on
+                    // the cancellation path above, not catching a new failure mode.
+                    if (!rotateTask.IsCompleted) await rotateTask;
+                }
             }
             else
             {
