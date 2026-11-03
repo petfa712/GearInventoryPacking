@@ -16,7 +16,8 @@ namespace GearInventoryPacking.UI.Inventory.Locations
         ILogger<LocationsListViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : BaseListViewModel<StorageLocation>(logger, dialogService, navigationService, notificationService)
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : BaseListViewModel<StorageLocation>(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         private readonly IStorageLocationService locationService = locationService;
         [ObservableProperty]

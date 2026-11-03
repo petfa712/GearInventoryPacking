@@ -41,8 +41,9 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             ILogger<InventorySelectionViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+            INotificationService notificationService,
+            IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             this.movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
             this.inventoryService = inventoryService ?? throw new ArgumentNullException(nameof(inventoryService));

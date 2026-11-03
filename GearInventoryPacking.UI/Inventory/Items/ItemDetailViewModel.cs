@@ -24,7 +24,8 @@ namespace GearInventoryPacking.UI.Inventory.Items
         ILogger<ItemDetailViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService), IDisposable
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService, dispatcher), IDisposable
     {
         private Item? currentItem;
         private readonly IItemService itemService = itemService;
@@ -76,7 +77,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
             currentItem?.DefaultContainerId == null && currentItem?.CurrentStorageLocationId == currentItem?.DefaultStorageLocationId);
 
         public ContainerPickerViewModel ParentContainerPicker { get; } = new ContainerPickerViewModel(containerService, navigationService);
-        public LocationPickerViewModel HomeLocationPicker { get; } = new LocationPickerViewModel(locationService, navigationService);
+        public LocationPickerViewModel HomeLocationPicker { get; } = new LocationPickerViewModel(locationService, navigationService, dispatcher);
 
         // --- Base Class Overrides ---
         protected override int EntityId { get => ItemId; set => ItemId = value; }
@@ -116,7 +117,7 @@ namespace GearInventoryPacking.UI.Inventory.Items
                 var currentPath = await itemService.GetReadableCurrentPathAsync(item);
                 var defaultPath = await itemService.GetReadableDefaultPathAsync(item);
 
-                await MainThread.InvokeOnMainThreadAsync(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     ItemName = item.Name;
                     ItemDescription = item.Description ?? string.Empty;

@@ -11,6 +11,7 @@ namespace GearInventoryPacking.UI.Components
     {
         private readonly IStorageLocationService locationService;
         private readonly INavigationService navigationService;
+        private readonly IMainThreadDispatcher dispatcher;
 
         [ObservableProperty]
         private ObservableCollection<StorageLocation> availableLocations = [];
@@ -40,10 +41,12 @@ namespace GearInventoryPacking.UI.Components
         }
         public LocationPickerViewModel(
             IStorageLocationService locationService,
-            INavigationService navigationService)
+            INavigationService navigationService,
+            IMainThreadDispatcher dispatcher)
         {
             this.locationService = locationService;
             this.navigationService = navigationService;
+            this.dispatcher = dispatcher;
         }
 
         public async Task InitializeAsync(int? initialLocationId)
@@ -81,7 +84,7 @@ namespace GearInventoryPacking.UI.Components
             var locations = await locationService.GetLocationListAsync();
             var sortedLocations = locations.OrderBy(l => l.Name, new NaturalStringComparer());
 
-            await MainThread.InvokeOnMainThreadAsync(() =>
+            await dispatcher.InvokeAsync(() =>
             {
                 AvailableLocations = new ObservableCollection<StorageLocation>(sortedLocations);
             });

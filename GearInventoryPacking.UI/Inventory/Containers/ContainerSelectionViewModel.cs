@@ -35,8 +35,9 @@ namespace GearInventoryPacking.UI.Inventory.Containers
             ILogger<ContainerSelectionViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+            INotificationService notificationService,
+            IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             this.containerService = containerService;
             EmptyStateMessage = "No containers found matching your search.";

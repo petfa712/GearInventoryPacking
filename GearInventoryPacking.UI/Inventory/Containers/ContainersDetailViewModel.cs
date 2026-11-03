@@ -24,7 +24,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         INavigationService navigationService,
         INotificationService notificationService,
         IInventoryMovementService inventoryMovementService,
-        IItemService itemService) : BaseContentDetailViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService), IDisposable
+        IItemService itemService,
+        IMainThreadDispatcher dispatcher) : BaseContentDetailViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService, dispatcher), IDisposable
     {
         private StorageContainer? currentContainer;
         private readonly IStorageContainerService containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
@@ -38,7 +39,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
 
         public string ContainerNameError => GetErrors(nameof(ContainerName))?.FirstOrDefault()?.ToString() ?? string.Empty;
         public ContainerPickerViewModel ParentContainerPicker { get; } = new ContainerPickerViewModel(containerService, navigationService);
-        public LocationPickerViewModel HomeLocationPicker { get; } = new LocationPickerViewModel(locationService, navigationService);
+        public LocationPickerViewModel HomeLocationPicker { get; } = new LocationPickerViewModel(locationService, navigationService, dispatcher);
         protected override StorageContainer? Entity => currentContainer;
         protected override int EntityId
         {
@@ -162,7 +163,7 @@ namespace GearInventoryPacking.UI.Inventory.Containers
                 var currentLocationPath = await containerService.GetReadableCurrentPathAsync(container);
                 var defaultLocationPath = await containerService.GetReadableDefaultPathAsync(container);
 
-                await MainThread.InvokeOnMainThreadAsync(() =>
+                await Dispatcher.InvokeAsync(() =>
                 {
                     ContainerName = currentContainer.Name;
                     ContainerDescription = currentContainer.Description ?? string.Empty;

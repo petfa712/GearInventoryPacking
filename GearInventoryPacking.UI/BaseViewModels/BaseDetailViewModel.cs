@@ -8,7 +8,8 @@ using GearInventoryPacking.UI.Converters;
 namespace GearInventoryPacking.UI.BaseViewModels
 {
     public abstract partial class BaseDetailViewModel(ILogger logger, IDialogService dialogService,
-        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
+        INavigationService navigationService, INotificationService notificationService, IMainThreadDispatcher dispatcher)
+        : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         public virtual bool CanSave => !HasErrors && IsEditing;
         public bool IsNotEditing => !IsEditing;
@@ -92,7 +93,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             var success = await SafeExecuteAsync(SaveAsync, $"Failed to save {entityTypeString}.");
             if (success)
             {
-                await MainThread.InvokeOnMainThreadAsync(async () =>
+                await Dispatcher.InvokeAsync(async () =>
                 {
 
                     await NotificationService.ShowSnackbarAsync($"Saved {EntityName}");

@@ -15,8 +15,8 @@ namespace GearInventoryPacking.UI.Menus
         [ObservableProperty]
         private string searchText = string.Empty;
 
-        public InventoryMenuViewModel(ILogger<InventoryMenuView> logger, IDialogService dialogService, INavigationService navigationService, INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+        public InventoryMenuViewModel(ILogger<InventoryMenuView> logger, IDialogService dialogService, INavigationService navigationService, INotificationService notificationService, IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             MenuOptions =
             [

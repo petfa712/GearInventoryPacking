@@ -17,7 +17,8 @@ namespace GearInventoryPacking.UI.Inventory.Containers
         ILogger<ContainersListViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : BaseListViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService)
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : BaseListViewModel<StorageContainer>(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         private readonly IStorageContainerService containerService = containerService ?? throw new ArgumentNullException(nameof(containerService));
 

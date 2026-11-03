@@ -17,7 +17,8 @@ namespace GearInventoryPacking.UI.Inventory.Tags
         ILogger<TagContentViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         private readonly ITagService tagService = tagService;
         private CancellationTokenSource? filterCts;
@@ -80,7 +81,7 @@ namespace GearInventoryPacking.UI.Inventory.Tags
             if (items.Count > 0)
                 targetGroups.Add(new StorageContentGroup("Items", items));
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 GroupedContent.SyncGroupsWithBulkItems<StorageContentGroup, StorageContentDTO, string>(targetGroups, group => group.Name);
             });

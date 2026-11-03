@@ -11,12 +11,14 @@ namespace GearInventoryPacking.UI.BaseViewModels
     public abstract partial class AppViewModel(ILogger logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : ObservableValidator
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : ObservableValidator
     {
         protected readonly ILogger Logger = logger ?? throw new ArgumentNullException(nameof(logger));
         protected readonly IDialogService DialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
         protected readonly INavigationService NavigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
         protected readonly INotificationService NotificationService = notificationService ?? throw new ArgumentNullException(nameof(notificationService));
+        protected readonly IMainThreadDispatcher Dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(IsNotBusy))]
@@ -59,7 +61,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             }
             finally
             {
-                MainThread.BeginInvokeOnMainThread(() =>
+                Dispatcher.Post(() =>
                 {
                     IsBusy = false;
                 });
@@ -92,7 +94,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 await deleteAction(id);
                 Logger.LogInformation("Deleted {contentType} {name} with ID: {id}.", contentType, name, id);
 
-                await MainThread.InvokeOnMainThreadAsync(async () =>
+                await Dispatcher.InvokeAsync(async () =>
                 {
                     await NotificationService.ShowSnackbarAsync($"{name} deleted");
                     onSuccess?.Invoke();

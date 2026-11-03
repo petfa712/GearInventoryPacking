@@ -7,7 +7,8 @@ using GearInventoryPacking.Core.Interfaces.Services;
 namespace GearInventoryPacking.UI.BaseViewModels
 {
     public abstract partial class BaseListViewModel<T>(ILogger logger, IDialogService dialogService,
-        INavigationService navigationService, INotificationService notificationService) : AppViewModel(logger, dialogService, navigationService, notificationService)
+        INavigationService navigationService, INotificationService notificationService, IMainThreadDispatcher dispatcher)
+        : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
     {
 
         private CancellationTokenSource? filterCts;
@@ -53,7 +54,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
             if (string.IsNullOrEmpty(term))
             {
-                MainThread.BeginInvokeOnMainThread(() =>
+                Dispatcher.Post(() =>
                 {
                     FilteredItemsTarget.ReplaceAll(AllItemsTarget);
                     IsListEmpty = FilteredItemsTarget.Count == 0;
@@ -65,7 +66,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
                 .Where(item => FilterCriterion(item, term))
                 .ToList();
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 FilteredItemsTarget.ReplaceAll(matches);
                 IsListEmpty = FilteredItemsTarget.Count == 0;
@@ -89,7 +90,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
         }
         private void UpdateDataInternal(IEnumerable<T> sortedItems)
         {
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 AllItemsTarget.Clear();
                 AllItemsTarget.AddRange(sortedItems);

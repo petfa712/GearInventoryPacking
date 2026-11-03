@@ -106,6 +106,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<IStorageLocationService, StorageLocationService>();
             services.AddTransient<AppShell>();
             services.AddSingleton<IDebounceService, DebounceService>();
+            services.AddSingleton<IMainThreadDispatcher, MainThreadDispatcher>();
             services.AddTransient<DatabaseMigrationService>();
             services.AddTransient<IStorageContainerService, StorageContainerService>();
             services.AddTransient<IMaterializedPathsService, MaterializedPathsService>();

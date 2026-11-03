@@ -17,7 +17,8 @@ namespace GearInventoryPacking.UI.Inventory.Items
         ILogger<ItemsListViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
-        INotificationService notificationService) : BaseListViewModel<Item>(logger, dialogService, navigationService, notificationService)
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher) : BaseListViewModel<Item>(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         private readonly IItemService itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
 

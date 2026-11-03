@@ -61,8 +61,9 @@ namespace GearInventoryPacking.UI.Inventory.Locations
             INotificationService notificationService,
             IInventoryMovementService inventoryMovementService,
             IStorageContainerService containerService,
-            IItemService itemService)
-            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService)
+            IItemService itemService,
+            IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, inventoryMovementService, containerService, itemService, dispatcher)
         {
             this.locationService = locationService ?? throw new ArgumentNullException(nameof(locationService));
             debounceTimer = debouncerService.CreateAsyncDebounceTimer(TimeSpan.FromMilliseconds(250), CheckDuplicateNameAsync);
@@ -121,7 +122,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations
              
             currentLocation = location;
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 LocationName = currentLocation.Name;
                 LocationDescription = currentLocation.Description;

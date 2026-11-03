@@ -37,15 +37,16 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             IDialogService dialogService,
             INavigationService navigationService,
             INotificationService notificationService,
-            IInventoryMovementService movementService)
-            : base(logger, dialogService, navigationService, notificationService)
+            IInventoryMovementService movementService,
+            IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             this.containerService = containerService;
             this.itemService = itemService;
             this.movementService = movementService;
 
             TargetContainerPicker = new ContainerPickerViewModel(containerService, navigationService);
-            TargetLocationPicker = new LocationPickerViewModel(storageLocationService, navigationService);
+            TargetLocationPicker = new LocationPickerViewModel(storageLocationService, navigationService, dispatcher);
 
             TargetContainerPicker.PropertyChanged += TargetContainerPicker_PropertyChanged;
         }

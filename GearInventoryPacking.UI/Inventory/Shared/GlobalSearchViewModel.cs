@@ -37,8 +37,9 @@ namespace GearInventoryPacking.UI.Inventory.Shared
             INotificationService notificationService,
             IStorageLocationService locationService,
             IStorageContainerService containerService,
-            IItemService itemService) :
-            base(logger, dialogService, navigationService, notificationService)
+            IItemService itemService,
+            IMainThreadDispatcher dispatcher) :
+            base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             this.inventoryService = inventoryService ?? throw new ArgumentNullException(nameof(inventoryService));
             this.locationService = locationService;
@@ -130,7 +131,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared
         private void SyncListsAfterDelete(StorageContentDTO content)
         {
             allContent.Remove(content);
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 FilteredContent.Remove(content);
             });

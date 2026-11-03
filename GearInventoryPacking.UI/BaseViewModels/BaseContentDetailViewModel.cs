@@ -15,7 +15,8 @@ namespace GearInventoryPacking.UI.BaseViewModels
         INavigationService navigationService, INotificationService notificationService,
         IInventoryMovementService inventoryMovementService,
         IStorageContainerService storageContainerService,
-        IItemService itemService) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService)
+        IItemService itemService,
+        IMainThreadDispatcher dispatcher) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
         where TEntity : class
     {
         private readonly IInventoryMovementService movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
@@ -160,7 +161,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
             var sortedVisible = visibleRaw.OrderBy(x => x.Name, naturalSort).ToList();
             var sortedMissing = missingRaw.OrderBy(x => x.Name, naturalSort).ToList();
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 visibleContentList = sortedVisible;
                 missingContentList = sortedMissing;
@@ -205,7 +206,7 @@ namespace GearInventoryPacking.UI.BaseViewModels
 
         private void SyncListsAfterAction(StorageContentDTO content, bool shouldBeVisible)
         {
-            MainThread.BeginInvokeOnMainThread(() =>
+            Dispatcher.Post(() =>
             {
                 if (shouldBeVisible) visibleContentList.Add(content);
                 else visibleContentList.Remove(content);

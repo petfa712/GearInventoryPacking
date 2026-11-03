@@ -46,8 +46,9 @@ namespace GearInventoryPacking.UI.Inventory.Tags
             ILogger<AddTagToGearViewModel> logger,
             IDialogService dialogService,
             INavigationService navigationService,
-            INotificationService notificationService)
-            : base(logger, dialogService, navigationService, notificationService)
+            INotificationService notificationService,
+            IMainThreadDispatcher dispatcher)
+            : base(logger, dialogService, navigationService, notificationService, dispatcher)
         {
             this.tagService = tagService ?? throw new ArgumentNullException(nameof(tagService));
             this.itemService = itemService ?? throw new ArgumentNullException(nameof(itemService));
