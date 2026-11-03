@@ -162,10 +162,15 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("PackingSpotLocationId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PackingSpotLocationId");
 
                     b.ToTable("PackingLists");
                 });
@@ -365,6 +370,16 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.Navigation("ParentPackingContainer");
 
                     b.Navigation("StorageContainer");
+                });
+
+            modelBuilder.Entity("GearInventoryPacking.Core.Domain.Packing.PackingList", b =>
+                {
+                    b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageLocation", "PackingSpotLocation")
+                        .WithMany()
+                        .HasForeignKey("PackingSpotLocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("PackingSpotLocation");
                 });
 
             modelBuilder.Entity("GearInventoryPacking.Core.Domain.Packing.PackingListEntry", b =>

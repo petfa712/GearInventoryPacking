@@ -11,7 +11,7 @@ namespace GearInventoryPacking.Infrastructure
         // MinimumSupportedSchemaVersion is how far back an imported backup is still
         // accepted (and then upgraded in place by the next Migrate() call); raise it
         // only if an old backup format is deliberately dropped.
-        public const int CurrentSchemaVersion = 49;
+        public const int CurrentSchemaVersion = 50;
         public const int MinimumSupportedSchemaVersion = 48;
 
         public DbSet<Item> Items => Set<Item>();
@@ -114,6 +114,12 @@ namespace GearInventoryPacking.Infrastructure
                 entity.HasIndex(container => container.CurrentPath);
                 entity.HasIndex(container => container.DefaultPath);
             });
+
+            modelBuilder.Entity<PackingList>()
+                .HasOne(list => list.PackingSpotLocation)
+                .WithMany()
+                .HasForeignKey(list => list.PackingSpotLocationId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<PackingListEntry>()
                 .HasOne(entry => entry.PackingList)
