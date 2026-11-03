@@ -109,7 +109,7 @@ namespace GearInventoryPacking.UI.Components
                 try
                 {
                     // 1. Rotate Main Button (+ to x)
-                    _ = MainFab.RotateTo(rotation, duration, Easing.CubicInOut);
+                    _ = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
                     await AnimateRow(ItemRow, duration, cancellationToken);
                     await Task.Delay(5, cancellationToken);
                     await AnimateRow(ContainerRow, duration, cancellationToken);
@@ -122,20 +122,20 @@ namespace GearInventoryPacking.UI.Components
             {
                 // 3. Reverse collapse
                 await Task.WhenAll(
-                    ItemRow.FadeTo(0, duration / 2),
-                    ItemRow.ScaleTo(0.5, duration / 2),
-                    ItemRow.TranslateTo(30, 0, duration / 2),
+                    ItemRow.FadeToAsync(0, duration / 2),
+                    ItemRow.ScaleToAsync(0.5, duration / 2),
+                    ItemRow.TranslateToAsync(30, 0, duration / 2),
 
-                    ContainerRow.FadeTo(0, duration / 2),
-                    ContainerRow.ScaleTo(0.5, duration / 2),
-                    ContainerRow.TranslateTo(30, 0, duration / 2),
+                    ContainerRow.FadeToAsync(0, duration / 2),
+                    ContainerRow.ScaleToAsync(0.5, duration / 2),
+                    ContainerRow.TranslateToAsync(30, 0, duration / 2),
 
-                    BringRow.FadeTo(0, duration / 2),
-                    BringRow.ScaleTo(0.5, duration / 2),
-                    BringRow.TranslateTo(30, 0, duration / 2),
-                    LocationRow.FadeTo(0, duration / 2),
-                    LocationRow.ScaleTo(0.5, duration / 2),
-                    LocationRow.TranslateTo(30, 0, duration / 2)
+                    BringRow.FadeToAsync(0, duration / 2),
+                    BringRow.ScaleToAsync(0.5, duration / 2),
+                    BringRow.TranslateToAsync(30, 0, duration / 2),
+                    LocationRow.FadeToAsync(0, duration / 2),
+                    LocationRow.ScaleToAsync(0.5, duration / 2),
+                    LocationRow.TranslateToAsync(30, 0, duration / 2)
                 );
             }
         }
@@ -145,9 +145,9 @@ namespace GearInventoryPacking.UI.Components
             if (token.IsCancellationRequested || row == null) return Task.CompletedTask;
 
             return Task.WhenAll(
-                row.FadeTo(1, duration),
-                row.ScaleTo(1, duration, Easing.CubicOut),
-                row.TranslateTo(0, 0, duration, Easing.CubicOut)
+                row.FadeToAsync(1, duration),
+                row.ScaleToAsync(1, duration, Easing.CubicOut),
+                row.TranslateToAsync(0, 0, duration, Easing.CubicOut)
             );
         }
     }

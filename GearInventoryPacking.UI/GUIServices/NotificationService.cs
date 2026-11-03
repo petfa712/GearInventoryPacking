@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
+using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 using GearInventoryPacking.Presentation.Services;
 using GearInventoryPacking.UI.BaseViews;
@@ -50,7 +51,7 @@ namespace GearInventoryPacking.UI.GUIServices
                 if (OperatingSystem.IsWindows())
                 {
                     var popup = new WindowsToastPopup(message);
-                    App.Current?.MainPage?.ShowPopup(popup);
+                    Shell.Current.ShowPopup(popup);
                 }
                 else
                 {
@@ -60,12 +61,15 @@ namespace GearInventoryPacking.UI.GUIServices
                         actionButtonText: "OK",
                         duration: TimeSpan.FromSeconds(3),
                         visualOptions: options,
-                        anchor: App.Current?.MainPage);
+                        anchor: CurrentPage);
 
                     await snackbar.Show();
                 }
             });
         }
+
+        // Application.MainPage is obsolete in favor of the owning window's Page.
+        private static Page? CurrentPage => App.Current?.Windows.FirstOrDefault()?.Page;
 
         private Color GetColorFromResource(string key, Color fallback)
         {

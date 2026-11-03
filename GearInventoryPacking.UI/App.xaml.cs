@@ -5,12 +5,14 @@ namespace GearInventoryPacking.UI
 {
     public partial class App : Microsoft.Maui.Controls.Application
     {
+        private readonly IServiceProvider serviceProvider;
         private readonly DatabaseMigrationService migrationService;
 
         public App(IServiceProvider serviceProvider, DatabaseMigrationService migrationService)
         {
             InitializeComponent();
 
+            this.serviceProvider = serviceProvider;
             this.migrationService = migrationService;
 
             var userAppThemeInt = (int)Preferences.Default.Get("App_Theme", (int)AppTheme.Unspecified);
@@ -18,16 +20,18 @@ namespace GearInventoryPacking.UI
             UserAppTheme = userAppTheme;
             var requestedTheme = userAppTheme != AppTheme.Unspecified ? userAppTheme : RequestedTheme;
             UpdateTheme(requestedTheme);
-            RequestedThemeChanged += (s, e) => 
+            RequestedThemeChanged += (s, e) =>
             {
                 if (UserAppTheme == AppTheme.Unspecified)
                 {
                     UpdateTheme(e.RequestedTheme);
                 }
             };
+        }
 
-            // Set Main Page
-            MainPage = serviceProvider.GetRequiredService<AppShell>();
+        protected override Window CreateWindow(IActivationState? activationState)
+        {
+            return new Window(serviceProvider.GetRequiredService<AppShell>());
         }
 
         public void InternalUpdateThemeNotification(AppTheme theme)

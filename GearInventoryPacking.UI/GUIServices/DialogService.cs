@@ -6,22 +6,22 @@ namespace GearInventoryPacking.UI.GUIServices
     {
         public Task ShowAlertAsync(string title, string message, string buttonLabel = "OK")
         {
-            return Shell.Current.DisplayAlert(title, message, buttonLabel);
+            return Shell.Current.DisplayAlertAsync(title, message, buttonLabel);
         }
 
         public Task<bool> ConfirmAsync(string title, string message, string accept = "Yes", string cancel = "No")
         {
-            return Shell.Current.DisplayAlert(title, message, accept, cancel);
+            return Shell.Current.DisplayAlertAsync(title, message, accept, cancel);
         }
 
         public Task<bool> ReturnContainerToHomeAsync(string entityname, string defaultPath)
         {
-            return Shell.Current.DisplayAlert("Return Home?", $"Move '{entityname}' and any content back to its default location '{defaultPath}'.", "Yes", "No");
+            return Shell.Current.DisplayAlertAsync("Return Home?", $"Move '{entityname}' and any content back to its default location '{defaultPath}'.", "Yes", "No");
         }
 
         public Task<bool> ReturnItemToHomeAsync(string entityname, string defaultPath)
         {
-            return Shell.Current.DisplayAlert("Return Home?", $"Move '{entityname}' back to its default location '{defaultPath}'.", "Yes", "No");
+            return Shell.Current.DisplayAlertAsync("Return Home?", $"Move '{entityname}' back to its default location '{defaultPath}'.", "Yes", "No");
         }
     }
 }

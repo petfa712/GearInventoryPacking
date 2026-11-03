@@ -63,15 +63,15 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
             Scrim.Opacity = 0;
 
             await Task.WhenAll(
-                TrayBorder.TranslateTo(0, 0, 300, Easing.CubicOut),
-                Scrim.FadeTo(0.7, 300)
+                TrayBorder.TranslateToAsync(0, 0, 300, Easing.CubicOut),
+                Scrim.FadeToAsync(0.7, 300)
             );
         }
         else
         {
             await Task.WhenAll(
-                TrayBorder.TranslateTo(0, TrayBorder.Height, 250, Easing.CubicIn),
-                Scrim.FadeTo(0, 250)
+                TrayBorder.TranslateToAsync(0, TrayBorder.Height, 250, Easing.CubicIn),
+                Scrim.FadeToAsync(0, 250)
             );
             MainContainer.IsVisible = false;
         }
@@ -111,8 +111,8 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
                 else
                 {
                     await Task.WhenAll(
-                        TrayBorder.TranslateTo(0, 0, 200, Easing.CubicOut),
-                        Scrim.FadeTo(0.7, 200)
+                        TrayBorder.TranslateToAsync(0, 0, 200, Easing.CubicOut),
+                        Scrim.FadeToAsync(0.7, 200)
                     );
                 }
                 break;
@@ -177,7 +177,7 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
         catch (Exception ex)
         {
             Logger?.LogWarning(ex, "Could not export database");
-            await Shell.Current.DisplayAlert("Error", "Failed to export database", "OK");
+            await Shell.Current.DisplayAlertAsync("Error", "Failed to export database", "OK");
         }
     }
 
@@ -186,7 +186,7 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     {
         if (DatabaseService == null) return;
 
-        bool isConfirmed = await Shell.Current.DisplayAlert("Confirm Import",
+        bool isConfirmed = await Shell.Current.DisplayAlertAsync("Confirm Import",
             "This will delete ALL current data and replace it with the imported database. Continue?", "Yes", "Cancel");
 
         if (!isConfirmed) return;
@@ -204,14 +204,14 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
             using var stream = await result.OpenReadAsync();
             await DatabaseService.RestoreDatabaseAsync(stream);
 
-            await Shell.Current.DisplayAlert("Success", "Import complete. The app will now close, please restart the app.", "OK");
+            await Shell.Current.DisplayAlertAsync("Success", "Import complete. The app will now close, please restart the app.", "OK");
 
             App.Current?.Quit();
         }
         catch (Exception ex)
         {
             Logger?.LogWarning(ex, "File: {resultName} could not be imported", resultName);
-            await Shell.Current.DisplayAlert("Import Error", "The file you selected is not a valid backup.", "OK");
+            await Shell.Current.DisplayAlertAsync("Import Error", "The file you selected is not a valid backup.", "OK");
         }
     }
 }
