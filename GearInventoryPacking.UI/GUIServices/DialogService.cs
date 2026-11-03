@@ -14,6 +14,11 @@ namespace GearInventoryPacking.UI.GUIServices
             return Shell.Current.DisplayAlertAsync(title, message, accept, cancel);
         }
 
+        public Task<string?> PromptForTextAsync(string title, string message, string accept = "OK", string cancel = "Cancel", string placeholder = "", string initialValue = "")
+        {
+            return Shell.Current.DisplayPromptAsync(title, message, accept, cancel, placeholder, initialValue: initialValue);
+        }
+
         public Task<bool> ReturnContainerToHomeAsync(string entityname, string defaultPath)
         {
             return Shell.Current.DisplayAlertAsync("Return Home?", $"Move '{entityname}' and any content back to its default location '{defaultPath}'.", "Yes", "No");

@@ -13,6 +13,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task<PackingList> GetPackingListByIdAsync(int packingListId);
         Task<PackingList> CreatePackingListAsync(string name, PackingListStatus status);
         Task<PackingList> CreatePackingListFromTemplateAsync(int templateId, string newListName);
+        Task AdvanceStatusAsync(int packingListId, PackingListStatus newStatus);
         Task DeletePackingListAsync(int packingListId);
 
         // =================================================================

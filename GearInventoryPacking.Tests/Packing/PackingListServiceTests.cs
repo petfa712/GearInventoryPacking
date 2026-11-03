@@ -111,6 +111,18 @@ public class PackingListServiceTests
     }
 
     [Fact]
+    public async Task AdvancingStatus_UpdatesTheListStatus()
+    {
+        await using var db = new SqliteTestDatabase();
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+
+        await db.Packing.AdvanceStatusAsync(list.Id, PackingListStatus.Packing);
+
+        var reloaded = await db.Packing.GetPackingListByIdAsync(list.Id);
+        Assert.Equal(PackingListStatus.Packing, reloaded.Status);
+    }
+
+    [Fact]
     public async Task PackingAnEntryIntoAContainerFromADifferentList_Throws()
     {
         await using var db = new SqliteTestDatabase();

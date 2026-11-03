@@ -82,6 +82,21 @@ namespace GearInventoryPacking.Application
             }
         }
 
+        // Drives a list through Gathering -> Packing -> Returning -> Completed as the
+        // owner finishes each step. BeginGatheringAsync is the one transition with its
+        // own extra data (the packing spot), so it stays its own method.
+        public async Task AdvanceStatusAsync(int packingListId, PackingListStatus newStatus)
+        {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+
+            var list = await unitOfWork.PackingRepository.GetPackingListWithTrackingByIdAsync(packingListId).ConfigureAwait(false)
+                ?? throw new PackingListNotFoundException($"Packing list with ID {packingListId} not found.");
+
+            list.Status = newStatus;
+            await unitOfWork.PackingRepository.UpdatePackingListAsync(list).ConfigureAwait(false);
+            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+        }
+
         public async Task DeletePackingListAsync(int packingListId)
         {
             await using var unitOfWork = unitOfWorkFactory.Create();
