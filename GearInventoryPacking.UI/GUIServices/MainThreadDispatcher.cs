@@ -2,7 +2,9 @@ using GearInventoryPacking.Core.Interfaces.Services;
 
 namespace GearInventoryPacking.UI.GUIServices
 {
-    // The only place MAUI's MainThread is allowed to appear.
+    // The only place a view model's main-thread marshaling reaches MAUI's MainThread.
+    // (NotificationService, WindowsToastPopup, and the pages' own Cancel-edit handlers
+    // are UI-layer code in their own right and are free to call MainThread directly.)
     public class MainThreadDispatcher : IMainThreadDispatcher
     {
         public void Post(Action action) => MainThread.BeginInvokeOnMainThread(action);
