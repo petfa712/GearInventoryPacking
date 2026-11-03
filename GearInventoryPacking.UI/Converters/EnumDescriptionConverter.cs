@@ -1,6 +1,5 @@
-﻿using System.ComponentModel;
+﻿using GearInventoryPacking.Core.Extensions;
 using System.Globalization;
-using System.Reflection;
 
 namespace GearInventoryPacking.UI.Converters
 {
@@ -8,33 +7,7 @@ namespace GearInventoryPacking.UI.Converters
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
-            return Convert(value);
-        }
-
-        public static object? Convert(object? value)
-        {
-            if (value == null) return null;
-
-            Type type = value.GetType();
-
-            if (!type.IsEnum) return value.ToString();
-
-            string? name = value.ToString();
-            if (string.IsNullOrEmpty(name))
-            {
-                return null;
-            }
-
-            FieldInfo? field = type.GetField(name);
-            if (field != null)
-            {
-                if (Attribute.GetCustomAttribute(field, typeof(DescriptionAttribute)) is DescriptionAttribute attr)
-                {
-                    return attr.Description;
-                }
-            }
-
-            return name;
+            return value is Enum enumValue ? enumValue.GetDescription() : value?.ToString();
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
