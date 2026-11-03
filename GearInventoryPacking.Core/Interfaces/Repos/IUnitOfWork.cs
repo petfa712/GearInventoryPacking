@@ -4,6 +4,8 @@ namespace GearInventoryPacking.Core.Interfaces.Repos
     {
         IInventoryRepository Repository { get; }
 
+        IPackingListRepository PackingRepository { get; }
+
         Task<int> SaveChangesAsync(CancellationToken ct = default);
 
         Task<ITransactionScope> BeginTransactionAsync(CancellationToken ct = default);

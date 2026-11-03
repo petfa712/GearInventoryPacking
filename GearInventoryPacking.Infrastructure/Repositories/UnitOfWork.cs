@@ -13,9 +13,12 @@ namespace GearInventoryPacking.Infrastructure.Repositories
         {
             this.context = context;
             Repository = new InventoryRepository(context, logger);
+            PackingRepository = new PackingListRepository(context);
         }
 
         public IInventoryRepository Repository { get; }
+
+        public IPackingListRepository PackingRepository { get; }
 
         // The one place a raw DbUpdateException becomes a Core-defined exception - Application
         // has no EF Core reference, so this is as far "up" as the EF Core type (or knowledge of
