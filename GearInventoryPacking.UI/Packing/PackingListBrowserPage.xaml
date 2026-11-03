@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
+             xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Packing;assembly=GearInventoryPacking.Core"
+             xmlns:enums="clr-namespace:GearInventoryPacking.Core.Domain.Enums;assembly=GearInventoryPacking.Core"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Packing.PackingListBrowserPage"
+             x:DataType="packing:PackingListBrowserViewModel"
+             Title="Packing Lists"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
+    <Grid>
+        <Grid RowDefinitions="Auto, *, Auto">
+
+            <components:SearchHeaderView Grid.Row="0"
+                                     Title="Packing lists"
+                                     Placeholder="Search trips and templates..."
+                                     SearchText="{Binding SearchText}"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}"/>
+
+            <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding FilteredPackingLists}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.EmptyView>
+                    <components:ListEmptyView Message="{Binding EmptyStateMessage}"
+                                          IsVisible="{Binding IsListEmpty}" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.Header>
+                    <BoxView Style="{StaticResource ListHeaderSpacerTemplate}" />
+                </CollectionView.Header>
+
+                <CollectionView.Footer>
+                    <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
+                </CollectionView.Footer>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:PackingList">
+                        <components:InventoryCardView
+                            Title="{Binding Name}"
+                            Description="{Binding Status, Converter={StaticResource EnumDescriptionConverter}}"
+                            ContentMargin="0"
+                            LeftSwipeText="Edit"
+                            LeftSwipeColor="{DynamicResource PrimaryColor}"
+                            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingListBrowserViewModel}}, Path=OpenListCommand}"
+                            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingListBrowserViewModel}}, Path=EditSelectionCommand}"
+                            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingListBrowserViewModel}}, Path=DeleteListCommand}">
+                            <components:InventoryCardView.Triggers>
+                                <DataTrigger TargetType="components:InventoryCardView"
+                                             Binding="{Binding Status}"
+                                             Value="{x:Static enums:PackingListStatus.Completed}">
+                                    <Setter Property="Opacity" Value="0.5" />
+                                </DataTrigger>
+                            </components:InventoryCardView.Triggers>
+                        </components:InventoryCardView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <components:MainBottomTabBarView Grid.Row="2"
+                                             ActiveTab="Packing"
+                                             HasBackArrow="False"/>
+
+            <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3"
+                                 HorizontalOptions="End" VerticalOptions="End"
+                                 Margin="0,0,20,110" Spacing="12">
+
+                <Border Style="{StaticResource FabMiniButtonBorderStyle}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CreateTemplateCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="+ Template" Style="{StaticResource MiniFabLabelStyle}" HorizontalOptions="Center" />
+                </Border>
+
+                <Border Style="{StaticResource FabMiniButtonBorderStyle}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CreateTripCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="+ Trip" Style="{StaticResource MiniFabLabelStyle}" HorizontalOptions="Center" />
+                </Border>
+            </VerticalStackLayout>
+
+            <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           Style="{StaticResource PageBusyIndicatorStyle}" />
+        </Grid>
+        <components:SettingsTrayView IsOpen="{Binding IsSettingsOpen}"
+                                 IsDetailPage="False"/>
+    </Grid>
+</ContentPage>

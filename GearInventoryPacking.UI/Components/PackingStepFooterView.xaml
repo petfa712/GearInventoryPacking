@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="GearInventoryPacking.UI.Components.PackingStepFooterView"
+             x:Name="this">
+
+    <Grid Style="{StaticResource BottomBarContainerStyle}"
+          ColumnDefinitions="Auto,*,Auto"
+          Padding="15,0">
+
+        <Border Grid.Column="0" Style="{StaticResource BackContainerStyle}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BackCommand, Source={x:Reference this}}" />
+            </Border.GestureRecognizers>
+            <Path Style="{StaticResource BackArrowPathStyle}" />
+        </Border>
+
+        <Label Grid.Column="1"
+               Text="{Binding StepLabel, Source={x:Reference this}}"
+               Style="{StaticResource ListLocationTextStyle}"
+               HorizontalOptions="Center"
+               VerticalOptions="Center" />
+
+        <Button Grid.Column="2"
+                Text="{Binding ActionText, Source={x:Reference this}}"
+                Command="{Binding ActionCommand, Source={x:Reference this}}"
+                IsEnabled="{Binding IsActionEnabled, Source={x:Reference this}}"
+                Style="{StaticResource SaveActionStyle}" />
+    </Grid>
+</ContentView>

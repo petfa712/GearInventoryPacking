@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Packing.PackingSelectPage"
+             x:DataType="packing:PackingSelectViewModel"
+             Title="Select"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto, Auto">
+
+        <components:SearchHeaderView Grid.Row="0"
+                                 Title="{Binding PackingListName}"
+                                 Placeholder="Search gear..."
+                                 SearchText="{Binding SearchText}"
+                                 SettingsCommand="{Binding ToggleSettingsCommand}"/>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto" Padding="15,0" ColumnSpacing="8">
+            <Picker Grid.Column="0"
+                    Title="Any tag"
+                    ItemsSource="{Binding AvailableTags}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding TagFilter}" />
+            <Picker Grid.Column="1"
+                    Title="Any location"
+                    ItemsSource="{Binding AvailableLocations}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding LocationFilter}" />
+            <Button Grid.Column="2"
+                    Text="Clear"
+                    Style="{StaticResource BottomBarActionStyle}"
+                    Command="{Binding ClearFiltersCommand}" />
+        </Grid>
+
+        <Label Grid.Row="2"
+               Text="{Binding SelectedCount, StringFormat='{0} selected'}"
+               Style="{StaticResource ListLocationTextStyle}"
+               Padding="15,4" />
+
+        <CollectionView Grid.Row="3"
+                    ItemsSource="{Binding FilteredItemRows}"
+                    SelectionMode="None"
+                    Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="packing:SelectableItemRow">
+                    <Grid ColumnDefinitions="Auto,*" Padding="15,8">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingSelectViewModel}}, Path=ToggleSelectionCommand}"
+                                                   CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=OneWay}" InputTransparent="True" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="{Binding Name}" Style="{StaticResource ListTitleStyle}" />
+                            <Label Text="{Binding LocationName}" Style="{StaticResource ListLocationTextStyle}"
+                                   IsVisible="{Binding LocationName, Converter={StaticResource IsNotNullConverter}}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="4" Padding="15,8" Spacing="8">
+            <Label Text="Packing-only (not tracked in inventory)" Style="{StaticResource InputLabelStyle}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry Grid.Column="0" Placeholder="e.g. Snacks" Text="{Binding NewPackingOnlyName}" />
+                <Button Grid.Column="1" Text="Add" Style="{StaticResource BottomBarActionStyle}" Command="{Binding AddPackingOnlyEntryCommand}" />
+            </Grid>
+            <CollectionView ItemsSource="{Binding PackingOnlyEntries}" SelectionMode="None" HeightRequest="80">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="packing:PackingOnlyRow">
+                        <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                            <Label Grid.Column="0" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" />
+                            <Button Grid.Column="1" Text="Remove" Style="{StaticResource CancelActionStyle}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingSelectViewModel}}, Path=RemovePackingOnlyEntryCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+
+        <components:PackingStepFooterView Grid.Row="5"
+                                          StepLabel="Select"
+                                          ActionText="Save"
+                                          BackCommand="{Binding GoBackCommand}"
+                                          ActionCommand="{Binding SaveCommand}" />
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="6"
+                       IsRunning="{Binding IsBusy}"
+                       IsVisible="{Binding IsBusy}"
+                       Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+</ContentPage>

@@ -3,6 +3,7 @@ using GearInventoryPacking.UI.Inventory.Items;
 using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
 using GearInventoryPacking.UI.Inventory.Tags;
+using GearInventoryPacking.UI.Packing;
 
 namespace GearInventoryPacking.UI
 {
@@ -23,6 +24,10 @@ namespace GearInventoryPacking.UI
             Routing.RegisterRoute(nameof(GlobalSearchPage), typeof(GlobalSearchPage));
             Routing.RegisterRoute(nameof(TagContentPage), typeof(TagContentPage));
             Routing.RegisterRoute(nameof(AddTagToGearPage), typeof(AddTagToGearPage));
+            Routing.RegisterRoute(nameof(PackingSelectPage), typeof(PackingSelectPage));
+            Routing.RegisterRoute(nameof(PackingGatherPage), typeof(PackingGatherPage));
+            Routing.RegisterRoute(nameof(PackingPackPage), typeof(PackingPackPage));
+            Routing.RegisterRoute(nameof(PackingReturnPage), typeof(PackingReturnPage));
         }
     }
 }

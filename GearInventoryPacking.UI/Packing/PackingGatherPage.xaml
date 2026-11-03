@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Packing.PackingGatherPage"
+             x:DataType="packing:PackingGatherViewModel"
+             Title="Gather"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <Label Grid.Row="0" Text="{Binding PackingListName, StringFormat='Gather - {0}'}"
+               Style="{StaticResource PageTitleStyle}" Padding="15,10" />
+
+        <VerticalStackLayout Grid.Row="1" Padding="15" Spacing="12"
+                             IsVisible="{Binding HasPackingSpot, Converter={StaticResource InvertedBoolConverter}}">
+            <Label Text="Where will you gather everything before packing?" Style="{StaticResource InputLabelStyle}" />
+            <Picker Title="Packing spot" ItemsSource="{Binding AvailableLocations}"
+                    ItemDisplayBinding="{Binding Name}" SelectedItem="{Binding SelectedPackingSpot}" />
+            <Button Text="Begin gathering" Style="{StaticResource SaveActionStyle}"
+                    HorizontalOptions="Start" Command="{Binding BeginGatheringCommand}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                    ItemsSource="{Binding GroupedEntries}"
+                    IsGrouped="True"
+                    SelectionMode="None"
+                    IsVisible="{Binding HasPackingSpot}"
+                    Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="packing:PackingGroup(packing:PackingEntryRow)">
+                    <Label Text="{Binding Name}" Style="{StaticResource ListLocationTextStyle}" Padding="15,8,0,4" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="packing:PackingEntryRow">
+                    <Grid ColumnDefinitions="Auto,*" Padding="15,8">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingGatherViewModel}}, Path=GatherEntryCommand}"
+                                                   CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsComplete, Mode=OneWay}" InputTransparent="True" />
+                        <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <components:PackingStepFooterView Grid.Row="2"
+                                          StepLabel="Gather"
+                                          ActionText="Start packing"
+                                          IsActionEnabled="{Binding HasPackingSpot}"
+                                          BackCommand="{Binding GoBackCommand}"
+                                          ActionCommand="{Binding StartPackingCommand}" />
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                       IsRunning="{Binding IsBusy}"
+                       IsVisible="{Binding IsBusy}"
+                       Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+</ContentPage>

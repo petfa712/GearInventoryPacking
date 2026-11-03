@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Packing.PackingPackPage"
+             x:DataType="packing:PackingPackViewModel"
+             Title="Pack"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <Label Grid.Row="0" Text="{Binding PackingListName, StringFormat='Pack - {0}'}"
+               Style="{StaticResource PageTitleStyle}" Padding="15,10" />
+
+        <ScrollView Grid.Row="1" Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+            <VerticalStackLayout Padding="15" Spacing="16">
+
+                <Label Text="To pack" Style="{StaticResource InputLabelStyle}" />
+                <CollectionView ItemsSource="{Binding UnpackedEntries}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Everything is packed." Style="{StaticResource EmptyListLabel}" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="packing:UnpackedEntryRow">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="0,6">
+                                <Label Grid.Column="0" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
+                                <Picker Grid.Column="1"
+                                        Title="Pack into..."
+                                        WidthRequest="150"
+                                        ItemsSource="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ContainerOptions}"
+                                        ItemDisplayBinding="{Binding Label}"
+                                        SelectedItem="{Binding SelectedContainer}" />
+                                <Button Grid.Column="2" Text="Pack" Style="{StaticResource BottomBarActionStyle}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=PackEntryCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <BoxView HeightRequest="1" Color="{DynamicResource TabContainerColor}" />
+
+                <Label Text="Bags" Style="{StaticResource InputLabelStyle}" />
+                <CollectionView ItemsSource="{Binding ContainerRows}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="No bags yet - add one below." Style="{StaticResource EmptyListLabel}" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="packing:PackingContainerRow">
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,6">
+                                <Label Grid.Column="0" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}"
+                                       Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Remove" Style="{StaticResource CancelActionStyle}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=RemoveContainerCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <BoxView HeightRequest="1" Color="{DynamicResource TabContainerColor}" />
+
+                <Label Text="Add a bag" Style="{StaticResource InputLabelStyle}" />
+                <Entry Placeholder="Bag name" Text="{Binding NewContainerName}" />
+                <Picker Title="Inside (optional)"
+                        ItemsSource="{Binding ContainerOptions}"
+                        ItemDisplayBinding="{Binding Label}"
+                        SelectedItem="{Binding NewContainerParent}" />
+                <Picker Title="Link to an existing storage container (optional)"
+                        ItemsSource="{Binding AvailableStorageContainers}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding NewContainerLinkedStorageContainer}" />
+                <Button Text="Add bag" Style="{StaticResource SaveActionStyle}" HorizontalOptions="Start"
+                        Command="{Binding AddContainerCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <components:PackingStepFooterView Grid.Row="2"
+                                          StepLabel="Pack"
+                                          ActionText="Start returning"
+                                          BackCommand="{Binding GoBackCommand}"
+                                          ActionCommand="{Binding StartReturningCommand}" />
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                       IsRunning="{Binding IsBusy}"
+                       IsVisible="{Binding IsBusy}"
+                       Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+</ContentPage>

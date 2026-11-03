@@ -5,16 +5,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:menus="clr-namespace:GearInventoryPacking.UI.Menus"
     xmlns:inventory="clr-namespace:GearInventoryPacking.UI.Inventory.Locations"
+    xmlns:packing="clr-namespace:GearInventoryPacking.UI.Packing"
     Shell.NavBarIsVisible="False">
 
-    
+
     <TabBar>
         <Tab Route="InventoryMenu">
             <ShellContent ContentTemplate="{DataTemplate menus:InventoryMenuView}" />
         </Tab>
 
         <Tab Route="PackingMenu">
-            <!--<ShellContent ContentTemplate="{DataTemplate menus:PackingMenuView}" />-->
+            <ShellContent ContentTemplate="{DataTemplate packing:PackingListBrowserPage}" />
         </Tab>
     </TabBar>
 </Shell>

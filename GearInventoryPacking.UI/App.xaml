@@ -26,6 +26,7 @@
             <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
             <converters:EntityTagsConverter x:Key="EntityTagsConverter" />
             <converters:LocationColorConverter x:Key="LocationColorConverter" />
+            <converters:LeftIndentMarginConverter x:Key="LeftIndentMarginConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

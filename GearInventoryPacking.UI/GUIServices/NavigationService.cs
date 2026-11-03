@@ -23,6 +23,11 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RouteInventorySearch = "GlobalSearchPage";
         private const string RouteTagContent = "TagContentPage";
         private const string RouteAddTagToGear = "AddTagToGearPage";
+        private const string RoutePackingMenu = "//PackingMenu";
+        private const string RoutePackingSelect = "PackingSelectPage";
+        private const string RoutePackingGather = "PackingGatherPage";
+        private const string RoutePackingPack = "PackingPackPage";
+        private const string RoutePackingReturn = "PackingReturnPage";
 
         // --- Menus ----
         public async Task GoToInventoryMenuAsync()
@@ -32,7 +37,27 @@ namespace GearInventoryPacking.UI.GUIServices
 
         public async Task GoToPackingListAsync()
         {
+            await NavigateInternalAsync(RoutePackingMenu);
+        }
 
+        public async Task GoToPackingSelectAsync(int packingListId)
+        {
+            await NavigateInternalAsync(RoutePackingSelect, entityId: packingListId);
+        }
+
+        public async Task GoToPackingGatherAsync(int packingListId)
+        {
+            await NavigateInternalAsync(RoutePackingGather, entityId: packingListId);
+        }
+
+        public async Task GoToPackingPackAsync(int packingListId)
+        {
+            await NavigateInternalAsync(RoutePackingPack, entityId: packingListId);
+        }
+
+        public async Task GoToPackingReturnAsync(int packingListId)
+        {
+            await NavigateInternalAsync(RoutePackingReturn, entityId: packingListId);
         }
 
         public async Task GoToGlobalSearchAsync()

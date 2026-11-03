@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
+             xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             x:Class="GearInventoryPacking.UI.Packing.PackingReturnPage"
+             x:DataType="packing:PackingReturnViewModel"
+             Title="Return"
+             Style="{StaticResource BasePageStyle}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto, *, Auto">
+
+        <Label Grid.Row="0" Text="{Binding PackingListName, StringFormat='Return - {0}'}"
+               Style="{StaticResource PageTitleStyle}" Padding="15,10" />
+
+        <CollectionView Grid.Row="1"
+                    ItemsSource="{Binding GroupedEntries}"
+                    IsGrouped="True"
+                    SelectionMode="None"
+                    Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="packing:PackingGroup(packing:PackingEntryRow)">
+                    <Label Text="{Binding Name}" Style="{StaticResource ListLocationTextStyle}" Padding="15,8,0,4" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="packing:PackingEntryRow">
+                    <Grid ColumnDefinitions="Auto,*" Padding="15,8">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingReturnViewModel}}, Path=ReturnEntryCommand}"
+                                                   CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <CheckBox Grid.Column="0" IsChecked="{Binding IsComplete, Mode=OneWay}" InputTransparent="True" />
+                        <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <components:PackingStepFooterView Grid.Row="2"
+                                          StepLabel="Return"
+                                          ActionText="Complete trip"
+                                          BackCommand="{Binding GoBackCommand}"
+                                          ActionCommand="{Binding CompleteTripCommand}" />
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
+                       IsRunning="{Binding IsBusy}"
+                       IsVisible="{Binding IsBusy}"
+                       Style="{StaticResource PageBusyIndicatorStyle}" />
+    </Grid>
+</ContentPage>

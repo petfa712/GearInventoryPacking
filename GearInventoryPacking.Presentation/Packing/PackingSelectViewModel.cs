@@ -1,0 +1,163 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Interfaces.Services;
+using GearInventoryPacking.Presentation.BaseViewModels;
+using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Services;
+using Microsoft.Extensions.Logging;
+
+namespace GearInventoryPacking.Presentation.Packing
+{
+    // HANDOFF.md step 1 (Select): search by name/description/tags, filter by tag and
+    // location. Selection state is kept on each SelectableItemRow, separate from the
+    // filtered/visible list, so it survives search changes.
+    public partial class PackingSelectViewModel(
+        IPackingListService packingListService,
+        IItemService itemService,
+        IStorageLocationService locationService,
+        ILogger<PackingSelectViewModel> logger,
+        IDialogService dialogService,
+        INavigationService navigationService,
+        INotificationService notificationService,
+        IMainThreadDispatcher dispatcher)
+        : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
+    {
+        private readonly List<SelectableItemRow> allItemRows = [];
+
+        [ObservableProperty]
+        private int packingListId;
+
+        [ObservableProperty]
+        private string packingListName = string.Empty;
+
+        [ObservableProperty]
+        private string searchText = string.Empty;
+
+        [ObservableProperty]
+        private TagDTO? tagFilter;
+
+        [ObservableProperty]
+        private StorageLocation? locationFilter;
+
+        [ObservableProperty]
+        private BulkObservableCollection<SelectableItemRow> filteredItemRows = [];
+
+        [ObservableProperty]
+        private BulkObservableCollection<PackingOnlyRow> packingOnlyEntries = [];
+
+        [ObservableProperty]
+        private List<TagDTO> availableTags = [];
+
+        [ObservableProperty]
+        private List<StorageLocation> availableLocations = [];
+
+        [ObservableProperty]
+        private string newPackingOnlyName = string.Empty;
+
+        public int SelectedCount => allItemRows.Count(row => row.IsSelected) + PackingOnlyEntries.Count;
+
+        public async Task LoadAsync(int packingListId)
+        {
+            PackingListId = packingListId;
+
+            await SafeExecuteAsync(async () =>
+            {
+                var list = await packingListService.GetPackingListByIdAsync(packingListId);
+                PackingListName = list.Name;
+
+                var items = await itemService.GetAllItemsAsync();
+                AvailableTags = await itemService.GetAllTagsAsync();
+                AvailableLocations = await locationService.GetLocationListAsync();
+
+                var selectedItemIds = list.Entries
+                    .Where(entry => entry.InventoryItemId.HasValue)
+                    .Select(entry => entry.InventoryItemId!.Value)
+                    .ToHashSet();
+
+                allItemRows.Clear();
+                allItemRows.AddRange(items
+                    .OrderBy(item => item.Name)
+                    .Select(item => new SelectableItemRow(item) { IsSelected = selectedItemIds.Contains(item.Id) }));
+
+                PackingOnlyEntries.ReplaceAll(list.Entries
+                    .Where(entry => !entry.InventoryItemId.HasValue)
+                    .Select(entry => new PackingOnlyRow(entry.DisplayName, entry.Quantity)));
+
+                ApplyFilter();
+            }, "Failed to load items to select from.");
+        }
+
+        partial void OnSearchTextChanged(string value) => ApplyFilter();
+        partial void OnTagFilterChanged(TagDTO? value) => ApplyFilter();
+        partial void OnLocationFilterChanged(StorageLocation? value) => ApplyFilter();
+
+        private void ApplyFilter()
+        {
+            var term = SearchText?.Trim() ?? string.Empty;
+
+            var matches = allItemRows.Where(row =>
+                (string.IsNullOrEmpty(term) || row.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                && (TagFilter == null || row.TagNames.Contains(TagFilter.Name))
+                && (LocationFilter == null || row.LocationName == LocationFilter.Name));
+
+            FilteredItemRows.ReplaceAll(matches);
+        }
+
+        [RelayCommand]
+        private void ToggleSelection(SelectableItemRow row)
+        {
+            if (row == null) return;
+            row.IsSelected = !row.IsSelected;
+            OnPropertyChanged(nameof(SelectedCount));
+        }
+
+        [RelayCommand]
+        private void ClearFilters()
+        {
+            TagFilter = null;
+            LocationFilter = null;
+            SearchText = string.Empty;
+        }
+
+        [RelayCommand]
+        private void AddPackingOnlyEntry()
+        {
+            if (string.IsNullOrWhiteSpace(NewPackingOnlyName)) return;
+
+            PackingOnlyEntries.Add(new PackingOnlyRow(NewPackingOnlyName.Trim(), 1));
+            NewPackingOnlyName = string.Empty;
+            OnPropertyChanged(nameof(SelectedCount));
+        }
+
+        [RelayCommand]
+        private void RemovePackingOnlyEntry(PackingOnlyRow row)
+        {
+            if (row == null) return;
+            PackingOnlyEntries.Remove(row);
+            OnPropertyChanged(nameof(SelectedCount));
+        }
+
+        [RelayCommand]
+        private async Task Save()
+        {
+            var success = await SafeExecuteAsync(async () =>
+            {
+                var selections = allItemRows
+                    .Where(row => row.IsSelected)
+                    .Select(row => new PackingEntrySelectionDTO { DisplayName = row.Name, Quantity = 1, InventoryItemId = row.Item.Id })
+                    .Concat(PackingOnlyEntries.Select(row =>
+                        new PackingEntrySelectionDTO { DisplayName = row.DisplayName, Quantity = row.Quantity, InventoryItemId = null }));
+
+                await packingListService.ReplaceEntriesAsync(PackingListId, selections);
+            }, "Failed to save the selection.");
+
+            if (success)
+            {
+                await NotificationService.ShowSnackbarAsync($"Saved {SelectedCount} item(s) to {PackingListName}");
+                await NavigationService.GoToPackingListAsync();
+            }
+        }
+    }
+}

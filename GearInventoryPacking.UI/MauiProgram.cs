@@ -11,6 +11,7 @@ using GearInventoryPacking.Presentation.Inventory.Locations;
 using GearInventoryPacking.Presentation.Inventory.Shared;
 using GearInventoryPacking.Presentation.Inventory.Tags;
 using GearInventoryPacking.Presentation.Menus;
+using GearInventoryPacking.Presentation.Packing;
 using GearInventoryPacking.Presentation.Services;
 using GearInventoryPacking.UI.GUIServices;
 using GearInventoryPacking.UI.Inventory.Containers;
@@ -19,6 +20,7 @@ using GearInventoryPacking.UI.Inventory.Locations;
 using GearInventoryPacking.UI.Inventory.Shared;
 using GearInventoryPacking.UI.Inventory.Tags;
 using GearInventoryPacking.UI.Menus;
+using GearInventoryPacking.UI.Packing;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -141,6 +143,11 @@ namespace GearInventoryPacking.UI
             services.AddTransient<GlobalSearchViewModel>();
             services.AddTransient<TagContentViewModel>();
             services.AddTransient<AddTagToGearViewModel>();
+            services.AddTransient<PackingListBrowserViewModel>();
+            services.AddTransient<PackingSelectViewModel>();
+            services.AddTransient<PackingGatherViewModel>();
+            services.AddTransient<PackingPackViewModel>();
+            services.AddTransient<PackingReturnViewModel>();
 
             // Pages
             services.AddTransient<InventoryMenuView>();
@@ -156,6 +163,11 @@ namespace GearInventoryPacking.UI
             services.AddTransient<GlobalSearchPage>();
             services.AddTransient<TagContentPage>();
             services.AddTransient<AddTagToGearPage>();
+            services.AddTransient<PackingListBrowserPage>();
+            services.AddTransient<PackingSelectPage>();
+            services.AddTransient<PackingGatherPage>();
+            services.AddTransient<PackingPackPage>();
+            services.AddTransient<PackingReturnPage>();
         }
 
         private static void ConfigureHandlers()
