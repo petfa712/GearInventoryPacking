@@ -35,6 +35,7 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         serviceCollection.AddTransient<IStorageContainerService, StorageContainerService>();
         serviceCollection.AddTransient<IItemService, ItemService>();
         serviceCollection.AddTransient<IInventoryMovementService, InventoryMovementService>();
+        serviceCollection.AddTransient<IPackingListService, PackingListService>();
 
         services = serviceCollection.BuildServiceProvider();
 
@@ -47,6 +48,7 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
     public IStorageContainerService Containers => services.GetRequiredService<IStorageContainerService>();
     public IItemService Items => services.GetRequiredService<IItemService>();
     public IInventoryMovementService Movement => services.GetRequiredService<IInventoryMovementService>();
+    public IPackingListService Packing => services.GetRequiredService<IPackingListService>();
     public IUnitOfWorkFactory UnitOfWorkFactory => services.GetRequiredService<IUnitOfWorkFactory>();
 
     // Shared test-data builders, so every placement-rule test constructs its fixture

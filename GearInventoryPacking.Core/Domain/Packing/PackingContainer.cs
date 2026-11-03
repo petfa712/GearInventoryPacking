@@ -24,6 +24,10 @@ namespace GearInventoryPacking.Core.Domain.Packing
         public int? StorageContainerId { get; set; }
         public StorageContainer? StorageContainer { get; set; }
 
+        // The Restrict FK on StorageContainerId should make this unreachable in normal
+        // use, but HANDOFF.md asks for it to be flagged defensively on load regardless.
+        public bool IsBrokenLink => StorageContainerId.HasValue && StorageContainer == null;
+
         public PackingContainer(int packingListId, string displayName, int? parentPackingContainerId, int? storageContainerId)
         {
             PackingListId = packingListId;

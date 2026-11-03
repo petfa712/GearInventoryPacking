@@ -20,6 +20,10 @@ namespace GearInventoryPacking.Core.Domain.Packing
         public int? InventoryItemId { get; set; }
         public Item? InventoryItem { get; set; }
 
+        // The Restrict FK on InventoryItemId should make this unreachable in normal
+        // use, but HANDOFF.md asks for it to be flagged defensively on load regardless.
+        public bool IsBrokenLink => InventoryItemId.HasValue && InventoryItem == null;
+
         public PackingListEntry(int packingListId, string displayName, int quantity, int? inventoryItemId)
         {
             PackingListId = packingListId;

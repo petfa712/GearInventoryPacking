@@ -122,6 +122,7 @@ namespace GearInventoryPacking.UI
             services.AddTransient<ISharedInventoryService, SharedInventoryService>();
             services.AddTransient<IDatabaseService, DatabaseService>();
             services.AddTransient<ITagService, TagService>();
+            services.AddTransient<IPackingListService, PackingListService>();
         }
 
         private static void RegisterViewModelsAndPages(IServiceCollection services)
