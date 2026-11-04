@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GearInventoryPacking.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261103202939_AddPackingSpotLocationToPackingList")]
-    partial class AddPackingSpotLocationToPackingList
+    [Migration("20261104174958_AddPackingList")]
+    partial class AddPackingList
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -366,7 +366,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "StorageContainer")
                         .WithMany()
                         .HasForeignKey("StorageContainerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("PackingList");
 
@@ -380,7 +380,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageLocation", "PackingSpotLocation")
                         .WithMany()
                         .HasForeignKey("PackingSpotLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("PackingSpotLocation");
                 });
@@ -390,7 +390,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Items.Item", "InventoryItem")
                         .WithMany()
                         .HasForeignKey("InventoryItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("GearInventoryPacking.Core.Domain.Packing.PackingContainer", "PackingContainer")
                         .WithMany("Entries")

@@ -363,7 +363,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageContainer", "StorageContainer")
                         .WithMany()
                         .HasForeignKey("StorageContainerId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("PackingList");
 
@@ -377,7 +377,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Storage.StorageLocation", "PackingSpotLocation")
                         .WithMany()
                         .HasForeignKey("PackingSpotLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("PackingSpotLocation");
                 });
@@ -387,7 +387,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                     b.HasOne("GearInventoryPacking.Core.Domain.Items.Item", "InventoryItem")
                         .WithMany()
                         .HasForeignKey("InventoryItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("GearInventoryPacking.Core.Domain.Packing.PackingContainer", "PackingContainer")
                         .WithMany("Entries")

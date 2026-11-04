@@ -19,11 +19,18 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Status = table.Column<int>(type: "INTEGER", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    PackingSpotLocationId = table.Column<int>(type: "INTEGER", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_PackingLists", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PackingLists_StorageLocations_PackingSpotLocationId",
+                        column: x => x.PackingSpotLocationId,
+                        principalTable: "StorageLocations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -47,7 +54,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         column: x => x.StorageContainerId,
                         principalTable: "Containers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_PackingContainers_PackingContainers_ParentPackingContainerId",
                         column: x => x.ParentPackingContainerId,
@@ -83,7 +90,7 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                         column: x => x.InventoryItemId,
                         principalTable: "Items",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_PackingListEntries_PackingContainers_PackingContainerId",
                         column: x => x.PackingContainerId,
@@ -132,6 +139,11 @@ namespace GearInventoryPacking.Infrastructure.Migrations
                 name: "IX_PackingListEntries_PackingListId",
                 table: "PackingListEntries",
                 column: "PackingListId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PackingLists_PackingSpotLocationId",
+                table: "PackingLists",
+                column: "PackingSpotLocationId");
         }
 
         /// <inheritdoc />

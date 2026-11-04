@@ -11,7 +11,7 @@ namespace GearInventoryPacking.Infrastructure
         // MinimumSupportedSchemaVersion is how far back an imported backup is still
         // accepted (and then upgraded in place by the next Migrate() call); raise it
         // only if an old backup format is deliberately dropped.
-        public const int CurrentSchemaVersion = 50;
+        public const int CurrentSchemaVersion = 49;
         public const int MinimumSupportedSchemaVersion = 48;
 
         public DbSet<Item> Items => Set<Item>();
@@ -115,11 +115,13 @@ namespace GearInventoryPacking.Infrastructure
                 entity.HasIndex(container => container.DefaultPath);
             });
 
+            // Deleting inventory a packing list refers to never blocks the delete: the
+            // list just loses the link and keeps its own name for the entry or bag.
             modelBuilder.Entity<PackingList>()
                 .HasOne(list => list.PackingSpotLocation)
                 .WithMany()
                 .HasForeignKey(list => list.PackingSpotLocationId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<PackingListEntry>()
                 .HasOne(entry => entry.PackingList)
@@ -139,7 +141,7 @@ namespace GearInventoryPacking.Infrastructure
                 .HasOne(entry => entry.InventoryItem)
                 .WithMany()
                 .HasForeignKey(entry => entry.InventoryItemId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<PackingContainer>()
                 .HasOne(container => container.PackingList)
@@ -159,7 +161,7 @@ namespace GearInventoryPacking.Infrastructure
                 .HasOne(container => container.StorageContainer)
                 .WithMany()
                 .HasForeignKey(container => container.StorageContainerId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
             modelBuilder.Entity<PackingContainer>(entity =>
             {

@@ -198,18 +198,51 @@ public class PackingListServiceTests
     }
 
     [Fact]
-    public async Task DeletingAnItemReferencedByAPackingListEntry_ThrowsCannotDelete()
+    public async Task DeletingAnItemUsedByAPackingList_KeepsTheEntryByNameOnly()
     {
         await using var db = new SqliteTestDatabase();
         var garage = await db.GivenLocationAsync("Garage");
         var torch = await db.GivenItemAsync("Torch", garage.Id);
 
         var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
-        await db.Packing.ReplaceEntriesAsync(list.Id, [
-            new PackingEntrySelectionDTO { DisplayName = torch.Name, Quantity = 1, InventoryItemId = torch.Id }
-        ]);
+        await db.Packing.ReplaceEntriesAsync(list.Id, [ItemSelection(torch)]);
 
-        await Assert.ThrowsAsync<CannotDeleteItemException>(() => db.Items.DeleteItemAsync(torch.Id));
+        await db.Items.DeleteItemAsync(torch.Id);
+
+        var entry = Assert.Single((await db.Packing.GetPackingListByIdAsync(list.Id)).Entries);
+        Assert.Null(entry.InventoryItemId);
+        Assert.Equal("Torch", entry.DisplayName);
+    }
+
+    [Fact]
+    public async Task DeletingAStorageContainerLinkedToABag_KeepsTheBagUnlinked()
+    {
+        await using var db = new SqliteTestDatabase();
+        var attic = await db.GivenLocationAsync("Attic");
+        var duffel = await db.GivenContainerAsync("Duffel bag", attic.Id);
+
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.AddPackingContainerAsync(list.Id, "Duffel", null, duffel.Id);
+
+        await db.Containers.DeleteContainerAsync(duffel.Id);
+
+        var bag = Assert.Single((await db.Packing.GetPackingListByIdAsync(list.Id)).Containers);
+        Assert.Null(bag.StorageContainerId);
+        Assert.Equal("Duffel", bag.DisplayName);
+    }
+
+    [Fact]
+    public async Task DeletingTheLocationUsedAsPackingSpot_ClearsThePackingSpot()
+    {
+        await using var db = new SqliteTestDatabase();
+        var hallway = await db.GivenLocationAsync("Hallway");
+
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.BeginGatheringAsync(list.Id, hallway.Id);
+
+        await db.Locations.DeleteLocationAsync(hallway.Id);
+
+        Assert.Null((await db.Packing.GetPackingListByIdAsync(list.Id)).PackingSpotLocationId);
     }
 
     [Fact]
