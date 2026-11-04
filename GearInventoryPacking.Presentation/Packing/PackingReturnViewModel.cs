@@ -1,11 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Packing;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
@@ -42,23 +41,11 @@ namespace GearInventoryPacking.Presentation.Packing
                 PackingListName = list.Name;
 
                 var locations = await locationService.GetLocationListAsync();
-                var locationNamesById = locations.ToDictionary(location => location.Id, location => location.Name);
 
-                var groups = list.Entries
-                    .Where(entry => entry.InventoryItemId.HasValue)
-                    .GroupBy(entry => ResolveLocationName(entry.InventoryItem?.DefaultStorageLocationId, locationNamesById))
-                    .OrderBy(group => group.Key)
-                    .Select(group => new PackingGroup<PackingEntryRow>(
-                        group.Key,
-                        group.Select(entry => new PackingEntryRow(entry) { IsComplete = entry.Status == PackingEntryStatus.Returned })))
-                    .ToList();
-
-                GroupedEntries.ReplaceAll(groups);
-            }, "Failed to load entries to return.");
+                GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
+                    list.Entries, locations, item => item.DefaultStorageLocationId, PackingEntryStatus.Returned));
+            }, UserMessages.Packing.FailedToLoadEntriesToReturn);
         }
-
-        private static string ResolveLocationName(int? locationId, Dictionary<int, string> locationNamesById)
-            => locationId.HasValue && locationNamesById.TryGetValue(locationId.Value, out var name) ? name : "Unplaced";
 
         [RelayCommand]
         private async Task ReturnEntry(PackingEntryRow row)
@@ -69,7 +56,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.MarkEntryReturnedAsync(row.Entry.Id);
                 row.IsComplete = true;
-            }, "Failed to mark the entry returned.");
+            }, UserMessages.Packing.FailedToMarkReturned);
         }
 
         [RelayCommand]
@@ -79,7 +66,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Completed);
                 await NavigationService.GoToPackingListAsync();
-            }, "Failed to complete the trip.");
+            }, UserMessages.Packing.FailedToCompleteTrip);
         }
     }
 }

@@ -6,6 +6,7 @@ using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
@@ -89,7 +90,7 @@ namespace GearInventoryPacking.Presentation.Packing
                     .Select(entry => new PackingOnlyRow(entry.DisplayName, entry.Quantity)));
 
                 ApplyFilter();
-            }, "Failed to load items to select from.");
+            }, UserMessages.Packing.FailedToLoadItemsToSelect);
         }
 
         partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -154,11 +155,11 @@ namespace GearInventoryPacking.Presentation.Packing
                         new PackingEntrySelectionDTO { DisplayName = row.DisplayName, Quantity = row.Quantity, InventoryItemId = null }));
 
                 await packingListService.ReplaceEntriesAsync(PackingListId, selections);
-            }, "Failed to save the selection.");
+            }, UserMessages.Packing.FailedToSaveSelection);
 
             if (success)
             {
-                await NotificationService.ShowSnackbarAsync($"Saved {SelectedCount} item(s) to {PackingListName}");
+                await NotificationService.ShowSnackbarAsync(UserMessages.Packing.SelectionSaved(SelectedCount, PackingListName));
                 await GoToNextStepAsync();
             }
         }

@@ -7,6 +7,7 @@ using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
@@ -74,7 +75,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 UnpackedEntries.ReplaceAll(list.Entries
                     .Where(entry => entry.Status != PackingEntryStatus.Packed && entry.Status != PackingEntryStatus.Returned)
                     .Select(entry => new UnpackedEntryRow(entry)));
-            }, "Failed to load packing containers.");
+            }, UserMessages.Packing.FailedToLoadBags);
         }
 
         private void BuildContainerRows(IEnumerable<PackingContainer> containers)
@@ -88,7 +89,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private void BuildContainerOptions(IEnumerable<PackingContainer> containers)
         {
-            var options = new List<PackingContainerOption> { new(null, "(top level)") };
+            var options = new List<PackingContainerOption> { new(null, UserMessages.Packing.TopLevelBagOption) };
             options.AddRange(InTreeOrder(containers)
                 .Select(container => new PackingContainerOption(container, PickerLabelFor(container))));
 
@@ -112,7 +113,7 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(async () =>
             {
                 await packingListService.PackEntryIntoContainerAsync(row.Entry.Id, row.SelectedContainer.Container.Id);
-            }, "Failed to pack the entry.");
+            }, UserMessages.Packing.FailedToPackEntry);
 
             await RefreshAsync();
         }
@@ -133,7 +134,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 NewContainerName = string.Empty;
                 NewContainerParent = null;
                 NewContainerLinkedStorageContainer = null;
-            }, "Failed to add the bag.");
+            }, UserMessages.Packing.FailedToAddBag);
 
             await RefreshAsync();
         }
@@ -143,12 +144,12 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             if (row == null) return;
 
-            if (!await DialogService.ConfirmAsync("Remove bag?", $"Remove '{row.DisplayName}' and anything nested inside it?")) return;
+            if (!await DialogService.ConfirmAsync(UserMessages.Packing.RemoveBagTitle, UserMessages.Packing.RemoveBagMessage(row.DisplayName))) return;
 
             await SafeExecuteAsync(async () =>
             {
                 await packingListService.RemovePackingContainerAsync(row.Container.Id);
-            }, "Failed to remove the bag.");
+            }, UserMessages.Packing.FailedToRemoveBag);
 
             await RefreshAsync();
         }
@@ -160,7 +161,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Returning);
                 await NavigationService.GoToPackingReturnAsync(PackingListId);
-            }, "Failed to advance to returning.");
+            }, UserMessages.Packing.FailedToStartReturning);
         }
     }
 }

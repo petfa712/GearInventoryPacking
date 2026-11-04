@@ -5,6 +5,7 @@ using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
@@ -42,9 +43,9 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(async () =>
             {
                 var lists = await packingListService.GetAllPackingListsAsync();
-                EmptyStateMessage = "No packing lists yet - create a trip or a template to get started.";
+                EmptyStateMessage = UserMessages.Packing.NoPackingListsYet;
                 SetData(lists, list => list.CreatedAt, Comparer<DateTime>.Create((a, b) => b.CompareTo(a)));
-            }, "Failed to load packing lists.");
+            }, UserMessages.Packing.FailedToLoadPackingLists);
         }
 
         protected override bool FilterCriterion(PackingList packingList, string searchTerm)
@@ -53,27 +54,29 @@ namespace GearInventoryPacking.Presentation.Packing
         [RelayCommand]
         private async Task CreateTrip()
         {
-            var name = await DialogService.PromptForTextAsync("New trip", "Name this trip", placeholder: "Weekend camping");
+            var name = await DialogService.PromptForTextAsync(
+                UserMessages.Packing.NewTripTitle, UserMessages.Packing.NewTripPrompt, placeholder: UserMessages.Packing.NewTripPlaceholder);
             if (string.IsNullOrWhiteSpace(name)) return;
 
             await SafeExecuteAsync(async () =>
             {
                 var list = await packingListService.CreatePackingListAsync(name, PackingListStatus.Draft);
                 await NavigationService.GoToPackingSelectAsync(list.Id);
-            }, "Failed to create trip.");
+            }, UserMessages.Packing.FailedToCreateTrip);
         }
 
         [RelayCommand]
         private async Task CreateTemplate()
         {
-            var name = await DialogService.PromptForTextAsync("New template", "Name this template", placeholder: "Camping gear");
+            var name = await DialogService.PromptForTextAsync(
+                UserMessages.Packing.NewTemplateTitle, UserMessages.Packing.NewTemplatePrompt, placeholder: UserMessages.Packing.NewTemplatePlaceholder);
             if (string.IsNullOrWhiteSpace(name)) return;
 
             await SafeExecuteAsync(async () =>
             {
                 var list = await packingListService.CreatePackingListAsync(name, PackingListStatus.Template);
                 await NavigationService.GoToPackingSelectAsync(list.Id);
-            }, "Failed to create template.");
+            }, UserMessages.Packing.FailedToCreateTemplate);
         }
 
         [RelayCommand]
@@ -81,14 +84,15 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             if (template == null) return;
 
-            var name = await DialogService.PromptForTextAsync("New trip", $"Name this trip (from \"{template.Name}\")", placeholder: template.Name);
+            var name = await DialogService.PromptForTextAsync(
+                UserMessages.Packing.NewTripTitle, UserMessages.Packing.NewTripFromTemplatePrompt(template.Name), placeholder: template.Name);
             if (string.IsNullOrWhiteSpace(name)) return;
 
             await SafeExecuteAsync(async () =>
             {
                 var list = await packingListService.CreatePackingListFromTemplateAsync(template.Id, name);
                 await NavigationService.GoToPackingSelectAsync(list.Id);
-            }, "Failed to create trip from template.");
+            }, UserMessages.Packing.FailedToCreateTripFromTemplate);
         }
 
         [RelayCommand]
@@ -99,7 +103,7 @@ namespace GearInventoryPacking.Presentation.Packing
             await DeleteEntityAsync(
                 list.Name,
                 list.Id,
-                "packing list",
+                UserMessages.Packing.PackingListTypeName,
                 hasContentCheck: null,
                 deleteAction: id => packingListService.DeletePackingListAsync(id),
                 onSuccess: () =>

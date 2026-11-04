@@ -1,11 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
+using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
 using Microsoft.Extensions.Logging;
 
@@ -55,28 +55,10 @@ namespace GearInventoryPacking.Presentation.Packing
                 AvailableLocations = await locationService.GetLocationListAsync();
                 SelectedPackingSpot = AvailableLocations.FirstOrDefault(location => location.Id == list.PackingSpotLocationId);
 
-                BuildGroups(list.Entries);
-            }, "Failed to load entries to gather.");
+                GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
+                    list.Entries, AvailableLocations, item => item.CurrentStorageLocationId, PackingEntryStatus.Gathered));
+            }, UserMessages.Packing.FailedToLoadEntriesToGather);
         }
-
-        private void BuildGroups(IEnumerable<PackingListEntry> entries)
-        {
-            var locationNamesById = AvailableLocations.ToDictionary(location => location.Id, location => location.Name);
-
-            var groups = entries
-                .Where(entry => entry.InventoryItemId.HasValue)
-                .GroupBy(entry => ResolveLocationName(entry.InventoryItem?.CurrentStorageLocationId, locationNamesById))
-                .OrderBy(group => group.Key)
-                .Select(group => new PackingGroup<PackingEntryRow>(
-                    group.Key,
-                    group.Select(entry => new PackingEntryRow(entry) { IsComplete = entry.Status == PackingEntryStatus.Gathered })))
-                .ToList();
-
-            GroupedEntries.ReplaceAll(groups);
-        }
-
-        private static string ResolveLocationName(int? locationId, Dictionary<int, string> locationNamesById)
-            => locationId.HasValue && locationNamesById.TryGetValue(locationId.Value, out var name) ? name : "Unplaced";
 
         [RelayCommand]
         private async Task BeginGathering()
@@ -87,7 +69,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.BeginGatheringAsync(PackingListId, SelectedPackingSpot.Id);
                 HasPackingSpot = true;
-            }, "Failed to start gathering.");
+            }, UserMessages.Packing.FailedToStartGathering);
         }
 
         [RelayCommand]
@@ -99,7 +81,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.MarkEntryGatheredAsync(row.Entry.Id);
                 row.IsComplete = true;
-            }, "Failed to mark the entry gathered.");
+            }, UserMessages.Packing.FailedToMarkGathered);
         }
 
         [RelayCommand]
@@ -109,7 +91,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 await packingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Packing);
                 await NavigationService.GoToPackingPackAsync(PackingListId);
-            }, "Failed to advance to packing.");
+            }, UserMessages.Packing.FailedToStartPacking);
         }
     }
 }
