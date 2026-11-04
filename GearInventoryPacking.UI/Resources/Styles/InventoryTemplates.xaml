@@ -3,7 +3,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                     xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
                     xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
-                    xmlns:local="clr-namespace:GearInventoryPacking.UI.Helpers">
+                    xmlns:local="clr-namespace:GearInventoryPacking.UI.Helpers"
+                    xmlns:vm="clr-namespace:GearInventoryPacking.Presentation.BaseViewModels;assembly=GearInventoryPacking.Presentation">
     
     <DataTemplate x:Key="MissingTabTemplate" x:DataType="dto:StorageContentDTO">
         <components:InventoryCardView 
@@ -13,9 +14,9 @@
             Tags="{Binding Tags}"
             LeftSwipeText="Return home"
             LeftSwipeColor="{DynamicResource PrimaryColor}"
-            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ReturnContentHomeCommand}"
-            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
-            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}"
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=ReturnContentHomeCommand, x:DataType=vm:IContentRowCommands}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=DeleteContentCommand, x:DataType=vm:IContentRowCommands}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=GoToContentDetailsCommand, x:DataType=vm:IContentRowCommands}"
             LocationName="{Binding CurrentPath}" 
             IntendedHomeName="{Binding DefaultPath}" />
     </DataTemplate>
@@ -28,9 +29,9 @@
             Tags="{Binding Tags}"
             LeftSwipeText="Return home"
             LeftSwipeColor="{DynamicResource PrimaryColor}"
-            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SendMisplacedContentHomeCommand}"
-            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
-            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}"
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=SendMisplacedContentHomeCommand, x:DataType=vm:IContentRowCommands}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=DeleteContentCommand, x:DataType=vm:IContentRowCommands}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=GoToContentDetailsCommand, x:DataType=vm:IContentRowCommands}"
             IntendedHomeName="{Binding DefaultPath}" />
     </DataTemplate>
 
@@ -42,9 +43,9 @@
             Tags="{Binding Tags}"
             LeftSwipeText="Move"
             LeftSwipeColor="{DynamicResource AccentColor}"
-            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.MoveContentCommand}"
-            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DeleteContentCommand}"
-            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.GoToContentDetailsCommand}" />
+            LeftSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=MoveContentCommand, x:DataType=vm:IContentRowCommands}"
+            RightSwipeCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=DeleteContentCommand, x:DataType=vm:IContentRowCommands}"
+            TapCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:IContentRowCommands}}, Path=GoToContentDetailsCommand, x:DataType=vm:IContentRowCommands}" />
     </DataTemplate>
 
     <local:ContentTabSelector x:Key="ContentSelector"

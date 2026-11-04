@@ -127,12 +127,12 @@ namespace GearInventoryPacking.Application
 
         private static List<StorageContentDTO> MapToInitialDtos(StorageLocation location)
         {
-            var childContainers = location.CurrentContainers?
+            var childContainers = location.CurrentContainers
                 .Where(c => c.CurrentParentContainerId == null)
                 .Select(c => StorageContentFactory.Create(c))
                 .ToList();
 
-            var childItems = location.CurrentItems?
+            var childItems = location.CurrentItems
                 .Where(i => i.CurrentContainerId == null)
                 .Select(i => StorageContentFactory.Create(i))
                 .ToList();

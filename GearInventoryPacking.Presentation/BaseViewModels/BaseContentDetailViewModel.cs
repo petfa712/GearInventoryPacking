@@ -17,7 +17,7 @@ namespace GearInventoryPacking.Presentation.BaseViewModels
         IInventoryMovementService inventoryMovementService,
         IStorageContainerService storageContainerService,
         IItemService itemService,
-        IMainThreadDispatcher dispatcher) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
+        IMainThreadDispatcher dispatcher) : BaseDetailViewModel(logger, dialogService, navigationService, notificationService, dispatcher), IContentRowCommands
         where TEntity : class
     {
         private readonly IInventoryMovementService movementService = inventoryMovementService ?? throw new ArgumentNullException(nameof(inventoryMovementService));
