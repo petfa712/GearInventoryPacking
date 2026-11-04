@@ -46,6 +46,8 @@
             public const string PackingListTypeName = "packing list";
             public const string NoPackingListsYet = "No packing lists yet - create a trip or a template to get started.";
             public const string UnplacedGroupName = "Unplaced";
+            public const string GatheredGroupName = "Gathered";
+            public const string ReturnedGroupName = "Returned";
             public const string TopLevelBagOption = "(top level)";
 
             public const string NewTripTitle = "New trip";

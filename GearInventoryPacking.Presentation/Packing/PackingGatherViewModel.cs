@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
@@ -42,6 +43,8 @@ namespace GearInventoryPacking.Presentation.Packing
         [ObservableProperty]
         private BulkObservableCollection<PackingGroup<PackingEntryRow>> groupedEntries = [];
 
+        private List<PackingListEntry> entries = [];
+
         public async Task LoadAsync(int packingListId)
         {
             PackingListId = packingListId;
@@ -55,10 +58,15 @@ namespace GearInventoryPacking.Presentation.Packing
                 AvailableLocations = await locationService.GetLocationListAsync();
                 SelectedPackingSpot = AvailableLocations.FirstOrDefault(location => location.Id == list.PackingSpotLocationId);
 
-                GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
-                    list.Entries, AvailableLocations, item => item.CurrentStorageLocationId, PackingEntryStatus.Gathered));
+                entries = list.Entries.ToList();
+                RebuildGroups();
             }, UserMessages.Packing.FailedToLoadEntriesToGather);
         }
+
+        private void RebuildGroups()
+            => GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
+                entries, AvailableLocations, item => item.CurrentStorageLocationId,
+                PackingEntryStatus.Gathered, UserMessages.Packing.GatheredGroupName));
 
         [RelayCommand]
         private async Task BeginGathering()
@@ -80,7 +88,8 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(async () =>
             {
                 await packingListService.MarkEntryGatheredAsync(row.Entry.Id);
-                row.IsComplete = true;
+                row.Entry.Status = PackingEntryStatus.Gathered;
+                RebuildGroups();
             }, UserMessages.Packing.FailedToMarkGathered);
         }
 

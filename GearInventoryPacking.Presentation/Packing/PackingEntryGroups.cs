@@ -6,27 +6,38 @@ using GearInventoryPacking.Presentation.Helpers;
 
 namespace GearInventoryPacking.Presentation.Packing
 {
-    // Gather and Return both list a trip's inventory entries grouped by location; they
-    // differ only in which of the item's locations they group by and which status
-    // counts as done. Packing-only entries never appear in either.
+    // Gather and Return both list a trip's inventory entries grouped by location, with the
+    // ones already done collected in a final group; they differ only in which of the item's
+    // locations they group by and which status counts as done. Packing-only entries never
+    // appear in either.
     public static class PackingEntryGroups
     {
         public static List<PackingGroup<PackingEntryRow>> ByLocation(
             IEnumerable<PackingListEntry> entries,
             IEnumerable<StorageLocation> locations,
             Func<Item, int?> locationOf,
-            PackingEntryStatus completedStatus)
+            PackingEntryStatus completedStatus,
+            string completedGroupName)
         {
             var locationNamesById = locations.ToDictionary(location => location.Id, location => location.Name);
+            var inventoryEntries = entries.Where(entry => entry.InventoryItemId.HasValue).ToList();
+            var completedEntries = inventoryEntries.Where(entry => entry.Status == completedStatus).ToList();
 
-            return entries
-                .Where(entry => entry.InventoryItemId.HasValue)
+            var groups = inventoryEntries
+                .Where(entry => entry.Status != completedStatus)
                 .GroupBy(entry => LocationNameOf(entry.InventoryItem, locationOf, locationNamesById))
                 .OrderBy(group => group.Key)
-                .Select(group => new PackingGroup<PackingEntryRow>(
-                    group.Key,
-                    group.Select(entry => new PackingEntryRow(entry) { IsComplete = entry.Status == completedStatus })))
+                .Select(group => new PackingGroup<PackingEntryRow>(group.Key, group.Select(entry => new PackingEntryRow(entry))))
                 .ToList();
+
+            if (completedEntries.Count > 0)
+            {
+                groups.Add(new PackingGroup<PackingEntryRow>(
+                    completedGroupName,
+                    completedEntries.Select(entry => new PackingEntryRow(entry) { IsComplete = true })));
+            }
+
+            return groups;
         }
 
         private static string LocationNameOf(Item? item, Func<Item, int?> locationOf, Dictionary<int, string> locationNamesById)

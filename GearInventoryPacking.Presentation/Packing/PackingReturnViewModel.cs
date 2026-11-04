@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Packing;
+using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
@@ -31,6 +33,9 @@ namespace GearInventoryPacking.Presentation.Packing
         [ObservableProperty]
         private BulkObservableCollection<PackingGroup<PackingEntryRow>> groupedEntries = [];
 
+        private List<PackingListEntry> entries = [];
+        private List<StorageLocation> locations = [];
+
         public async Task LoadAsync(int packingListId)
         {
             PackingListId = packingListId;
@@ -40,12 +45,16 @@ namespace GearInventoryPacking.Presentation.Packing
                 var list = await packingListService.GetPackingListByIdAsync(packingListId);
                 PackingListName = list.Name;
 
-                var locations = await locationService.GetLocationListAsync();
-
-                GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
-                    list.Entries, locations, item => item.DefaultStorageLocationId, PackingEntryStatus.Returned));
+                locations = await locationService.GetLocationListAsync();
+                entries = list.Entries.ToList();
+                RebuildGroups();
             }, UserMessages.Packing.FailedToLoadEntriesToReturn);
         }
+
+        private void RebuildGroups()
+            => GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
+                entries, locations, item => item.DefaultStorageLocationId,
+                PackingEntryStatus.Returned, UserMessages.Packing.ReturnedGroupName));
 
         [RelayCommand]
         private async Task ReturnEntry(PackingEntryRow row)
@@ -55,7 +64,8 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(async () =>
             {
                 await packingListService.MarkEntryReturnedAsync(row.Entry.Id);
-                row.IsComplete = true;
+                row.Entry.Status = PackingEntryStatus.Returned;
+                RebuildGroups();
             }, UserMessages.Packing.FailedToMarkReturned);
         }
 
