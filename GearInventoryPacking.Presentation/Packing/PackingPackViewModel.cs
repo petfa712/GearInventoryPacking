@@ -54,6 +54,9 @@ namespace GearInventoryPacking.Presentation.Packing
         [ObservableProperty]
         private StorageContainer? newContainerLinkedStorageContainer;
 
+        public bool HasEntriesToPack => UnpackedEntries.Count > 0;
+        public bool HasBags => ContainerRows.Count > 0;
+
         public async Task LoadAsync(int packingListId)
         {
             PackingListId = packingListId;
@@ -75,6 +78,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 UnpackedEntries.ReplaceAll(list.Entries
                     .Where(entry => entry.Status != PackingEntryStatus.Packed && entry.Status != PackingEntryStatus.Returned)
                     .Select(entry => new UnpackedEntryRow(entry)));
+                OnPropertyChanged(nameof(HasEntriesToPack));
             }, UserMessages.Packing.FailedToLoadBags);
         }
 
@@ -85,6 +89,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 .ToList();
 
             ContainerRows.ReplaceAll(rows);
+            OnPropertyChanged(nameof(HasBags));
         }
 
         private void BuildContainerOptions(IEnumerable<PackingContainer> containers)

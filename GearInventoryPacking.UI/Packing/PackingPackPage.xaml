@@ -19,10 +19,9 @@
             <VerticalStackLayout Padding="15" Spacing="16">
 
                 <Label Text="To pack" Style="{StaticResource InputLabelStyle}" />
-                <CollectionView ItemsSource="{Binding UnpackedEntries}" SelectionMode="None">
-                    <CollectionView.EmptyView>
-                        <Label Text="Everything is packed." Style="{StaticResource EmptyListLabel}" />
-                    </CollectionView.EmptyView>
+                <Label Text="Everything is packed." Style="{StaticResource EmptyListLabel}"
+                       IsVisible="{Binding HasEntriesToPack, Converter={StaticResource InvertedBoolConverter}}" />
+                <CollectionView ItemsSource="{Binding UnpackedEntries}" SelectionMode="None" IsVisible="{Binding HasEntriesToPack}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="packing:UnpackedEntryRow">
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="0,6">
@@ -44,10 +43,9 @@
                 <BoxView HeightRequest="1" Color="{DynamicResource TabContainerColor}" />
 
                 <Label Text="Bags" Style="{StaticResource InputLabelStyle}" />
-                <CollectionView ItemsSource="{Binding ContainerRows}" SelectionMode="None">
-                    <CollectionView.EmptyView>
-                        <Label Text="No bags yet - add one below." Style="{StaticResource EmptyListLabel}" />
-                    </CollectionView.EmptyView>
+                <Label Text="No bags yet - add one below." Style="{StaticResource EmptyListLabel}"
+                       IsVisible="{Binding HasBags, Converter={StaticResource InvertedBoolConverter}}" />
+                <CollectionView ItemsSource="{Binding ContainerRows}" SelectionMode="None" IsVisible="{Binding HasBags}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="packing:PackingContainerRow">
                             <Grid ColumnDefinitions="*,Auto" Padding="0,6">
