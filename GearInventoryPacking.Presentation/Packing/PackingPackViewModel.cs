@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
@@ -78,13 +79,8 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private void BuildContainerRows(IEnumerable<PackingContainer> containers)
         {
-            var rows = containers
-                .OrderBy(container => container.Path.Length)
-                .ThenBy(container => container.Path)
-                .Select(container => new PackingContainerRow(
-                    container,
-                    IndentLevelOf(container.Path),
-                    container.Entries.Count(entry => entry.Status == PackingEntryStatus.Packed)))
+            var rows = InTreeOrder(containers)
+                .Select(container => new PackingContainerRow(container, MaterializedPath.DepthOf(container.Path)))
                 .ToList();
 
             ContainerRows.ReplaceAll(rows);
@@ -93,15 +89,20 @@ namespace GearInventoryPacking.Presentation.Packing
         private void BuildContainerOptions(IEnumerable<PackingContainer> containers)
         {
             var options = new List<PackingContainerOption> { new(null, "(top level)") };
-            options.AddRange(containers
-                .OrderBy(container => container.Path.Length)
-                .ThenBy(container => container.Path)
-                .Select(container => new PackingContainerOption(container, new string('-', IndentLevelOf(container.Path)) + " " + container.DisplayName)));
+            options.AddRange(InTreeOrder(containers)
+                .Select(container => new PackingContainerOption(container, PickerLabelFor(container))));
 
             ContainerOptions = options;
         }
 
-        private static int IndentLevelOf(string path) => Math.Max(0, path.Count(ch => ch == '/') - 1);
+        private static IEnumerable<PackingContainer> InTreeOrder(IEnumerable<PackingContainer> containers)
+            => containers.OrderBy(container => container.Path, MaterializedPath.TreeOrder);
+
+        private static string PickerLabelFor(PackingContainer container)
+        {
+            var depth = MaterializedPath.DepthOf(container.Path);
+            return depth == 0 ? container.DisplayName : $"{new string('-', depth)} {container.DisplayName}";
+        }
 
         [RelayCommand]
         private async Task PackEntry(UnpackedEntryRow row)
