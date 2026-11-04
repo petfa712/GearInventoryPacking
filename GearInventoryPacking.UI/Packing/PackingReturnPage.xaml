@@ -10,8 +10,10 @@
              Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto, *, Auto">
 
-        <Label Grid.Row="0" Text="{Binding PackingListName, StringFormat='Return - {0}'}"
-               Style="{StaticResource PageTitleStyle}" Padding="15,10" />
+        <components:SearchHeaderView Grid.Row="0"
+                                     Title="{Binding PackingListName, StringFormat='Return - {0}'}"
+                                     IsSearchVisible="False"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}" />
 
         <CollectionView Grid.Row="1"
                     ItemsSource="{Binding GroupedEntries}"
@@ -49,5 +51,9 @@
                        IsRunning="{Binding IsBusy}"
                        IsVisible="{Binding IsBusy}"
                        Style="{StaticResource PageBusyIndicatorStyle}" />
+
+        <components:SettingsTrayView Grid.Row="0" Grid.RowSpan="3"
+                                     IsOpen="{Binding IsSettingsOpen}"
+                                     IsDetailPage="True" />
     </Grid>
 </ContentPage>

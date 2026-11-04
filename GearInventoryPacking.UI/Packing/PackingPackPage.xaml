@@ -10,8 +10,10 @@
              Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="Auto, *, Auto">
 
-        <Label Grid.Row="0" Text="{Binding PackingListName, StringFormat='Pack - {0}'}"
-               Style="{StaticResource PageTitleStyle}" Padding="15,10" />
+        <components:SearchHeaderView Grid.Row="0"
+                                     Title="{Binding PackingListName, StringFormat='Pack - {0}'}"
+                                     IsSearchVisible="False"
+                                     SettingsCommand="{Binding ToggleSettingsCommand}" />
 
         <ScrollView Grid.Row="1" Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
             <VerticalStackLayout Padding="15" Spacing="16">
@@ -86,5 +88,9 @@
                        IsRunning="{Binding IsBusy}"
                        IsVisible="{Binding IsBusy}"
                        Style="{StaticResource PageBusyIndicatorStyle}" />
+
+        <components:SettingsTrayView Grid.Row="0" Grid.RowSpan="3"
+                                     IsOpen="{Binding IsSettingsOpen}"
+                                     IsDetailPage="True" />
     </Grid>
 </ContentPage>

@@ -17,7 +17,8 @@
                 <Path Style="{StaticResource SettingsPathStyle}" />
             </Border>
 
-            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource ValidatedInputStyle}" Padding="5,0">
+            <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource ValidatedInputStyle}" Padding="5,0"
+                    IsVisible="{Binding IsSearchVisible, Source={x:Reference Root}}">
                 <SearchBar x:Name="InternalSearchBar" Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
                        Style="{StaticResource SearchBarStyle}"
                        Text="{Binding SearchText, Source={x:Reference Root}, Mode=TwoWay}"/>

@@ -13,6 +13,9 @@ public partial class SearchHeaderView : ContentView
     public static readonly BindableProperty SettingsCommandProperty =
         BindableProperty.Create(nameof(SettingsCommand), typeof(ICommand), typeof(SearchHeaderView), null);
 
+    public static readonly BindableProperty IsSearchVisibleProperty =
+        BindableProperty.Create(nameof(IsSearchVisible), typeof(bool), typeof(SearchHeaderView), true);
+
 
     public static readonly BindableProperty SearchTextProperty =
     BindableProperty.Create(
@@ -38,6 +41,12 @@ public partial class SearchHeaderView : ContentView
 	{
 		get => (string)GetValue(SearchTextProperty);
 		set => SetValue(SearchTextProperty, value);
+	}
+
+	public bool IsSearchVisible
+	{
+		get => (bool)GetValue(IsSearchVisibleProperty);
+		set => SetValue(IsSearchVisibleProperty, value);
 	}
 
     public SearchHeaderView()

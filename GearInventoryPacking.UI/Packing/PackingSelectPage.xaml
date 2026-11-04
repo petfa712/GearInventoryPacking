@@ -91,5 +91,9 @@
                        IsRunning="{Binding IsBusy}"
                        IsVisible="{Binding IsBusy}"
                        Style="{StaticResource PageBusyIndicatorStyle}" />
+
+        <components:SettingsTrayView Grid.Row="0" Grid.RowSpan="6"
+                                     IsOpen="{Binding IsSettingsOpen}"
+                                     IsDetailPage="True" />
     </Grid>
 </ContentPage>
