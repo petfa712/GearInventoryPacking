@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
+using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
@@ -25,6 +26,7 @@ namespace GearInventoryPacking.Presentation.Packing
         : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
     {
         private readonly List<SelectableItemRow> allItemRows = [];
+        private bool isTemplate;
 
         [ObservableProperty]
         private int packingListId;
@@ -66,6 +68,7 @@ namespace GearInventoryPacking.Presentation.Packing
             {
                 var list = await packingListService.GetPackingListByIdAsync(packingListId);
                 PackingListName = list.Name;
+                isTemplate = list.Status == PackingListStatus.Template;
 
                 var items = await itemService.GetAllItemsAsync();
                 AvailableTags = await itemService.GetAllTagsAsync();
@@ -156,8 +159,14 @@ namespace GearInventoryPacking.Presentation.Packing
             if (success)
             {
                 await NotificationService.ShowSnackbarAsync($"Saved {SelectedCount} item(s) to {PackingListName}");
-                await NavigationService.GoToPackingListAsync();
+                await GoToNextStepAsync();
             }
         }
+
+        // A trip moves on to step 2 (Gather); a template has no further steps.
+        private Task GoToNextStepAsync()
+            => isTemplate
+                ? NavigationService.GoToPackingListAsync()
+                : NavigationService.GoToPackingGatherAsync(PackingListId);
     }
 }
