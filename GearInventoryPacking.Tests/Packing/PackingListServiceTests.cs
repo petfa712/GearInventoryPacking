@@ -1,5 +1,6 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Tests.Fixtures;
 
@@ -208,6 +209,34 @@ public class PackingListServiceTests
     }
 
     [Fact]
+    public async Task ResavingTheSelection_KeepsProgressOnEntriesThatStaySelected()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var hallway = await db.GivenLocationAsync("Hallway");
+        var torch = await db.GivenItemAsync("Torch", garage.Id);
+        var stove = await db.GivenItemAsync("Stove", garage.Id);
+        var tent = await db.GivenItemAsync("Tent", garage.Id);
+
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.ReplaceEntriesAsync(list.Id, [ItemSelection(torch), ItemSelection(stove), PackingOnlySelection("Snacks")]);
+        var torchEntry = Assert.Single((await db.Packing.GetPackingListByIdAsync(list.Id)).Entries, entry => entry.InventoryItemId == torch.Id);
+        await db.Packing.BeginGatheringAsync(list.Id, hallway.Id);
+        await db.Packing.MarkEntryGatheredAsync(torchEntry.Id);
+
+        await db.Packing.ReplaceEntriesAsync(list.Id, [ItemSelection(torch), PackingOnlySelection("Snacks"), ItemSelection(tent)]);
+
+        var entries = (await db.Packing.GetPackingListByIdAsync(list.Id)).Entries;
+        Assert.Equal(3, entries.Count);
+        var keptTorchEntry = Assert.Single(entries, entry => entry.InventoryItemId == torch.Id);
+        Assert.Equal(torchEntry.Id, keptTorchEntry.Id);
+        Assert.Equal(PackingEntryStatus.Gathered, keptTorchEntry.Status);
+        Assert.Single(entries, entry => entry.InventoryItemId == null && entry.DisplayName == "Snacks");
+        Assert.Equal(PackingEntryStatus.Pending, Assert.Single(entries, entry => entry.InventoryItemId == tent.Id).Status);
+        Assert.DoesNotContain(entries, entry => entry.InventoryItemId == stove.Id);
+    }
+
+    [Fact]
     public async Task ReturningAnEntry_MovesTheItemBackToItsDefaultHome()
     {
         await using var db = new SqliteTestDatabase();
@@ -230,4 +259,10 @@ public class PackingListServiceTests
         Assert.Equal(box.Id, reloadedTorch.CurrentContainerId);
         Assert.Equal(garage.Id, reloadedTorch.CurrentStorageLocationId);
     }
+
+    private static PackingEntrySelectionDTO ItemSelection(Item item)
+        => new() { DisplayName = item.Name, Quantity = 1, InventoryItemId = item.Id };
+
+    private static PackingEntrySelectionDTO PackingOnlySelection(string displayName)
+        => new() { DisplayName = displayName, Quantity = 1, InventoryItemId = null };
 }

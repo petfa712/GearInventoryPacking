@@ -177,21 +177,38 @@ namespace GearInventoryPacking.Application
         // STEP 1: SELECT
         // =================================================================
 
-        // Step 1 is idempotent re-selection, not additive: saving it always replaces
-        // the list's entries completely.
+        // Saving step 1 makes the list's entries match the selection exactly. Entries that
+        // stay selected are kept as they are, so re-opening Select mid-trip never resets
+        // their gathered/packed progress.
         public async Task ReplaceEntriesAsync(int packingListId, IEnumerable<PackingEntrySelectionDTO> selectedEntries)
         {
             await using var unitOfWork = unitOfWorkFactory.Create();
 
-            var existingEntries = await unitOfWork.PackingRepository.GetEntriesWithTrackingByPackingListIdAsync(packingListId).ConfigureAwait(false);
-            await unitOfWork.PackingRepository.RemoveEntriesRangeAsync(existingEntries).ConfigureAwait(false);
+            var deselectedEntries = await unitOfWork.PackingRepository.GetEntriesWithTrackingByPackingListIdAsync(packingListId).ConfigureAwait(false);
+            var newEntries = new List<PackingListEntry>();
 
-            var newEntries = selectedEntries.Select(selection =>
-                new PackingListEntry(packingListId, selection.DisplayName, selection.Quantity, selection.InventoryItemId));
+            foreach (var selection in selectedEntries)
+            {
+                var existingEntry = deselectedEntries.FirstOrDefault(entry => IsSameSelection(entry, selection));
+                if (existingEntry != null)
+                {
+                    deselectedEntries.Remove(existingEntry);
+                    continue;
+                }
+
+                newEntries.Add(new PackingListEntry(packingListId, selection.DisplayName, selection.Quantity, selection.InventoryItemId));
+            }
+
+            await unitOfWork.PackingRepository.RemoveEntriesRangeAsync(deselectedEntries).ConfigureAwait(false);
             await unitOfWork.PackingRepository.AddEntriesRangeAsync(newEntries).ConfigureAwait(false);
-
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
+
+        // Inventory entries are identified by their item, packing-only entries by name.
+        private static bool IsSameSelection(PackingListEntry entry, PackingEntrySelectionDTO selection)
+            => selection.InventoryItemId.HasValue
+                ? entry.InventoryItemId == selection.InventoryItemId
+                : entry.InventoryItemId == null && entry.DisplayName == selection.DisplayName;
 
         // =================================================================
         // STEP 2: GATHER
