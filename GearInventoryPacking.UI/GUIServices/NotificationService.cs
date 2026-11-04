@@ -1,9 +1,6 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
-using CommunityToolkit.Maui.Extensions;
-using CommunityToolkit.Maui.Views;
 using GearInventoryPacking.Presentation.Services;
-using GearInventoryPacking.UI.BaseViews;
 using Font = Microsoft.Maui.Font;
 
 namespace GearInventoryPacking.UI.GUIServices
@@ -12,11 +9,9 @@ namespace GearInventoryPacking.UI.GUIServices
     {
         private static readonly TimeSpan ToastDuration = TimeSpan.FromSeconds(3);
 
-        // Registered as a singleton, so this one timer closes "the current app-wide
-        // toast". Popup v2's ClosePopupAsync() closes whichever popup is open rather than
-        // a specific instance, so a newer toast restarts the timer instead of leaving an
-        // older toast's countdown running to close it early.
-        private IDispatcherTimer? toastCloseTimer;
+#if WINDOWS
+        private readonly WinUI.WindowsToast windowsToast = new();
+#endif
 
         public async Task ShowSnackbarAsync(string message)
         {
@@ -52,70 +47,25 @@ namespace GearInventoryPacking.UI.GUIServices
             await ShowSnackbarInternal(message, options);
         }
 
-        private async Task ShowSnackbarInternal(string message, SnackbarOptions options)
+        private Task ShowSnackbarInternal(string message, SnackbarOptions options)
+            => MainThread.InvokeOnMainThreadAsync(() => ShowOnCurrentPlatformAsync(message, options));
+
+#if WINDOWS
+        private Task ShowOnCurrentPlatformAsync(string message, SnackbarOptions options)
         {
-            await MainThread.InvokeOnMainThreadAsync(async () =>
-            {
-                if (OperatingSystem.IsWindows())
-                {
-                    await ShowWindowsToastAsync(message);
-                }
-                else
-                {
-                    var snackbar = Snackbar.Make(
-                        message,
-                        action: null,
-                        actionButtonText: "OK",
-                        duration: ToastDuration,
-                        visualOptions: options,
-                        anchor: Shell.Current);
-
-                    await snackbar.Show();
-                }
-            });
+            windowsToast.Show(message, options.BackgroundColor, options.TextColor, ToastDuration);
+            return Task.CompletedTask;
         }
-
-        private async Task ShowWindowsToastAsync(string message)
-        {
-            if (Shell.Current == null) return;
-
-            await CloseAnyOpenPopupAsync();
-            Shell.Current.ShowPopup(new WindowsToastPopup(message));
-            RestartToastCloseTimer();
-        }
-
-        private void RestartToastCloseTimer()
-        {
-            toastCloseTimer ??= CreateToastCloseTimer();
-            toastCloseTimer.Stop();
-            toastCloseTimer.Start();
-        }
-
-        private IDispatcherTimer CreateToastCloseTimer()
-        {
-            var timer = Shell.Current.Dispatcher.CreateTimer();
-            timer.Interval = ToastDuration;
-            timer.IsRepeating = false;
-            timer.Tick += OnToastCloseTimerTick;
-            return timer;
-        }
-
-        private async void OnToastCloseTimerTick(object? sender, EventArgs e) => await CloseAnyOpenPopupAsync();
-
-        // Best-effort cleanup: there may be nothing open to close, or the topmost modal
-        // may not be a popup at all. Either way, a failure here isn't actionable.
-        private static async Task CloseAnyOpenPopupAsync()
-        {
-            if (Shell.Current == null) return;
-
-            try
-            {
-                await Shell.Current.ClosePopupAsync();
-            }
-            catch (Exception)
-            {
-            }
-        }
+#else
+        private Task ShowOnCurrentPlatformAsync(string message, SnackbarOptions options)
+            => Snackbar.Make(
+                message,
+                action: null,
+                actionButtonText: "OK",
+                duration: ToastDuration,
+                visualOptions: options,
+                anchor: Shell.Current).Show();
+#endif
 
         private Color GetColorFromResource(string key, Color fallback)
         {

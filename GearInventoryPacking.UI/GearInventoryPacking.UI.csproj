@@ -119,9 +119,6 @@
 	  </Compile>
 	</ItemGroup>
 	<ItemGroup>
-	  <MauiXaml Update="BaseViews\WindowsToastPopup.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </MauiXaml>
 	  <MauiXaml Update="Components\ActionBottomBarView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
