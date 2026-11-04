@@ -54,7 +54,7 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
             };
         }
     }
-    private async void AnimateSheet(bool open)
+    private async Task AnimateSheet(bool open)
     {
         if (open)
         {
@@ -77,11 +77,11 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
         }
     }
 
-    private static void OnIsOpenChanged(BindableObject bindable, object oldValue, object newValue)
+    private static async void OnIsOpenChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is SettingsTrayView view)
         {
-            view.AnimateSheet((bool)newValue);
+            await view.AnimateSheet((bool)newValue);
         }
     }
 

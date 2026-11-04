@@ -63,11 +63,11 @@ namespace GearInventoryPacking.UI.Components
             IsOpened = !IsOpened;
         }
 
-        private static void OnIsOpenedChanged(BindableObject bindable, object oldValue, object newValue)
+        private static async void OnIsOpenedChanged(BindableObject bindable, object oldValue, object newValue)
         {
             if (bindable is SpeedDialView view)
             {
-                _ = view.AnimateState((bool)newValue);
+                await view.AnimateState((bool)newValue);
             }
         }
 
@@ -129,8 +129,10 @@ namespace GearInventoryPacking.UI.Components
             }
             else
             {
-                // 3. Reverse collapse
+                // 3. Reverse collapse, rotating the main button back (x to +)
                 await Task.WhenAll(
+                    MainFab.RotateToAsync(rotation, duration / 2, Easing.CubicInOut),
+
                     ItemRow.FadeToAsync(0, duration / 2),
                     ItemRow.ScaleToAsync(0.5, duration / 2),
                     ItemRow.TranslateToAsync(30, 0, duration / 2),
