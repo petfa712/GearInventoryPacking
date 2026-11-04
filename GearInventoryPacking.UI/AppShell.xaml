@@ -6,7 +6,8 @@
     xmlns:menus="clr-namespace:GearInventoryPacking.UI.Menus"
     xmlns:inventory="clr-namespace:GearInventoryPacking.UI.Inventory.Locations"
     xmlns:packing="clr-namespace:GearInventoryPacking.UI.Packing"
-    Shell.NavBarIsVisible="False">
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
 
 
     <TabBar>
