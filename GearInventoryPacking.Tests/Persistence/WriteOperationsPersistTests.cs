@@ -1,4 +1,6 @@
+using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
+using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Tests.Fixtures;
 
@@ -12,6 +14,21 @@ namespace GearInventoryPacking.Tests.Persistence;
 // actually reached the SQLite file.
 public class WriteOperationsPersistTests
 {
+    [Fact]
+    public async Task CreatingAnItemWithATag_SavesTheItemAndTheTag()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var newTag = new TagDTO { Id = 0, Name = "Camping", ColorHex = "#FF0000" };
+
+        var item = await db.Items.SaveOrUpdateItemAsync(new Item("Tent", "", 1, 500, null, garage.Id), [newTag]);
+
+        var savedItem = await db.Items.GetItemByIdAsync(item.Id);
+        Assert.Equal("Tent", savedItem.Name);
+        var allTags = await db.Items.GetAllTagsAsync();
+        Assert.Contains(allTags, tag => tag.Name == "Camping");
+    }
+
     [Fact]
     public async Task DeletingAnEmptyLocation_RemovesItFromTheDatabase()
     {

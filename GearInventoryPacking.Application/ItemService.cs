@@ -31,7 +31,7 @@ namespace GearInventoryPacking.Application
                 Item updatedItem;
                 if (IsNewItem(item.Id))
                 {
-                    updatedItem = await CreateNewItemAsync(unitOfWork.Repository, item).ConfigureAwait(false);
+                    updatedItem = await CreateNewItemAsync(unitOfWork, item).ConfigureAwait(false);
                 }
                 else
                 {
@@ -144,11 +144,14 @@ namespace GearInventoryPacking.Application
         private static bool IsFreeStanding(int? parentId) => parentId == null;
 
 
-        private async Task<Item> CreateNewItemAsync(IInventoryRepository repository, Item item)
+        private async Task<Item> CreateNewItemAsync(IUnitOfWork unitOfWork, Item item)
         {
-            var savedItem = await repository.AddItemAsync(item).ConfigureAwait(false);
+            var savedItem = await unitOfWork.Repository.AddItemAsync(item).ConfigureAwait(false);
 
-            await AssignHomePathsAsync(repository, item).ConfigureAwait(false);
+            await AssignHomePathsAsync(unitOfWork.Repository, item).ConfigureAwait(false);
+
+            // Flush now so item.Id is assigned before the tag links reference it.
+            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
             return savedItem;
         }
