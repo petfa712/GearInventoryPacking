@@ -187,7 +187,7 @@ namespace GearInventoryPacking.Application
 
             string oldPathPrefix = container.CurrentPath;
             string newPath = MaterializedPath.ForContainer(newParentContainer?.CurrentPath, containerId);
-            int? effectiveLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
+            int? effectiveLocationId = LocationForContentOf(newParentContainer, newLocationId);
 
             container.CurrentParentContainerId = newParentId;
             container.CurrentStorageLocationId = effectiveLocationId;
@@ -206,6 +206,11 @@ namespace GearInventoryPacking.Application
             await transaction.CommitAsync().ConfigureAwait(false);
         }
 
+        // Anything inside a container has that container's location, even when it has
+        // none; only free-standing content takes the location the caller asked for.
+        private static int? LocationForContentOf(StorageContainer? parentContainer, int? requestedLocationId)
+            => parentContainer != null ? parentContainer.CurrentStorageLocationId : requestedLocationId;
+
         private async Task MoveItemInternalAsync(int itemId, int? newParentId, int? newLocationId)
         {
             await using var unitOfWork = unitOfWorkFactory.Create();
@@ -221,7 +226,7 @@ namespace GearInventoryPacking.Application
             }
 
             item.CurrentContainerId = newParentId;
-            item.CurrentStorageLocationId = newParentContainer?.CurrentStorageLocationId ?? newLocationId;
+            item.CurrentStorageLocationId = LocationForContentOf(newParentContainer, newLocationId);
             item.CurrentPath = MaterializedPath.ForItem(newParentContainer?.CurrentPath);
             item.CurrentContainer = null;
             item.CurrentStorageLocation = null;
