@@ -171,6 +171,33 @@ public class PackingListServiceTests
     }
 
     [Fact]
+    public async Task RemovingABag_PutsEverythingPackedInsideItBackToBePacked()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var torch = await db.GivenItemAsync("Torch", garage.Id);
+
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.ReplaceEntriesAsync(list.Id, [ItemSelection(torch), PackingOnlySelection("Snacks")]);
+        var entries = (await db.Packing.GetPackingListByIdAsync(list.Id)).Entries;
+
+        var backpack = await db.Packing.AddPackingContainerAsync(list.Id, "Backpack", null, null);
+        var pouch = await db.Packing.AddPackingContainerAsync(list.Id, "Pouch", backpack.Id, null);
+        await db.Packing.PackEntryIntoContainerAsync(entries.Single(entry => entry.InventoryItemId == torch.Id).Id, backpack.Id);
+        await db.Packing.PackEntryIntoContainerAsync(entries.Single(entry => entry.InventoryItemId == null).Id, pouch.Id);
+
+        await db.Packing.RemovePackingContainerAsync(backpack.Id);
+
+        var entriesAfterRemoval = (await db.Packing.GetPackingListByIdAsync(list.Id)).Entries;
+        Assert.Equal(2, entriesAfterRemoval.Count);
+        Assert.All(entriesAfterRemoval, entry =>
+        {
+            Assert.Null(entry.PackingContainerId);
+            Assert.Equal(PackingEntryStatus.Pending, entry.Status);
+        });
+    }
+
+    [Fact]
     public async Task DeletingAnItemReferencedByAPackingListEntry_ThrowsCannotDelete()
     {
         await using var db = new SqliteTestDatabase();

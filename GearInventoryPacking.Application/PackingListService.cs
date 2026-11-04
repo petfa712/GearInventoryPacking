@@ -385,6 +385,9 @@ namespace GearInventoryPacking.Application
                 .Where(descendant => descendant.Id != container.Id)
                 .OrderByDescending(descendant => descendant.Path.Length);
 
+            var removedContainerIds = descendants.Select(descendant => descendant.Id).Append(container.Id).ToHashSet();
+            await ReturnEntriesToBePackedAsync(unitOfWork, container.PackingListId, removedContainerIds).ConfigureAwait(false);
+
             foreach (var descendant in deepestDescendantsFirst)
             {
                 await unitOfWork.PackingRepository.DeleteContainerAsync(descendant.Id).ConfigureAwait(false);
@@ -392,6 +395,24 @@ namespace GearInventoryPacking.Application
 
             await unitOfWork.PackingRepository.DeleteContainerAsync(container.Id).ConfigureAwait(false);
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        // Whether an entry was gathered before it was packed isn't recorded, so entries
+        // from a removed bag go back to Pending rather than claiming to be gathered.
+        private static async Task ReturnEntriesToBePackedAsync(IUnitOfWork unitOfWork, int packingListId, HashSet<int> removedContainerIds)
+        {
+            var listEntries = await unitOfWork.PackingRepository.GetEntriesWithTrackingByPackingListIdAsync(packingListId).ConfigureAwait(false);
+            var entriesInRemovedContainers = listEntries
+                .Where(entry => entry.PackingContainerId.HasValue && removedContainerIds.Contains(entry.PackingContainerId.Value))
+                .ToList();
+
+            foreach (var entry in entriesInRemovedContainers)
+            {
+                entry.PackingContainerId = null;
+                entry.Status = PackingEntryStatus.Pending;
+            }
+
+            await unitOfWork.PackingRepository.UpdateEntriesRangeAsync(entriesInRemovedContainers).ConfigureAwait(false);
         }
 
         // =================================================================
