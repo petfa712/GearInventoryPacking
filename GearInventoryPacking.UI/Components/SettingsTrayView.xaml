@@ -4,6 +4,7 @@
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              x:Class="GearInventoryPacking.UI.Components.SettingsTrayView"
              x:Name="this"
+             IsVisible="{Binding IsOpen, Source={x:Reference this}}"
              Loaded="OnViewLoaded">
 
     <Grid x:Name="MainContainer"
