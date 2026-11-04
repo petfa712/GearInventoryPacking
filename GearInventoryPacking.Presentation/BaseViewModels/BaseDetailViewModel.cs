@@ -23,6 +23,10 @@ namespace GearInventoryPacking.Presentation.BaseViewModels
         // model should be setting it.
         public int CurrentEntityId => EntityId;
 
+        // Shell re-applies a page's navigation data when navigating back to it (e.g. from
+        // the parent picker); reloading an entity mid-edit would discard unsaved changes.
+        public bool IsEditingEntity(int entityId) => IsEditing && EntityId == entityId;
+
         protected abstract int EntityId { get; set; }
         protected abstract InventoryContentType EntityType { get; }
         protected abstract string EntityName { get; }
