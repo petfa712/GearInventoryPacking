@@ -6,6 +6,7 @@ namespace GearInventoryPacking.UI.Inventory.Items;
 public partial class ItemDetailPage : ContentPage, IQueryAttributable
 {
     private readonly ItemDetailViewModel viewModel;
+    private readonly NavigationWorkQueue navigationWork = new();
 
     public ItemDetailPage(ItemDetailViewModel viewModel)
     {
@@ -24,18 +25,19 @@ public partial class ItemDetailPage : ContentPage, IQueryAttributable
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         var (entityId, startEditing) = query.ResolveEntityNavigation(viewModel.CurrentEntityId, viewModel.IsEditing);
-        _ = viewModel.LoadAsync(entityId, startEditing);
+        navigationWork.Enqueue(() => viewModel.LoadAsync(entityId, startEditing));
 
         var (parentContainerId, parentLocationId) = query.ResolveParentSelection();
         if (parentContainerId.HasValue || parentLocationId.HasValue)
         {
-            _ = viewModel.ApplyParentSelectionAsync(parentContainerId, parentLocationId);
+            navigationWork.Enqueue(() => viewModel.ApplyParentSelectionAsync(parentContainerId, parentLocationId));
         }
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        await navigationWork.RunPendingAsync();
         await viewModel.OnAppearingAsync();
     }
 

@@ -12,12 +12,11 @@ namespace GearInventoryPacking.UI.GUIServices
     {
         private static readonly TimeSpan ToastDuration = TimeSpan.FromSeconds(3);
 
-        // Registered as a singleton, so this tracks "the current app-wide toast" across
-        // calls. Needed because Popup v2's ClosePopupAsync() closes whichever popup is
-        // open rather than a specific instance - without this, an older toast's own
-        // close timer could fire after a newer toast replaced it and close that one
-        // instead.
-        private CancellationTokenSource? activeWindowsToastCts;
+        // Registered as a singleton, so this one timer closes "the current app-wide
+        // toast". Popup v2's ClosePopupAsync() closes whichever popup is open rather than
+        // a specific instance, so a newer toast restarts the timer instead of leaving an
+        // older toast's countdown running to close it early.
+        private IDispatcherTimer? toastCloseTimer;
 
         public async Task ShowSnackbarAsync(string message)
         {
@@ -76,40 +75,32 @@ namespace GearInventoryPacking.UI.GUIServices
             });
         }
 
-        // Shows a toast and, independently of this call returning, waits ToastDuration
-        // before closing it - cancelling whatever toast was still pending close first,
-        // so an older toast never closes a newer one out from under it.
         private async Task ShowWindowsToastAsync(string message)
         {
             if (Shell.Current == null) return;
 
-            activeWindowsToastCts?.Cancel();
             await CloseAnyOpenPopupAsync();
-
-            var cts = new CancellationTokenSource();
-            activeWindowsToastCts = cts;
-
             Shell.Current.ShowPopup(new WindowsToastPopup(message));
-
-            _ = CloseAfterDelayAsync(cts);
+            RestartToastCloseTimer();
         }
 
-        private async Task CloseAfterDelayAsync(CancellationTokenSource cts)
+        private void RestartToastCloseTimer()
         {
-            try
-            {
-                await Task.Delay(ToastDuration, cts.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                return; // A newer toast has already taken over closing.
-            }
-
-            if (activeWindowsToastCts == cts)
-            {
-                await CloseAnyOpenPopupAsync();
-            }
+            toastCloseTimer ??= CreateToastCloseTimer();
+            toastCloseTimer.Stop();
+            toastCloseTimer.Start();
         }
+
+        private IDispatcherTimer CreateToastCloseTimer()
+        {
+            var timer = Shell.Current.Dispatcher.CreateTimer();
+            timer.Interval = ToastDuration;
+            timer.IsRepeating = false;
+            timer.Tick += OnToastCloseTimerTick;
+            return timer;
+        }
+
+        private async void OnToastCloseTimerTick(object? sender, EventArgs e) => await CloseAnyOpenPopupAsync();
 
         // Best-effort cleanup: there may be nothing open to close, or the topmost modal
         // may not be a popup at all. Either way, a failure here isn't actionable.

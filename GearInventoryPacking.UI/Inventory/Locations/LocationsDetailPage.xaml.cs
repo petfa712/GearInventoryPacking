@@ -6,6 +6,7 @@ namespace GearInventoryPacking.UI.Inventory.Locations;
 public partial class LocationsDetailPage : ContentPage, IQueryAttributable
 {
 	private readonly LocationsDetailViewModel viewModel;
+	private readonly NavigationWorkQueue navigationWork = new();
 
 	public LocationsDetailPage(LocationsDetailViewModel viewModel)
 	{
@@ -22,7 +23,13 @@ public partial class LocationsDetailPage : ContentPage, IQueryAttributable
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
         var (entityId, startEditing) = query.ResolveEntityNavigation(viewModel.CurrentEntityId, viewModel.IsEditing);
-        _ = viewModel.LoadAsync(entityId, startEditing);
+        navigationWork.Enqueue(() => viewModel.LoadAsync(entityId, startEditing));
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await navigationWork.RunPendingAsync();
     }
 
     protected override bool OnBackButtonPressed()

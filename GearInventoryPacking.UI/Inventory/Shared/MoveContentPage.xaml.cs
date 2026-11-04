@@ -7,6 +7,7 @@ namespace GearInventoryPacking.UI.Inventory.Shared;
 public partial class MoveContentPage : ContentPage, IQueryAttributable
 {
     private readonly MoveContentViewModel viewModel;
+    private readonly NavigationWorkQueue navigationWork = new();
 
     public MoveContentPage(MoveContentViewModel viewModel)
     {
@@ -23,14 +24,20 @@ public partial class MoveContentPage : ContentPage, IQueryAttributable
         var (parentContainerId, _) = query.ResolveParentSelection();
         if (parentContainerId.HasValue)
         {
-            _ = viewModel.ApplyTargetContainerSelectionAsync(parentContainerId.Value);
+            navigationWork.Enqueue(() => viewModel.ApplyTargetContainerSelectionAsync(parentContainerId.Value));
             return;
         }
 
         if (query.TryGetInt(NavigationKeys.EntityId, out int entityId) &&
             query.TryGetEnum(NavigationKeys.ContentType, out InventoryContentType contentType))
         {
-            _ = viewModel.LoadAsync(entityId, contentType);
+            navigationWork.Enqueue(() => viewModel.LoadAsync(entityId, contentType));
         }
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await navigationWork.RunPendingAsync();
     }
 }

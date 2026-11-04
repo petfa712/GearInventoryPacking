@@ -6,6 +6,7 @@ namespace GearInventoryPacking.UI.Packing;
 public partial class PackingPackPage : ContentPage, IQueryAttributable
 {
     private readonly PackingPackViewModel viewModel;
+    private readonly NavigationWorkQueue navigationWork = new();
 
     public PackingPackPage(PackingPackViewModel viewModel)
     {
@@ -18,8 +19,14 @@ public partial class PackingPackPage : ContentPage, IQueryAttributable
     {
         if (query.TryGetInt(NavigationKeys.EntityId, out var packingListId))
         {
-            _ = viewModel.LoadAsync(packingListId);
+            navigationWork.Enqueue(() => viewModel.LoadAsync(packingListId));
         }
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await navigationWork.RunPendingAsync();
     }
 
     protected override bool OnBackButtonPressed()
