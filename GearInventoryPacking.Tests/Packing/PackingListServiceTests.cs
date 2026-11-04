@@ -198,6 +198,34 @@ public class PackingListServiceTests
     }
 
     [Fact]
+    public async Task RemovingABagLinkedToARealContainer_TakesItsItemsBackOutToThePackingSpot()
+    {
+        await using var db = new SqliteTestDatabase();
+        var garage = await db.GivenLocationAsync("Garage");
+        var hallway = await db.GivenLocationAsync("Hallway");
+        var attic = await db.GivenLocationAsync("Attic");
+        var duffel = await db.GivenContainerAsync("Duffel bag", attic.Id);
+        var torch = await db.GivenItemAsync("Torch", garage.Id);
+
+        var list = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.ReplaceEntriesAsync(list.Id, [ItemSelection(torch)]);
+        var entry = Assert.Single((await db.Packing.GetPackingListByIdAsync(list.Id)).Entries);
+        await db.Packing.BeginGatheringAsync(list.Id, hallway.Id);
+        await db.Packing.MarkEntryGatheredAsync(entry.Id);
+        var bag = await db.Packing.AddPackingContainerAsync(list.Id, "Duffel", null, duffel.Id);
+        await db.Packing.PackEntryIntoContainerAsync(entry.Id, bag.Id);
+
+        await db.Packing.RemovePackingContainerAsync(bag.Id);
+
+        var unpackedTorch = await db.Items.GetItemByIdAsync(torch.Id);
+        Assert.Null(unpackedTorch.CurrentContainerId);
+        Assert.Equal(hallway.Id, unpackedTorch.CurrentStorageLocationId);
+        var unpackedEntry = Assert.Single((await db.Packing.GetPackingListByIdAsync(list.Id)).Entries);
+        Assert.Null(unpackedEntry.PackingContainerId);
+        Assert.Equal(PackingEntryStatus.Gathered, unpackedEntry.Status);
+    }
+
+    [Fact]
     public async Task DeletingAnItemUsedByAPackingList_KeepsTheEntryByNameOnly()
     {
         await using var db = new SqliteTestDatabase();

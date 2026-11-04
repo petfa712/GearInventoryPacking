@@ -370,36 +370,76 @@ namespace GearInventoryPacking.Application
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        // PackingContainer.ParentPackingContainerId is Restrict, so a container with
-        // children must be deleted deepest-descendant-first, same reasoning as the
-        // whole-list delete in PackingListRepository.
+        // Removing a bag puts everything packed in it back on the to-pack pile. Items that
+        // packing moved into a real container are taken back out to the packing spot.
         public async Task RemovePackingContainerAsync(int packingContainerId)
         {
-            await using var unitOfWork = unitOfWorkFactory.Create();
+            var (itemIdsToUnpack, packingSpotLocationId) = await FindItemsPackedIntoRealContainersAsync(packingContainerId).ConfigureAwait(false);
 
-            var container = await unitOfWork.PackingRepository.GetContainerWithTrackingByIdAsync(packingContainerId).ConfigureAwait(false)
-                ?? throw new PackingContainerNotFoundException($"Packing container with ID {packingContainerId} not found.");
-
-            var descendants = await unitOfWork.PackingRepository.GetContainerDescendantsWithTrackingByPathAsync(container.Path).ConfigureAwait(false);
-            var deepestDescendantsFirst = descendants
-                .Where(descendant => descendant.Id != container.Id)
-                .OrderByDescending(descendant => descendant.Path.Length);
-
-            var removedContainerIds = descendants.Select(descendant => descendant.Id).Append(container.Id).ToHashSet();
-            await ReturnEntriesToBePackedAsync(unitOfWork, container.PackingListId, removedContainerIds).ConfigureAwait(false);
-
-            foreach (var descendant in deepestDescendantsFirst)
+            // The physical moves run first, as in the other steps, so a failure never leaves
+            // an entry claiming its item is back at the packing spot when it isn't.
+            foreach (var itemId in itemIdsToUnpack)
             {
-                await unitOfWork.PackingRepository.DeleteContainerAsync(descendant.Id).ConfigureAwait(false);
+                await movementService.MoveContentAsync(itemId, InventoryContentType.Item, null, packingSpotLocationId).ConfigureAwait(false);
             }
 
-            await unitOfWork.PackingRepository.DeleteContainerAsync(container.Id).ConfigureAwait(false);
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var (bag, bagAndDescendants) = await LoadBagAndDescendantsAsync(unitOfWork, packingContainerId).ConfigureAwait(false);
+
+            var removedContainerIds = bagAndDescendants.Select(container => container.Id).ToHashSet();
+            await ReturnEntriesToBePackedAsync(unitOfWork, bag.PackingListId, removedContainerIds, packingSpotLocationId).ConfigureAwait(false);
+
+            // ParentPackingContainerId is Restrict, so children are deleted before parents.
+            foreach (var container in bagAndDescendants.OrderByDescending(container => container.Path.Length))
+            {
+                await unitOfWork.PackingRepository.DeleteContainerAsync(container.Id).ConfigureAwait(false);
+            }
+
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        // Whether an entry was gathered before it was packed isn't recorded, so entries
-        // from a removed bag go back to Pending rather than claiming to be gathered.
-        private static async Task ReturnEntriesToBePackedAsync(IUnitOfWork unitOfWork, int packingListId, HashSet<int> removedContainerIds)
+        // Only items still inside the real container their bag resolves to were moved there
+        // by packing; with no packing spot yet there is nowhere to take them back out to.
+        private async Task<(List<int> ItemIds, int? PackingSpotLocationId)> FindItemsPackedIntoRealContainersAsync(int packingContainerId)
+        {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var (bag, bagAndDescendants) = await LoadBagAndDescendantsAsync(unitOfWork, packingContainerId).ConfigureAwait(false);
+
+            var list = await unitOfWork.PackingRepository.GetPackingListByIdAsync(bag.PackingListId).ConfigureAwait(false)
+                ?? throw new PackingListNotFoundException($"Packing list with ID {bag.PackingListId} not found.");
+            if (list.PackingSpotLocationId == null) return ([], null);
+
+            var bagsById = bagAndDescendants.ToDictionary(container => container.Id);
+            var inventoryEntriesInBags = list.Entries
+                .Where(entry => entry.InventoryItemId.HasValue && entry.PackingContainerId.HasValue && bagsById.ContainsKey(entry.PackingContainerId.Value));
+
+            var itemIds = new List<int>();
+            foreach (var entry in inventoryEntriesInBags)
+            {
+                var realContainerId = await ResolveInventoryContainerIdAsync(unitOfWork, bagsById[entry.PackingContainerId!.Value]).ConfigureAwait(false);
+                var item = await unitOfWork.Repository.GetItemByIdAsync(entry.InventoryItemId!.Value).ConfigureAwait(false);
+
+                if (realContainerId.HasValue && item?.CurrentContainerId == realContainerId)
+                {
+                    itemIds.Add(item.Id);
+                }
+            }
+
+            return (itemIds, list.PackingSpotLocationId);
+        }
+
+        private static async Task<(PackingContainer Bag, List<PackingContainer> BagAndDescendants)> LoadBagAndDescendantsAsync(IUnitOfWork unitOfWork, int packingContainerId)
+        {
+            var bag = await unitOfWork.PackingRepository.GetContainerWithTrackingByIdAsync(packingContainerId).ConfigureAwait(false)
+                ?? throw new PackingContainerNotFoundException($"Packing container with ID {packingContainerId} not found.");
+
+            var bagAndDescendants = await unitOfWork.PackingRepository.GetContainerDescendantsWithTrackingByPathAsync(bag.Path).ConfigureAwait(false);
+            return (bag, bagAndDescendants);
+        }
+
+        // An entry back on the to-pack pile is Gathered if its item now sits at the packing
+        // spot, and Pending otherwise (packing-only entries are never gathered).
+        private static async Task ReturnEntriesToBePackedAsync(IUnitOfWork unitOfWork, int packingListId, HashSet<int> removedContainerIds, int? packingSpotLocationId)
         {
             var listEntries = await unitOfWork.PackingRepository.GetEntriesWithTrackingByPackingListIdAsync(packingListId).ConfigureAwait(false);
             var entriesInRemovedContainers = listEntries
@@ -409,10 +449,20 @@ namespace GearInventoryPacking.Application
             foreach (var entry in entriesInRemovedContainers)
             {
                 entry.PackingContainerId = null;
-                entry.Status = PackingEntryStatus.Pending;
+                entry.Status = await IsAtPackingSpotAsync(unitOfWork, entry, packingSpotLocationId).ConfigureAwait(false)
+                    ? PackingEntryStatus.Gathered
+                    : PackingEntryStatus.Pending;
             }
 
             await unitOfWork.PackingRepository.UpdateEntriesRangeAsync(entriesInRemovedContainers).ConfigureAwait(false);
+        }
+
+        private static async Task<bool> IsAtPackingSpotAsync(IUnitOfWork unitOfWork, PackingListEntry entry, int? packingSpotLocationId)
+        {
+            if (entry.InventoryItemId == null || packingSpotLocationId == null) return false;
+
+            var item = await unitOfWork.Repository.GetItemByIdAsync(entry.InventoryItemId.Value).ConfigureAwait(false);
+            return item != null && item.CurrentContainerId == null && item.CurrentStorageLocationId == packingSpotLocationId;
         }
 
         // =================================================================
