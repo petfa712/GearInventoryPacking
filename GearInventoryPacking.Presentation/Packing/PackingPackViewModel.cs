@@ -72,7 +72,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
                 AvailableStorageContainers = await containerService.GetContainerListAsync();
 
-                BuildContainerRows(list.Containers);
+                BuildContainerRows(list.Containers, list.Entries);
                 BuildContainerOptions(list.Containers);
 
                 UnpackedEntries.ReplaceAll(list.Entries
@@ -82,10 +82,13 @@ namespace GearInventoryPacking.Presentation.Packing
             }, UserMessages.Packing.FailedToLoadBags);
         }
 
-        private void BuildContainerRows(IEnumerable<PackingContainer> containers)
+        private void BuildContainerRows(IEnumerable<PackingContainer> containers, IEnumerable<PackingListEntry> entries)
         {
             var rows = InTreeOrder(containers)
-                .Select(container => new PackingContainerRow(container, MaterializedPath.DepthOf(container.Path)))
+                .Select(container => new PackingContainerRow(
+                    container,
+                    MaterializedPath.DepthOf(container.Path),
+                    entries.Where(entry => entry.PackingContainerId == container.Id).Select(entry => entry.DisplayName)))
                 .ToList();
 
             ContainerRows.ReplaceAll(rows);
