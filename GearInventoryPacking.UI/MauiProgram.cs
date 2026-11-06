@@ -150,7 +150,6 @@ namespace GearInventoryPacking.UI
             services.AddTransient<PackingListBrowserViewModel>();
             services.AddTransient<PackingSelectViewModel>();
             services.AddTransient<PackingGatherViewModel>();
-            services.AddTransient<PackingBagsViewModel>();
             services.AddTransient<PackingPackViewModel>();
             services.AddTransient<PackingReturnViewModel>();
 
@@ -171,7 +170,6 @@ namespace GearInventoryPacking.UI
             services.AddTransient<PackingListBrowserPage>();
             services.AddTransient<PackingSelectPage>();
             services.AddTransient<PackingGatherPage>();
-            services.AddTransient<PackingBagsPage>();
             services.AddTransient<PackingPackPage>();
             services.AddTransient<PackingReturnPage>();
         }

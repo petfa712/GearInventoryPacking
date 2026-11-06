@@ -2,68 +2,189 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:packing="clr-namespace:GearInventoryPacking.Presentation.Packing;assembly=GearInventoryPacking.Presentation"
-             xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Packing;assembly=GearInventoryPacking.Core"
+             xmlns:storage="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
              x:Class="GearInventoryPacking.UI.Packing.PackingPackPage"
              x:DataType="packing:PackingPackViewModel"
              Title="Pack"
              Style="{StaticResource BasePageStyle}"
              Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto, Auto, *, Auto">
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="BagTemplate" x:DataType="packing:PackingTreeBagRow">
+            <Grid Padding="15,5">
+                <Grid.GestureRecognizers>
+                    <DropGestureRecognizer AllowDrop="True"
+                                           DragOverCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DragOverCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DragOverCommandParameter="{Binding .}"
+                                           DragLeaveCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DragLeaveCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DragLeaveCommandParameter="{Binding .}"
+                                           DropCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DropCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DropCommandParameter="{Binding .}" />
+                </Grid.GestureRecognizers>
+
+                <Border Style="{StaticResource PackingBagCardStyle}"
+                        Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="12,10">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ToggleBagExpandedCommand, x:DataType=packing:PackingPackViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                                <DragGestureRecognizer CanDrag="{Binding CanBeDragged}"
+                                                       DragStartingCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=StartDragCommand, x:DataType=packing:PackingPackViewModel}"
+                                                       DragStartingCommandParameter="{Binding .}"
+                                                       DropCompletedCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=EndDragCommand, x:DataType=packing:PackingPackViewModel}" />
+                            </Grid.GestureRecognizers>
+                            <Label Grid.Column="0" Text="{Binding ExpandGlyph}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" />
+                                <Label Text="{Binding LinkedText}" Style="{StaticResource ListLocationTextStyle}" IsVisible="{Binding IsLinked}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource ListLocationTextStyle}" Padding="4,0" />
+
+                        <Label Grid.Column="2" Text="{Binding ActionsGlyph}" Style="{StaticResource ListTitleStyle}"
+                               WidthRequest="44" Padding="0,10" HorizontalTextAlignment="Center" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ShowBagActionsCommand, x:DataType=packing:PackingPackViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource DropTargetHighlightStyle}"
+                        Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}"
+                        IsVisible="{Binding IsDropTarget}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="EntryTemplate" x:DataType="packing:PackingTreeEntryRow">
+            <Grid Padding="15,0">
+                <Grid.GestureRecognizers>
+                    <DropGestureRecognizer AllowDrop="True"
+                                           DragOverCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DragOverCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DragOverCommandParameter="{Binding .}"
+                                           DragLeaveCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DragLeaveCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DragLeaveCommandParameter="{Binding .}"
+                                           DropCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=DropCommand, x:DataType=packing:PackingPackViewModel}"
+                                           DropCommandParameter="{Binding .}" />
+                </Grid.GestureRecognizers>
+
+                <BoxView Style="{StaticResource SelectedRowHighlightStyle}"
+                         Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}"
+                         IsVisible="{Binding IsSelected}" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}">
+                    <Grid Grid.Column="0">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=TogglePackedCommand, x:DataType=packing:PackingPackViewModel}"
+                                                  CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <CheckBox IsChecked="{Binding IsPacked, Mode=OneWay}" InputTransparent="True" />
+                    </Grid>
+
+                    <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}"
+                           VerticalOptions="Fill" VerticalTextAlignment="Center" Padding="0,12">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=TapEntryCommand, x:DataType=packing:PackingPackViewModel}"
+                                                  CommandParameter="{Binding .}" />
+                            <DragGestureRecognizer DragStartingCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=StartDragCommand, x:DataType=packing:PackingPackViewModel}"
+                                                   DragStartingCommandParameter="{Binding .}"
+                                                   DropCompletedCommand="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=EndDragCommand, x:DataType=packing:PackingPackViewModel}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+
+                <Border Style="{StaticResource DropTargetHighlightStyle}"
+                        Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}"
+                        IsVisible="{Binding IsDropTarget}" />
+            </Grid>
+        </DataTemplate>
+
+        <helpers:PackingTreeTemplateSelector x:Key="PackingTreeRowSelector"
+                                             BagTemplate="{StaticResource BagTemplate}"
+                                             EntryTemplate="{StaticResource EntryTemplate}" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *, Auto">
 
         <components:SearchHeaderView Grid.Row="0"
                                      Title="{Binding PackingListName, StringFormat='Pack - {0}'}"
                                      IsSearchVisible="False"
                                      SettingsCommand="{Binding ToggleSettingsCommand}" />
 
-        <components:TabSwitchView Grid.Row="1"
-                                  Margin="15,0,15,8"
-                                  FirstText="{Binding ToPackTabText}"
-                                  SecondText="{Binding BagsTabText}"
-                                  IsSecondSelected="{Binding IsBagsTabSelected}" />
-
-        <Grid Grid.Row="2"
-              IsVisible="{Binding IsBagsTabSelected, Converter={StaticResource InvertedBoolConverter}}"
-              Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
-
-            <Label Text="Everything is packed." Style="{StaticResource EmptyListLabel}" Margin="15"
-                   IsVisible="{Binding HasEntriesToPack, Converter={StaticResource InvertedBoolConverter}}" />
-
-            <CollectionView ItemsSource="{Binding UnpackedEntries}" SelectionMode="None" IsVisible="{Binding HasEntriesToPack}">
-                <CollectionView.Header>
-                    <Label Text="Tap an item to choose the bag it goes in." Style="{StaticResource ListLocationTextStyle}" Padding="15,4" />
-                </CollectionView.Header>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="model:PackingListEntry">
-                        <Grid ColumnDefinitions="*,Auto" Padding="15,12">
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=PackEntryCommand}"
-                                                      CommandParameter="{Binding .}" />
-                            </Grid.GestureRecognizers>
-                            <Label Grid.Column="0" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="Pack ›" Style="{StaticResource ListLocationTextStyle}" VerticalOptions="Center" />
-                        </Grid>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Padding="15,0,5,0">
+            <Label Grid.Column="0" Text="{Binding PackedSummary}" Style="{StaticResource InputLabelStyle}" />
+            <Button Grid.Column="1" Text="Select" Style="{StaticResource SaveActionStyle}"
+                    IsVisible="{Binding IsSelecting, Converter={StaticResource InvertedBoolConverter}}"
+                    Command="{Binding ToggleSelectingCommand}" />
+            <Button Grid.Column="1" Text="Done" Style="{StaticResource SaveActionStyle}"
+                    IsVisible="{Binding IsSelecting}"
+                    Command="{Binding ToggleSelectingCommand}" />
+            <Button Grid.Column="2" Text="+ Bag" Style="{StaticResource SaveActionStyle}"
+                    Command="{Binding ShowAddBagCommand}" />
         </Grid>
 
-        <components:PackingBagsEditorView Grid.Row="2"
-                                          IsVisible="{Binding IsBagsTabSelected}"
-                                          Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}" />
+        <components:DeferredContentView Grid.Row="2" IsShown="{Binding IsAddingBag}">
+            <DataTemplate x:DataType="packing:PackingPackViewModel">
+                <VerticalStackLayout Padding="15,0,15,8" Spacing="8">
+                    <Entry Placeholder="Bag name" Text="{Binding NewBagName}" />
+                    <Picker Title="Inside another bag (optional)"
+                            ItemsSource="{Binding ParentBagOptions}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=packing:PackingContainerOption}"
+                            SelectedItem="{Binding NewBagParent}" />
+                    <Picker Title="Link to an existing storage container (optional)"
+                            ItemsSource="{Binding AvailableStorageContainers}"
+                            ItemDisplayBinding="{Binding Name, x:DataType=storage:StorageContainer}"
+                            SelectedItem="{Binding NewBagLinkedStorageContainer}" />
+                    <Grid ColumnDefinitions="*,*">
+                        <Button Grid.Column="0" Text="Cancel" Style="{StaticResource CancelActionStyle}"
+                                Command="{Binding CloseAddBagFormCommand}" />
+                        <Button Grid.Column="1" Text="Add bag" Style="{StaticResource SaveActionStyle}"
+                                Command="{Binding AddBagCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </DataTemplate>
+        </components:DeferredContentView>
 
-        <components:PackingStepFooterView Grid.Row="3"
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Rows}"
+                        ItemTemplate="{StaticResource PackingTreeRowSelector}"
+                        SelectionMode="None"
+                        Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+            <CollectionView.Header>
+                <Label Text="{Binding HintText}" Style="{StaticResource ListLocationTextStyle}"
+                       LineBreakMode="WordWrap" Padding="15,0,15,6" />
+            </CollectionView.Header>
+        </CollectionView>
+
+        <components:PackingStepFooterView Grid.Row="4"
+                                          IsVisible="{Binding IsSelecting, Converter={StaticResource InvertedBoolConverter}}"
                                           StepLabel="Pack"
                                           ActionText="Start returning"
                                           BackCommand="{Binding GoBackCommand}"
                                           ActionCommand="{Binding StartReturningCommand}" />
 
-        <ActivityIndicator Grid.Row="0" Grid.RowSpan="4"
+        <Grid Grid.Row="4" Style="{StaticResource BottomBarContainerStyle}"
+              ColumnDefinitions="*,Auto,Auto" Padding="15,0"
+              IsVisible="{Binding IsSelecting}">
+            <Label Grid.Column="0" Text="{Binding SelectedCountText}" Style="{StaticResource ListLocationTextStyle}" />
+            <Button Grid.Column="1" Text="Put in bag" Style="{StaticResource SaveActionStyle}"
+                    IsEnabled="{Binding HasSelection}" Command="{Binding PlaceSelectedCommand}" />
+            <Button Grid.Column="2" Text="Tick packed" Style="{StaticResource SaveActionStyle}"
+                    IsEnabled="{Binding HasSelection}" Command="{Binding PackSelectedCommand}" />
+        </Grid>
+
+        <ActivityIndicator Grid.Row="0" Grid.RowSpan="5"
                        IsRunning="{Binding IsBusy}"
                        IsVisible="{Binding IsBusy}"
                        Style="{StaticResource PageBusyIndicatorStyle}" />
 
-        <components:SettingsTrayView Grid.Row="0" Grid.RowSpan="4"
+        <components:SettingsTrayView Grid.Row="0" Grid.RowSpan="5"
                                      IsOpen="{Binding IsSettingsOpen}"
                                      IsDetailPage="True" />
     </Grid>

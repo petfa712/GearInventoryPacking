@@ -64,7 +64,8 @@
             public const string UnplacedGroupName = "Unplaced";
             public const string GatheredGroupName = "Gathered";
             public const string ReturnedGroupName = "Returned";
-            public const string TopLevelBagOption = "(top level)";
+            public const string NotInABag = "Not in a bag";
+            public const string NotInsideAnotherBag = "Not inside another bag";
 
             public const string NewTripTitle = "New trip";
             public const string NewTripPrompt = "Name this trip";
@@ -77,14 +78,23 @@
             public const string ClearSelectionTitle = "Clear selection?";
             public static string ClearSelectionMessage(int selectedCount) => $"Remove all {selectedCount} item(s) from this list? Nothing is saved until you tap Save.";
 
-            public static string ToPackTab(int unpackedCount) => $"To pack ({unpackedCount})";
-            public static string BagsTab(int bagCount) => $"Bags ({bagCount})";
-            public static string ChooseBagTitle(string entryName) => $"Pack '{entryName}' into...";
+            public static string PackedSummary(int packedCount, int entryCount) => $"{packedCount} of {entryCount} packed";
+            public static string BagCount(int packedCount, int entryCount) => $"{packedCount}/{entryCount}";
+            public static string LinkedTo(string storageContainerName) => $"Linked to {storageContainerName}";
+            public const string PackHint = "Drag items onto a bag, or tap one to choose its bag. Tick items as they go in.";
+            public const string SelectHint = "Tap items to select them, or drag them all onto a bag at once.";
+            public static string SelectedCount(int selectedCount) => $"{selectedCount} selected";
+            public static string PlaceEntryTitle(string entryName) => $"Put '{entryName}' in...";
+            public static string PlaceSelectedTitle(int selectedCount) => $"Put {selectedCount} item(s) in...";
+            public static string PutBagInsideTitle(string bagName) => $"Put '{bagName}' inside...";
+            public const string PutInsideAnotherBagAction = "Put inside another bag";
+            public const string AddBagInsideAction = "Add a bag inside";
+            public const string RemoveBagAction = "Remove bag";
             public const string NoBagsYetTitle = "No bags yet";
-            public const string NoBagsYetMessage = "Add a bag first, then pack into it.";
+            public const string NoBagsYetMessage = "Add a bag with + Bag first.";
 
             public const string RemoveBagTitle = "Remove bag?";
-            public static string RemoveBagMessage(string bagName) => $"Remove '{bagName}' and anything nested inside it?";
+            public static string RemoveBagMessage(string bagName) => $"Remove '{bagName}' and the bags inside it? The items in them go back to \"{NotInABag}\".";
 
             public static string SelectionSaved(int selectedCount, string packingListName) => $"Saved {selectedCount} item(s) to {packingListName}";
 
@@ -98,9 +108,11 @@
             public const string FailedToStartGathering = "Failed to start gathering.";
             public const string FailedToMarkGathered = "Failed to mark the entry gathered.";
             public const string FailedToStartPacking = "Failed to advance to packing.";
-            public const string FailedToLoadBags = "Failed to load packing containers.";
-            public const string FailedToPackEntry = "Failed to pack the entry.";
+            public const string FailedToLoadBags = "Failed to load the bags.";
+            public const string FailedToPlaceEntry = "Failed to put the item in the bag.";
+            public const string FailedToMarkPacked = "Failed to tick the item.";
             public const string FailedToAddBag = "Failed to add the bag.";
+            public const string FailedToMoveBag = "Failed to move the bag.";
             public const string FailedToRemoveBag = "Failed to remove the bag.";
             public const string FailedToStartReturning = "Failed to advance to returning.";
             public const string FailedToLoadEntriesToReturn = "Failed to load entries to return.";

@@ -1,6 +1,8 @@
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Items;
+using GearInventoryPacking.Core.Domain.Packing;
+using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Tests.Fixtures;
 
@@ -82,7 +84,7 @@ public class PackingListServiceTests
         var linkedBag = await db.Packing.AddPackingContainerAsync(list.Id, "Linked bag", null, realBag.Id);
         var packingOnlyPouch = await db.Packing.AddPackingContainerAsync(list.Id, "Packing-only pouch", linkedBag.Id, null);
 
-        await db.Packing.PackEntryIntoContainerAsync(entry.Id, packingOnlyPouch.Id);
+        await PackAsync(db, entry.Id, packingOnlyPouch.Id);
 
         var reloadedTorch = await db.Items.GetItemByIdAsync(torch.Id);
         Assert.Equal(realBag.Id, reloadedTorch.CurrentContainerId);
@@ -104,7 +106,7 @@ public class PackingListServiceTests
 
         var packingOnlyBag = await db.Packing.AddPackingContainerAsync(list.Id, "Packing-only bag", null, null);
 
-        await db.Packing.PackEntryIntoContainerAsync(entry.Id, packingOnlyBag.Id);
+        await PackAsync(db, entry.Id, packingOnlyBag.Id);
 
         var reloadedTorch = await db.Items.GetItemByIdAsync(torch.Id);
         Assert.Null(reloadedTorch.CurrentContainerId);
@@ -124,7 +126,7 @@ public class PackingListServiceTests
     }
 
     [Fact]
-    public async Task PackingAnEntryIntoAContainerFromADifferentList_Throws()
+    public async Task PlacingAnEntryInAContainerFromADifferentList_Throws()
     {
         await using var db = new SqliteTestDatabase();
         var garage = await db.GivenLocationAsync("Garage");
@@ -139,7 +141,7 @@ public class PackingListServiceTests
         var listB = await db.Packing.CreatePackingListAsync("List B", PackingListStatus.Draft);
         var containerInListB = await db.Packing.AddPackingContainerAsync(listB.Id, "Bag", null, null);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.PackEntryIntoContainerAsync(entry.Id, containerInListB.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.PlaceEntryInContainerAsync(entry.Id, containerInListB.Id));
     }
 
     [Fact]
@@ -183,8 +185,8 @@ public class PackingListServiceTests
 
         var backpack = await db.Packing.AddPackingContainerAsync(list.Id, "Backpack", null, null);
         var pouch = await db.Packing.AddPackingContainerAsync(list.Id, "Pouch", backpack.Id, null);
-        await db.Packing.PackEntryIntoContainerAsync(entries.Single(entry => entry.InventoryItemId == torch.Id).Id, backpack.Id);
-        await db.Packing.PackEntryIntoContainerAsync(entries.Single(entry => entry.InventoryItemId == null).Id, pouch.Id);
+        await PackAsync(db, entries.Single(entry => entry.InventoryItemId == torch.Id).Id, backpack.Id);
+        await PackAsync(db, entries.Single(entry => entry.InventoryItemId == null).Id, pouch.Id);
 
         await db.Packing.RemovePackingContainerAsync(backpack.Id);
 
@@ -213,7 +215,7 @@ public class PackingListServiceTests
         await db.Packing.BeginGatheringAsync(list.Id, hallway.Id);
         await db.Packing.MarkEntryGatheredAsync(entry.Id);
         var bag = await db.Packing.AddPackingContainerAsync(list.Id, "Duffel", null, duffel.Id);
-        await db.Packing.PackEntryIntoContainerAsync(entry.Id, bag.Id);
+        await PackAsync(db, entry.Id, bag.Id);
 
         await db.Packing.RemovePackingContainerAsync(bag.Id);
 
@@ -346,6 +348,117 @@ public class PackingListServiceTests
         var reloadedTorch = await db.Items.GetItemByIdAsync(torch.Id);
         Assert.Equal(box.Id, reloadedTorch.CurrentContainerId);
         Assert.Equal(garage.Id, reloadedTorch.CurrentStorageLocationId);
+    }
+
+    [Fact]
+    public async Task PlacingAnEntryInABag_LeavesTheItemWhereItIsUntilItIsTicked()
+    {
+        await using var db = new SqliteTestDatabase();
+        var (trip, entry, duffel, hallway) = await GivenAGatheredTorchAndADuffelBagAsync(db);
+        var bag = await db.Packing.AddPackingContainerAsync(trip.Id, "Duffel", null, duffel.Id);
+
+        await db.Packing.PlaceEntryInContainerAsync(entry.Id, bag.Id);
+
+        var plannedEntry = Assert.Single((await db.Packing.GetPackingListByIdAsync(trip.Id)).Entries);
+        Assert.Equal(bag.Id, plannedEntry.PackingContainerId);
+        Assert.Equal(PackingEntryStatus.Gathered, plannedEntry.Status);
+        Assert.Equal(hallway.Id, (await db.Items.GetItemByIdAsync(entry.InventoryItemId!.Value)).CurrentStorageLocationId);
+
+        await db.Packing.SetEntryPackedAsync(entry.Id, true);
+
+        var packedTorch = await db.Items.GetItemByIdAsync(entry.InventoryItemId!.Value);
+        Assert.Equal(duffel.Id, packedTorch.CurrentContainerId);
+        Assert.Equal(PackingEntryStatus.Packed, Assert.Single((await db.Packing.GetPackingListByIdAsync(trip.Id)).Entries).Status);
+    }
+
+    [Fact]
+    public async Task UntickingAPackedEntry_TakesTheItemBackOutToThePackingSpotButKeepsItsBag()
+    {
+        await using var db = new SqliteTestDatabase();
+        var (trip, entry, duffel, hallway) = await GivenAGatheredTorchAndADuffelBagAsync(db);
+        var bag = await db.Packing.AddPackingContainerAsync(trip.Id, "Duffel", null, duffel.Id);
+        await PackAsync(db, entry.Id, bag.Id);
+
+        await db.Packing.SetEntryPackedAsync(entry.Id, false);
+
+        var unpackedTorch = await db.Items.GetItemByIdAsync(entry.InventoryItemId!.Value);
+        Assert.Null(unpackedTorch.CurrentContainerId);
+        Assert.Equal(hallway.Id, unpackedTorch.CurrentStorageLocationId);
+        var unpackedEntry = Assert.Single((await db.Packing.GetPackingListByIdAsync(trip.Id)).Entries);
+        Assert.Equal(bag.Id, unpackedEntry.PackingContainerId);
+        Assert.Equal(PackingEntryStatus.Gathered, unpackedEntry.Status);
+    }
+
+    [Fact]
+    public async Task PlacingAPackedEntryInAnotherBag_TakesTheItemAlong()
+    {
+        await using var db = new SqliteTestDatabase();
+        var (trip, entry, duffel, _) = await GivenAGatheredTorchAndADuffelBagAsync(db);
+        var backpack = await db.GivenContainerAsync("Backpack", (await db.GivenLocationAsync("Loft")).Id);
+        var duffelBag = await db.Packing.AddPackingContainerAsync(trip.Id, "Duffel", null, duffel.Id);
+        var backpackBag = await db.Packing.AddPackingContainerAsync(trip.Id, "Backpack", null, backpack.Id);
+        await PackAsync(db, entry.Id, duffelBag.Id);
+
+        await db.Packing.PlaceEntryInContainerAsync(entry.Id, backpackBag.Id);
+
+        Assert.Equal(backpack.Id, (await db.Items.GetItemByIdAsync(entry.InventoryItemId!.Value)).CurrentContainerId);
+        Assert.Equal(PackingEntryStatus.Packed, Assert.Single((await db.Packing.GetPackingListByIdAsync(trip.Id)).Entries).Status);
+    }
+
+    [Fact]
+    public async Task MovingABagIntoAnotherBag_RewritesItsPathsAndTakesItsPackedItemsAlong()
+    {
+        await using var db = new SqliteTestDatabase();
+        var (trip, entry, duffel, _) = await GivenAGatheredTorchAndADuffelBagAsync(db);
+        var backpack = await db.GivenContainerAsync("Backpack", (await db.GivenLocationAsync("Loft")).Id);
+        var duffelBag = await db.Packing.AddPackingContainerAsync(trip.Id, "Duffel", null, duffel.Id);
+        var backpackBag = await db.Packing.AddPackingContainerAsync(trip.Id, "Backpack", null, backpack.Id);
+        var pouch = await db.Packing.AddPackingContainerAsync(trip.Id, "Pouch", duffelBag.Id, null);
+        var innerPouch = await db.Packing.AddPackingContainerAsync(trip.Id, "Inner pouch", pouch.Id, null);
+        await PackAsync(db, entry.Id, innerPouch.Id);
+
+        await db.Packing.MovePackingContainerAsync(pouch.Id, backpackBag.Id);
+
+        var bags = (await db.Packing.GetPackingListByIdAsync(trip.Id)).Containers.ToDictionary(bag => bag.Id);
+        Assert.Equal(backpackBag.Id, bags[pouch.Id].ParentPackingContainerId);
+        Assert.Equal($"/{backpackBag.Id}/{pouch.Id}/", bags[pouch.Id].Path);
+        Assert.Equal($"/{backpackBag.Id}/{pouch.Id}/{innerPouch.Id}/", bags[innerPouch.Id].Path);
+        Assert.Equal(backpack.Id, (await db.Items.GetItemByIdAsync(entry.InventoryItemId!.Value)).CurrentContainerId);
+    }
+
+    [Fact]
+    public async Task MovingABagIntoABagInsideIt_Throws()
+    {
+        await using var db = new SqliteTestDatabase();
+        var trip = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        var backpack = await db.Packing.AddPackingContainerAsync(trip.Id, "Backpack", null, null);
+        var pouch = await db.Packing.AddPackingContainerAsync(trip.Id, "Pouch", backpack.Id, null);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.MovePackingContainerAsync(backpack.Id, pouch.Id));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.Packing.MovePackingContainerAsync(backpack.Id, backpack.Id));
+    }
+
+    private static async Task<(PackingList Trip, PackingListEntry Entry, StorageContainer Duffel, StorageLocation Hallway)> GivenAGatheredTorchAndADuffelBagAsync(SqliteTestDatabase db)
+    {
+        var garage = await db.GivenLocationAsync("Garage");
+        var hallway = await db.GivenLocationAsync("Hallway");
+        var attic = await db.GivenLocationAsync("Attic");
+        var duffel = await db.GivenContainerAsync("Duffel bag", attic.Id);
+        var torch = await db.GivenItemAsync("Torch", garage.Id);
+
+        var trip = await db.Packing.CreatePackingListAsync("Trip", PackingListStatus.Draft);
+        await db.Packing.ReplaceEntriesAsync(trip.Id, [ItemSelection(torch)]);
+        var entry = Assert.Single((await db.Packing.GetPackingListByIdAsync(trip.Id)).Entries);
+        await db.Packing.BeginGatheringAsync(trip.Id, hallway.Id);
+        await db.Packing.MarkEntryGatheredAsync(entry.Id);
+
+        return (trip, entry, duffel, hallway);
+    }
+
+    private static async Task PackAsync(SqliteTestDatabase db, int entryId, int bagId)
+    {
+        await db.Packing.PlaceEntryInContainerAsync(entryId, bagId);
+        await db.Packing.SetEntryPackedAsync(entryId, true);
     }
 
     private static PackingEntrySelectionDTO ItemSelection(Item item)

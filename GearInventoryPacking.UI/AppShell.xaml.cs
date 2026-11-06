@@ -26,7 +26,6 @@ namespace GearInventoryPacking.UI
             Routing.RegisterRoute(nameof(AddTagToGearPage), typeof(AddTagToGearPage));
             Routing.RegisterRoute(nameof(PackingSelectPage), typeof(PackingSelectPage));
             Routing.RegisterRoute(nameof(PackingGatherPage), typeof(PackingGatherPage));
-            Routing.RegisterRoute(nameof(PackingBagsPage), typeof(PackingBagsPage));
             Routing.RegisterRoute(nameof(PackingPackPage), typeof(PackingPackPage));
             Routing.RegisterRoute(nameof(PackingReturnPage), typeof(PackingReturnPage));
         }

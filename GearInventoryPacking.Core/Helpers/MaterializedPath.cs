@@ -11,6 +11,14 @@ namespace GearInventoryPacking.Core.Helpers
         public static int DepthOf(string containerPath)
             => ContainerIdsIn(containerPath).Length - 1;
 
+        // The container at ancestorPath itself counts as being inside it.
+        public static bool IsInside(string path, string ancestorPath)
+            => path.StartsWith(ancestorPath, StringComparison.Ordinal);
+
+        // A path moved from under oldPrefix to under newPrefix: /3/7/9/ from /3/7/ to /1/7/ is /1/7/9/.
+        public static string Rebase(string path, string oldPrefix, string newPrefix)
+            => string.Concat(newPrefix, path.AsSpan(oldPrefix.Length));
+
         // Every container directly after its parent, siblings in id order: /2/, /2/5/, /10/.
         public static IComparer<string> TreeOrder { get; } = Comparer<string>.Create(CompareInTreeOrder);
 

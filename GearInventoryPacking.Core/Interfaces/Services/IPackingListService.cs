@@ -31,7 +31,9 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         // STEP 3: PACK
         // =================================================================
         Task<PackingContainer> AddPackingContainerAsync(int packingListId, string displayName, int? parentPackingContainerId, int? storageContainerId);
-        Task PackEntryIntoContainerAsync(int entryId, int packingContainerId);
+        Task MovePackingContainerAsync(int packingContainerId, int? newParentPackingContainerId);
+        Task PlaceEntryInContainerAsync(int entryId, int? packingContainerId);
+        Task SetEntryPackedAsync(int entryId, bool isPacked);
         Task RemoveEntryAsync(int entryId);
         Task RemovePackingContainerAsync(int packingContainerId);
 

@@ -327,6 +327,27 @@
         <Setter Property="Shadow" Value="{x:Null}" />
     </Style>
 
+    <!-- PACKING BAG TREE -->
+    <Style x:Key="PackingBagCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+    </Style>
+
+    <Style x:Key="DropTargetHighlightStyle" TargetType="Border">
+        <Setter Property="Stroke" Value="{DynamicResource PrimaryColor}"/>
+        <Setter Property="StrokeThickness" Value="2"/>
+        <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+        <Setter Property="BackgroundColor" Value="Transparent"/>
+        <Setter Property="InputTransparent" Value="True"/>
+    </Style>
+
+    <Style x:Key="SelectedRowHighlightStyle" TargetType="BoxView">
+        <Setter Property="Color" Value="{DynamicResource PrimaryColor}"/>
+        <Setter Property="Opacity" Value="0.15"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="InputTransparent" Value="True"/>
+    </Style>
+
     <!-- #######  3.LIST RELATED STYLES ######## -->
 
     <!-- LIST FOOTER -->

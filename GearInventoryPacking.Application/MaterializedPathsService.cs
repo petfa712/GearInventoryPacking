@@ -3,6 +3,7 @@ using GearInventoryPacking.Core.Interfaces.Repos;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Helpers;
 
 namespace GearInventoryPacking.Application
 {
@@ -19,12 +20,12 @@ namespace GearInventoryPacking.Application
             {
                 if (isDefaultPath)
                 {
-                    c.DefaultPath = string.Concat(newPrefix, c.DefaultPath.AsSpan(oldPrefix.Length));
+                    c.DefaultPath = MaterializedPath.Rebase(c.DefaultPath, oldPrefix, newPrefix);
                     c.DefaultStorageLocationId = newLocationId;
                 }
                 else
                 {
-                    c.CurrentPath = string.Concat(newPrefix, c.CurrentPath.AsSpan(oldPrefix.Length));
+                    c.CurrentPath = MaterializedPath.Rebase(c.CurrentPath, oldPrefix, newPrefix);
                     c.CurrentStorageLocationId = newLocationId;
                 }
             }
@@ -33,12 +34,12 @@ namespace GearInventoryPacking.Application
             {
                 if (isDefaultPath)
                 {
-                    i.DefaultPath = string.Concat(newPrefix, i.DefaultPath.AsSpan(oldPrefix.Length));
+                    i.DefaultPath = MaterializedPath.Rebase(i.DefaultPath, oldPrefix, newPrefix);
                     i.DefaultStorageLocationId = newLocationId;
                 }
                 else
                 {
-                    i.CurrentPath = string.Concat(newPrefix, i.CurrentPath.AsSpan(oldPrefix.Length));
+                    i.CurrentPath = MaterializedPath.Rebase(i.CurrentPath, oldPrefix, newPrefix);
                     i.CurrentStorageLocationId = newLocationId;
                 }
             }
