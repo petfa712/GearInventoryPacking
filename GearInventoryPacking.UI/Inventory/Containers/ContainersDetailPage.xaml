@@ -8,6 +8,7 @@
              xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
              xmlns:enum="clr-namespace:GearInventoryPacking.Core.Domain.Enums;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:messages="clr-namespace:GearInventoryPacking.Presentation.Helpers;assembly=GearInventoryPacking.Presentation"
              x:Class="GearInventoryPacking.UI.Inventory.Containers.ContainersDetailPage"
              x:DataType="vm:ContainersDetailViewModel"
              Title="{Binding PageTitle}"
@@ -395,10 +396,19 @@
                                         SaveCommand="{Binding SaveCommand}" />
 
         <components:SpeedDialView Grid.Row="0" Grid.RowSpan="2"
-                          IsVisible="{Binding IsFabVisible}"
-                          AddContainerCommand="{Binding AddNewContainerCommand}"
-                          AddItemCommand="{Binding AddNewItemCommand}"
-                          BringExistingCommand="{Binding BringExistingCommand}" />
+                          IsVisible="{Binding IsFabVisible}">
+            <components:SpeedDialView.Actions>
+                <components:SpeedDialAction Text="{x:Static messages:UserMessages+SpeedDial.BringHere}"
+                                            Icon="{x:Static messages:UserMessages+SpeedDial.BringHereIcon}"
+                                            Command="{Binding BringExistingCommand}" />
+                <components:SpeedDialAction Text="{x:Static messages:UserMessages+SpeedDial.NewContainer}"
+                                            Icon="{x:Static messages:UserMessages+SpeedDial.NewContainerIcon}"
+                                            Command="{Binding AddNewContainerCommand}" />
+                <components:SpeedDialAction Text="{x:Static messages:UserMessages+SpeedDial.NewItem}"
+                                            Icon="{x:Static messages:UserMessages+SpeedDial.NewItemIcon}"
+                                            Command="{Binding AddNewItemCommand}" />
+            </components:SpeedDialView.Actions>
+        </components:SpeedDialView>
 
         <ActivityIndicator Grid.Row="0" Grid.RowSpan="2"
                            IsRunning="{Binding IsBusy}"

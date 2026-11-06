@@ -5,6 +5,7 @@
              xmlns:model="clr-namespace:GearInventoryPacking.Core.Domain.Packing;assembly=GearInventoryPacking.Core"
              xmlns:enums="clr-namespace:GearInventoryPacking.Core.Domain.Enums;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
+             xmlns:messages="clr-namespace:GearInventoryPacking.Presentation.Helpers;assembly=GearInventoryPacking.Presentation"
              x:Class="GearInventoryPacking.UI.Packing.PackingListBrowserPage"
              x:DataType="packing:PackingListBrowserViewModel"
              Title="Packing Lists"
@@ -68,24 +69,16 @@
                                              ActiveTab="Packing"
                                              HasBackArrow="False"/>
 
-            <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3"
-                                 HorizontalOptions="End" VerticalOptions="End"
-                                 Margin="0,0,20,110" Spacing="12">
-
-                <Border Style="{StaticResource FabMiniButtonBorderStyle}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding CreateTemplateCommand}" />
-                    </Border.GestureRecognizers>
-                    <Label Text="+ Template" Style="{StaticResource MiniFabLabelStyle}" HorizontalOptions="Center" />
-                </Border>
-
-                <Border Style="{StaticResource FabMiniButtonBorderStyle}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding CreateTripCommand}" />
-                    </Border.GestureRecognizers>
-                    <Label Text="+ Trip" Style="{StaticResource MiniFabLabelStyle}" HorizontalOptions="Center" />
-                </Border>
-            </VerticalStackLayout>
+            <components:SpeedDialView Grid.Row="0" Grid.RowSpan="3">
+                <components:SpeedDialView.Actions>
+                    <components:SpeedDialAction Text="{x:Static messages:UserMessages+SpeedDial.NewTemplate}"
+                                                Icon="{x:Static messages:UserMessages+SpeedDial.NewTemplateIcon}"
+                                                Command="{Binding CreateTemplateCommand}" />
+                    <components:SpeedDialAction Text="{x:Static messages:UserMessages+SpeedDial.NewTrip}"
+                                                Icon="{x:Static messages:UserMessages+SpeedDial.NewTripIcon}"
+                                                Command="{Binding CreateTripCommand}" />
+                </components:SpeedDialView.Actions>
+            </components:SpeedDialView>
 
             <ActivityIndicator Grid.Row="0" Grid.RowSpan="3"
                            IsRunning="{Binding IsBusy}"

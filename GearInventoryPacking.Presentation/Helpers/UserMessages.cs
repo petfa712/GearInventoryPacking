@@ -41,6 +41,22 @@
             return $"{EntityTypeName} not found.";
         }
 
+        public static class SpeedDial
+        {
+            public const string NewLocation = "New location";
+            public const string NewLocationIcon = "📍";
+            public const string NewContainer = "New container";
+            public const string NewContainerIcon = "📦";
+            public const string NewItem = "New item";
+            public const string NewItemIcon = "🥾";
+            public const string BringHere = "Bring here";
+            public const string BringHereIcon = "📥";
+            public const string NewTrip = "New trip";
+            public const string NewTripIcon = "🧳";
+            public const string NewTemplate = "New template";
+            public const string NewTemplateIcon = "📋";
+        }
+
         public static class Packing
         {
             public const string PackingListTypeName = "packing list";

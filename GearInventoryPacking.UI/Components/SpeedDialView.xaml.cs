@@ -1,26 +1,18 @@
-using System.Windows.Input;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 
 namespace GearInventoryPacking.UI.Components
 {
     public partial class SpeedDialView : ContentView
     {
+        private const uint AnimationDuration = 250;
+        private const double OpenedRotation = 135;
+        private const double ClosedRotation = 0;
+
         private CancellationTokenSource? cancellationTokenSource;
 
         public static readonly BindableProperty IsOpenedProperty =
             BindableProperty.Create(nameof(IsOpened), typeof(bool), typeof(SpeedDialView), false, propertyChanged: OnIsOpenedChanged);
-
-        public static readonly BindableProperty BringExistingCommandProperty =
-            BindableProperty.Create(nameof(BringExistingCommand), typeof(ICommand), typeof(SpeedDialView));
-
-        public static readonly BindableProperty AddItemCommandProperty =
-            BindableProperty.Create(nameof(AddItemCommand), typeof(ICommand), typeof(SpeedDialView));
-
-        public static readonly BindableProperty AddContainerCommandProperty =
-            BindableProperty.Create(nameof(AddContainerCommand), typeof(ICommand), typeof(SpeedDialView));
-
-        public static readonly BindableProperty AddLocationCommandProperty =
-            BindableProperty.Create(nameof(AddLocationCommand), typeof(ICommand), typeof(SpeedDialView));
-
 
         public bool IsOpened
         {
@@ -28,39 +20,42 @@ namespace GearInventoryPacking.UI.Components
             set => SetValue(IsOpenedProperty, value);
         }
 
-        public ICommand BringExistingCommand
-        {
-            get => (ICommand)GetValue(BringExistingCommandProperty);
-            set => SetValue(BringExistingCommandProperty, value);
-        }
-
-        public ICommand AddItemCommand
-        {
-            get => (ICommand)GetValue(AddItemCommandProperty);
-            set => SetValue(AddItemCommandProperty, value);
-        }
-
-        public ICommand AddContainerCommand
-        {
-            get => (ICommand)GetValue(AddContainerCommandProperty);
-            set => SetValue(AddContainerCommandProperty, value);
-        }
-
-
-        public ICommand AddLocationCommand
-        {
-            get => (ICommand)GetValue(AddLocationCommandProperty);
-            set => SetValue(AddLocationCommandProperty, value);
-        }
+        // Listed top to bottom, as they appear above the main button.
+        public ObservableCollection<SpeedDialAction> Actions { get; } = [];
 
         public SpeedDialView()
         {
             InitializeComponent();
+            Actions.CollectionChanged += OnActionsChanged;
+        }
+
+        // The actions aren't part of the visual tree, so they need the page's binding
+        // context passed on for their commands to bind.
+        protected override void OnBindingContextChanged()
+        {
+            base.OnBindingContextChanged();
+            foreach (var action in Actions)
+            {
+                SetInheritedBindingContext(action, BindingContext);
+            }
+        }
+
+        private void OnActionsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            foreach (var action in e.NewItems?.OfType<SpeedDialAction>() ?? [])
+            {
+                SetInheritedBindingContext(action, BindingContext);
+            }
         }
 
         private void OnToggleClicked(object sender, EventArgs e)
         {
             IsOpened = !IsOpened;
+        }
+
+        private void OnActionTapped(object? sender, TappedEventArgs e)
+        {
+            IsOpened = false;
         }
 
         private static async void OnIsOpenedChanged(BindableObject bindable, object oldValue, object newValue)
@@ -77,89 +72,90 @@ namespace GearInventoryPacking.UI.Components
             cancellationTokenSource = new CancellationTokenSource();
             var cancellationToken = cancellationTokenSource.Token;
 
-            if (MainFab == null || ContainerRow == null || ItemRow == null || BringRow == null || LocationRow == null)
-                return;
+            var rows = RowsNearestTheMainButtonFirst();
 
             MainFab.CancelAnimations();
-            ItemRow.CancelAnimations();
-            ContainerRow.CancelAnimations();
-            BringRow.CancelAnimations();
-            LocationRow.CancelAnimations();
-
-            uint duration = 250;
-            double rotation = opened ? 135 : 0;
-
-            ContainerRow.IsVisible = ItemRow.IsVisible = true;
-
-            var activeRows = new List<View>();
-            if (AddItemCommand != null) activeRows.Add(ItemRow);
-            if (AddContainerCommand != null) activeRows.Add(ContainerRow);
-            if (BringExistingCommand != null) activeRows.Add(BringRow);
-            if (AddLocationCommand != null) activeRows.Add(LocationRow);
+            foreach (var row in rows)
+            {
+                row.CancelAnimations();
+            }
 
             if (opened)
             {
-                foreach (var row in activeRows)
-                {
-                    row.Opacity = 0;
-                    row.Scale = 0.5;
-                    row.TranslationX = 30;
-                }
-
-                // 1. Rotate Main Button (+ to x) - starts now, runs alongside the row
-                // animations below.
-                var rotateTask = MainFab.RotateToAsync(rotation, duration, Easing.CubicInOut);
-                try
-                {
-                    await AnimateRow(ItemRow, duration, cancellationToken);
-                    await Task.Delay(5, cancellationToken);
-                    await AnimateRow(ContainerRow, duration, cancellationToken);
-                    await Task.Delay(5, cancellationToken);
-                    await Task.WhenAll(rotateTask, AnimateRow(BringRow, duration, cancellationToken), AnimateRow(LocationRow, duration, cancellationToken));
-                }
-                catch (OperationCanceledException) { /* Animation pivoted, ignore */ }
-                finally
-                {
-                    // RotateToAsync doesn't throw on cancellation (the next AnimateState
-                    // call's MainFab.CancelAnimations() just completes it early with a
-                    // bool result), so this is only about not leaving it unobserved on
-                    // the cancellation path above, not catching a new failure mode.
-                    if (!rotateTask.IsCompleted) await rotateTask;
-                }
+                await ExpandAsync(rows, cancellationToken);
             }
             else
             {
-                // 3. Reverse collapse, rotating the main button back (x to +)
-                await Task.WhenAll(
-                    MainFab.RotateToAsync(rotation, duration / 2, Easing.CubicInOut),
-
-                    ItemRow.FadeToAsync(0, duration / 2),
-                    ItemRow.ScaleToAsync(0.5, duration / 2),
-                    ItemRow.TranslateToAsync(30, 0, duration / 2),
-
-                    ContainerRow.FadeToAsync(0, duration / 2),
-                    ContainerRow.ScaleToAsync(0.5, duration / 2),
-                    ContainerRow.TranslateToAsync(30, 0, duration / 2),
-
-                    BringRow.FadeToAsync(0, duration / 2),
-                    BringRow.ScaleToAsync(0.5, duration / 2),
-                    BringRow.TranslateToAsync(30, 0, duration / 2),
-                    LocationRow.FadeToAsync(0, duration / 2),
-                    LocationRow.ScaleToAsync(0.5, duration / 2),
-                    LocationRow.TranslateToAsync(30, 0, duration / 2)
-                );
+                await CollapseAsync(rows);
             }
         }
 
-        private Task AnimateRow(View row, uint duration, CancellationToken token)
+        private List<View> RowsNearestTheMainButtonFirst()
+            => ActionRows.Children.OfType<View>().Reverse().ToList();
+
+        private async Task ExpandAsync(List<View> rows, CancellationToken cancellationToken)
         {
-            if (token.IsCancellationRequested || row == null) return Task.CompletedTask;
+            foreach (var row in rows)
+            {
+                row.IsVisible = true;
+                row.Opacity = 0;
+                row.Scale = 0.5;
+                row.TranslationX = 30;
+            }
+
+            // Rotates + to x alongside the rows fanning out one after another.
+            var rotateTask = MainFab.RotateToAsync(OpenedRotation, AnimationDuration, Easing.CubicInOut);
+            try
+            {
+                foreach (var row in rows)
+                {
+                    await AnimateRowIn(row, cancellationToken);
+                    await Task.Delay(5, cancellationToken);
+                }
+            }
+            catch (OperationCanceledException) { /* Animation pivoted, ignore */ }
+            finally
+            {
+                // RotateToAsync doesn't throw on cancellation (the next AnimateState
+                // call's MainFab.CancelAnimations() just completes it early with a
+                // bool result), so this is only about not leaving it unobserved on
+                // the cancellation path above, not catching a new failure mode.
+                if (!rotateTask.IsCompleted) await rotateTask;
+            }
+        }
+
+        private async Task CollapseAsync(List<View> rows)
+        {
+            var halfDuration = AnimationDuration / 2;
+            var animations = rows
+                .Select(row => AnimateRowOut(row, halfDuration))
+                .Append(MainFab.RotateToAsync(ClosedRotation, halfDuration, Easing.CubicInOut));
+
+            await Task.WhenAll(animations);
+
+            // Hidden rather than just transparent, so collapsed rows stop catching taps
+            // meant for the list underneath.
+            if (IsOpened) return;
+            foreach (var row in rows)
+            {
+                row.IsVisible = false;
+            }
+        }
+
+        private static Task AnimateRowIn(View row, CancellationToken cancellationToken)
+        {
+            if (cancellationToken.IsCancellationRequested) return Task.CompletedTask;
 
             return Task.WhenAll(
-                row.FadeToAsync(1, duration),
-                row.ScaleToAsync(1, duration, Easing.CubicOut),
-                row.TranslateToAsync(0, 0, duration, Easing.CubicOut)
-            );
+                row.FadeToAsync(1, AnimationDuration),
+                row.ScaleToAsync(1, AnimationDuration, Easing.CubicOut),
+                row.TranslateToAsync(0, 0, AnimationDuration, Easing.CubicOut));
         }
+
+        private static Task AnimateRowOut(View row, uint duration)
+            => Task.WhenAll(
+                row.FadeToAsync(0, duration),
+                row.ScaleToAsync(0.5, duration),
+                row.TranslateToAsync(30, 0, duration));
     }
 }
