@@ -23,6 +23,7 @@ using GearInventoryPacking.UI.Menus;
 using GearInventoryPacking.UI.Packing;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using Serilog.Events;
 
 namespace GearInventoryPacking.UI
 {
@@ -85,8 +86,11 @@ namespace GearInventoryPacking.UI
 
         private static void ConfigureLogging(MauiAppBuilder builder, string logPath)
         {
+            // EF Core's debug output is a dozen lines per query, written on the UI thread
+            // (SQLite queries run synchronously), which noticeably slowed page loads on Android.
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Debug()
+                .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
                 .WriteTo.Debug()
                 .WriteTo.File(
                     logPath,
