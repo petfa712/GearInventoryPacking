@@ -26,6 +26,7 @@ namespace GearInventoryPacking.UI.GUIServices
         private const string RoutePackingMenu = "//PackingMenu";
         private const string RoutePackingSelect = "PackingSelectPage";
         private const string RoutePackingGather = "PackingGatherPage";
+        private const string RoutePackingBags = "PackingBagsPage";
         private const string RoutePackingPack = "PackingPackPage";
         private const string RoutePackingReturn = "PackingReturnPage";
 
@@ -48,6 +49,11 @@ namespace GearInventoryPacking.UI.GUIServices
         public async Task GoToPackingGatherAsync(int packingListId)
         {
             await NavigateInternalAsync(RoutePackingGather, entityId: packingListId);
+        }
+
+        public async Task GoToPackingBagsAsync(int packingListId)
+        {
+            await NavigateInternalAsync(RoutePackingBags, entityId: packingListId);
         }
 
         public async Task GoToPackingPackAsync(int packingListId)

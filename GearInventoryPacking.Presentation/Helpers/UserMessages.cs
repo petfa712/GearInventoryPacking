@@ -74,6 +74,12 @@
             public const string NewTemplatePlaceholder = "Camping gear";
             public static string NewTripFromTemplatePrompt(string templateName) => $"Name this trip (from \"{templateName}\")";
 
+            public static string ToPackTab(int unpackedCount) => $"To pack ({unpackedCount})";
+            public static string BagsTab(int bagCount) => $"Bags ({bagCount})";
+            public static string ChooseBagTitle(string entryName) => $"Pack '{entryName}' into...";
+            public const string NoBagsYetTitle = "No bags yet";
+            public const string NoBagsYetMessage = "Add a bag first, then pack into it.";
+
             public const string RemoveBagTitle = "Remove bag?";
             public static string RemoveBagMessage(string bagName) => $"Remove '{bagName}' and anything nested inside it?";
 

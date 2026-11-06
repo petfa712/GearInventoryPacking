@@ -12,6 +12,7 @@ namespace GearInventoryPacking.Presentation.Services
         // --- Packing list steps ---
         Task GoToPackingSelectAsync(int packingListId);
         Task GoToPackingGatherAsync(int packingListId);
+        Task GoToPackingBagsAsync(int packingListId);
         Task GoToPackingPackAsync(int packingListId);
         Task GoToPackingReturnAsync(int packingListId);
 

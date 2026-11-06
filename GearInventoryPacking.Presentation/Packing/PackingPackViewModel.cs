@@ -2,10 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Packing;
-using GearInventoryPacking.Core.Domain.Storage;
-using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
-using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
 using GearInventoryPacking.Presentation.Helpers;
 using GearInventoryPacking.Presentation.Services;
@@ -25,141 +22,70 @@ namespace GearInventoryPacking.Presentation.Packing
         INavigationService navigationService,
         INotificationService notificationService,
         IMainThreadDispatcher dispatcher)
-        : AppViewModel(logger, dialogService, navigationService, notificationService, dispatcher)
+        : BasePackingBagsViewModel(packingListService, containerService, logger, dialogService, navigationService, notificationService, dispatcher)
     {
-        [ObservableProperty]
-        private int packingListId;
+        private bool hasChosenStartingTab;
 
         [ObservableProperty]
-        private string packingListName = string.Empty;
+        private BulkObservableCollection<PackingListEntry> unpackedEntries = [];
 
         [ObservableProperty]
-        private BulkObservableCollection<UnpackedEntryRow> unpackedEntries = [];
-
-        [ObservableProperty]
-        private BulkObservableCollection<PackingContainerRow> containerRows = [];
-
-        [ObservableProperty]
-        private List<PackingContainerOption> containerOptions = [];
-
-        [ObservableProperty]
-        private List<StorageContainer> availableStorageContainers = [];
-
-        [ObservableProperty]
-        private string newContainerName = string.Empty;
-
-        [ObservableProperty]
-        private PackingContainerOption? newContainerParent;
-
-        [ObservableProperty]
-        private StorageContainer? newContainerLinkedStorageContainer;
+        private bool isBagsTabSelected;
 
         public bool HasEntriesToPack => UnpackedEntries.Count > 0;
-        public bool HasBags => ContainerRows.Count > 0;
+        public string ToPackTabText => UserMessages.Packing.ToPackTab(UnpackedEntries.Count);
+        public string BagsTabText => UserMessages.Packing.BagsTab(ContainerRows.Count);
 
-        public async Task LoadAsync(int packingListId)
+        protected override void ShowEntries(IEnumerable<PackingListEntry> entries)
         {
-            PackingListId = packingListId;
-            await RefreshAsync();
+            UnpackedEntries.ReplaceAll(entries
+                .Where(entry => entry.Status != PackingEntryStatus.Packed && entry.Status != PackingEntryStatus.Returned));
+
+            OnPropertyChanged(nameof(HasEntriesToPack));
+            OnPropertyChanged(nameof(ToPackTabText));
+            OnPropertyChanged(nameof(BagsTabText));
+            OpenOnBagsTabWhenThereAreNoBags();
         }
 
-        private async Task RefreshAsync()
+        private void OpenOnBagsTabWhenThereAreNoBags()
         {
-            await SafeExecuteAsync(async () =>
-            {
-                var list = await packingListService.GetPackingListByIdAsync(PackingListId);
-                PackingListName = list.Name;
+            if (hasChosenStartingTab) return;
 
-                AvailableStorageContainers = await containerService.GetContainerListAsync();
-
-                BuildContainerRows(list.Containers, list.Entries);
-                BuildContainerOptions(list.Containers);
-
-                UnpackedEntries.ReplaceAll(list.Entries
-                    .Where(entry => entry.Status != PackingEntryStatus.Packed && entry.Status != PackingEntryStatus.Returned)
-                    .Select(entry => new UnpackedEntryRow(entry)));
-                OnPropertyChanged(nameof(HasEntriesToPack));
-            }, UserMessages.Packing.FailedToLoadBags);
-        }
-
-        private void BuildContainerRows(IEnumerable<PackingContainer> containers, IEnumerable<PackingListEntry> entries)
-        {
-            var rows = InTreeOrder(containers)
-                .Select(container => new PackingContainerRow(
-                    container,
-                    MaterializedPath.DepthOf(container.Path),
-                    entries.Where(entry => entry.PackingContainerId == container.Id).Select(entry => entry.DisplayName)))
-                .ToList();
-
-            ContainerRows.ReplaceAll(rows);
-            OnPropertyChanged(nameof(HasBags));
-        }
-
-        private void BuildContainerOptions(IEnumerable<PackingContainer> containers)
-        {
-            var options = new List<PackingContainerOption> { new(null, UserMessages.Packing.TopLevelBagOption) };
-            options.AddRange(InTreeOrder(containers)
-                .Select(container => new PackingContainerOption(container, PickerLabelFor(container))));
-
-            ContainerOptions = options;
-        }
-
-        private static IEnumerable<PackingContainer> InTreeOrder(IEnumerable<PackingContainer> containers)
-            => containers.OrderBy(container => container.Path, MaterializedPath.TreeOrder);
-
-        private static string PickerLabelFor(PackingContainer container)
-        {
-            var depth = MaterializedPath.DepthOf(container.Path);
-            return depth == 0 ? container.DisplayName : $"{new string('-', depth)} {container.DisplayName}";
+            IsBagsTabSelected = !HasBags;
+            hasChosenStartingTab = true;
         }
 
         [RelayCommand]
-        private async Task PackEntry(UnpackedEntryRow row)
+        private async Task PackEntry(PackingListEntry entry)
         {
-            if (row?.SelectedContainer?.Container == null) return;
+            if (entry == null) return;
+
+            var bag = await ChooseBagForAsync(entry);
+            if (bag?.Container == null) return;
 
             await SafeExecuteAsync(async () =>
             {
-                await packingListService.PackEntryIntoContainerAsync(row.Entry.Id, row.SelectedContainer.Container.Id);
+                await PackingListService.PackEntryIntoContainerAsync(entry.Id, bag.Container.Id);
             }, UserMessages.Packing.FailedToPackEntry);
 
             await RefreshAsync();
         }
 
-        [RelayCommand]
-        private async Task AddContainer()
+        private async Task<PackingContainerOption?> ChooseBagForAsync(PackingListEntry entry)
         {
-            if (string.IsNullOrWhiteSpace(NewContainerName)) return;
-
-            await SafeExecuteAsync(async () =>
+            var bags = BagOptions().ToList();
+            if (bags.Count == 0)
             {
-                await packingListService.AddPackingContainerAsync(
-                    PackingListId,
-                    NewContainerName.Trim(),
-                    NewContainerParent?.Container?.Id,
-                    NewContainerLinkedStorageContainer?.Id);
+                await DialogService.ShowAlertAsync(UserMessages.Packing.NoBagsYetTitle, UserMessages.Packing.NoBagsYetMessage);
+                IsBagsTabSelected = true;
+                return null;
+            }
 
-                NewContainerName = string.Empty;
-                NewContainerParent = null;
-                NewContainerLinkedStorageContainer = null;
-            }, UserMessages.Packing.FailedToAddBag);
+            var chosenLabel = await DialogService.ChooseAsync(
+                UserMessages.Packing.ChooseBagTitle(entry.DisplayName),
+                bags.Select(bag => bag.Label));
 
-            await RefreshAsync();
-        }
-
-        [RelayCommand]
-        private async Task RemoveContainer(PackingContainerRow row)
-        {
-            if (row == null) return;
-
-            if (!await DialogService.ConfirmAsync(UserMessages.Packing.RemoveBagTitle, UserMessages.Packing.RemoveBagMessage(row.DisplayName))) return;
-
-            await SafeExecuteAsync(async () =>
-            {
-                await packingListService.RemovePackingContainerAsync(row.Container.Id);
-            }, UserMessages.Packing.FailedToRemoveBag);
-
-            await RefreshAsync();
+            return bags.FirstOrDefault(bag => bag.Label == chosenLabel);
         }
 
         [RelayCommand]
@@ -167,7 +93,7 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             await SafeExecuteAsync(async () =>
             {
-                await packingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Returning);
+                await PackingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Returning);
                 await NavigationService.GoToPackingReturnAsync(PackingListId);
             }, UserMessages.Packing.FailedToStartReturning);
         }

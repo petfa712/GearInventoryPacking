@@ -99,7 +99,7 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(async () =>
             {
                 await packingListService.AdvanceStatusAsync(PackingListId, PackingListStatus.Packing);
-                await NavigationService.GoToPackingPackAsync(PackingListId);
+                await NavigationService.GoToPackingBagsAsync(PackingListId);
             }, UserMessages.Packing.FailedToStartPacking);
         }
     }

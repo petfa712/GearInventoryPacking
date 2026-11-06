@@ -19,6 +19,13 @@ namespace GearInventoryPacking.UI.GUIServices
             return Shell.Current.DisplayPromptAsync(title, message, accept, cancel, placeholder, initialValue: initialValue);
         }
 
+        // Null when the user cancels or taps outside the sheet.
+        public async Task<string?> ChooseAsync(string title, IEnumerable<string> options, string cancel = "Cancel")
+        {
+            var choice = await Shell.Current.DisplayActionSheetAsync(title, cancel, null, [.. options]);
+            return choice == cancel ? null : choice;
+        }
+
         public Task<bool> ReturnContainerToHomeAsync(string entityname, string defaultPath)
         {
             return Shell.Current.DisplayAlertAsync("Return Home?", $"Move '{entityname}' and any content back to its default location '{defaultPath}'.", "Yes", "No");
