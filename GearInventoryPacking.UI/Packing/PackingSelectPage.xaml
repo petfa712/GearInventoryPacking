@@ -17,17 +17,17 @@
                                  SettingsCommand="{Binding ToggleSettingsCommand}"/>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto" Padding="15,0" ColumnSpacing="8">
-            <Picker Grid.Column="0"
-                    Title="Any tag"
-                    ItemsSource="{Binding AvailableTags}"
-                    ItemDisplayBinding="{Binding Name}"
-                    SelectedItem="{Binding TagFilter}" />
+            <components:TagFilterView Grid.Column="0"
+                                      VerticalOptions="Start"
+                                      BindingContext="{Binding TagFilter}" />
             <Picker Grid.Column="1"
+                    VerticalOptions="Start"
                     Title="Any location"
                     ItemsSource="{Binding AvailableLocations}"
                     ItemDisplayBinding="{Binding Name}"
                     SelectedItem="{Binding LocationFilter}" />
             <Button Grid.Column="2"
+                    VerticalOptions="Start"
                     Text="Clear"
                     Style="{StaticResource BottomBarActionStyle}"
                     Command="{Binding ClearFiltersCommand}" />

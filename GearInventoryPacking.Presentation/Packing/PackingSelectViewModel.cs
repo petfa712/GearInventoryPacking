@@ -39,9 +39,6 @@ namespace GearInventoryPacking.Presentation.Packing
         private string searchText = string.Empty;
 
         [ObservableProperty]
-        private TagDTO? tagFilter;
-
-        [ObservableProperty]
         private StorageLocation? locationFilter;
 
         [ObservableProperty]
@@ -51,10 +48,9 @@ namespace GearInventoryPacking.Presentation.Packing
         private BulkObservableCollection<PackingOnlyRow> packingOnlyEntries = [];
 
         [ObservableProperty]
-        private List<TagDTO> availableTags = [];
-
-        [ObservableProperty]
         private List<StorageLocation> availableLocations = [];
+
+        public TagFilterViewModel TagFilter { get; } = new();
 
         [ObservableProperty]
         private string newPackingOnlyName = string.Empty;
@@ -72,8 +68,9 @@ namespace GearInventoryPacking.Presentation.Packing
                 isTemplate = list.Status == PackingListStatus.Template;
 
                 var items = await itemService.GetAllItemsAsync();
-                AvailableTags = await itemService.GetAllTagsAsync();
-                AvailableLocations = await locationService.GetLocationListAsync();
+                TagFilter.Initialize(await itemService.GetAllTagsAsync(), onSelectedTagChanged: ApplyFilter);
+                var locations = await locationService.GetLocationListAsync();
+                AvailableLocations = [.. locations.OrderBy(location => location.Name, StringComparer.CurrentCultureIgnoreCase)];
 
                 var selectedItemIds = list.Entries
                     .Where(entry => entry.InventoryItemId.HasValue)
@@ -94,16 +91,16 @@ namespace GearInventoryPacking.Presentation.Packing
         }
 
         partial void OnSearchTextChanged(string value) => ApplyFilter();
-        partial void OnTagFilterChanged(TagDTO? value) => ApplyFilter();
         partial void OnLocationFilterChanged(StorageLocation? value) => ApplyFilter();
 
         private void ApplyFilter()
         {
             var term = SearchText?.Trim() ?? string.Empty;
+            var tag = TagFilter.SelectedTag;
 
             var matches = allItemRows.Where(row =>
                 (string.IsNullOrEmpty(term) || row.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
-                && (TagFilter == null || row.TagNames.Contains(TagFilter.Name))
+                && (tag == null || row.TagNames.Contains(tag.Name))
                 && (LocationFilter == null || row.LocationName == LocationFilter.Name));
 
             FilteredItemRows.ReplaceAll(matches);
@@ -120,7 +117,7 @@ namespace GearInventoryPacking.Presentation.Packing
         [RelayCommand]
         private void ClearFilters()
         {
-            TagFilter = null;
+            TagFilter.Clear();
             LocationFilter = null;
             SearchText = string.Empty;
         }

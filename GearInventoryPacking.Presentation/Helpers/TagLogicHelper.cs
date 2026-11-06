@@ -74,8 +74,7 @@ namespace GearInventoryPacking.Presentation.Helpers
                 return;
             }
 
-            var matches = allGlobalTags
-                .Where(t => t.Name.Contains(value, StringComparison.OrdinalIgnoreCase))
+            var matches = TagSearch.Matching(allGlobalTags, value)
                 .Where(t => !Tags.Any(existing => existing.Id == t.Id))
                 .Take(5);
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GearInventoryPacking.Presentation.Components;assembly=GearInventoryPacking.Presentation"
+             xmlns:dto="clr-namespace:GearInventoryPacking.Core.DataTransferObjects;assembly=GearInventoryPacking.Core"
+             x:Class="GearInventoryPacking.UI.Components.TagFilterView"
+             x:DataType="vm:TagFilterViewModel">
+
+    <VerticalStackLayout Spacing="2">
+
+        <Entry Placeholder="Any tag"
+               Text="{Binding SearchText}"
+               IsVisible="{Binding HasSelectedTag, Converter={StaticResource InvertedBoolConverter}}" />
+
+        <Grid HorizontalOptions="Start"
+              VerticalOptions="Center"
+              IsVisible="{Binding HasSelectedTag}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ClearCommand}" />
+            </Grid.GestureRecognizers>
+            <Border BindingContext="{Binding SelectedTag}" Style="{StaticResource TagChipBorderLarge}">
+                <HorizontalStackLayout x:DataType="dto:TagDTO">
+                    <Label Text="{Binding Name}" Style="{StaticResource TagChipLabelLarge}" />
+                    <Label Text=" ✕" TextColor="{DynamicResource TextPrimaryColor}" FontSize="11" FontAttributes="Bold" Margin="4,0,0,0" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+
+        <Border BackgroundColor="{DynamicResource CardBackgroundColor}"
+                Stroke="{DynamicResource BorderColor}"
+                StrokeThickness="1"
+                MaximumHeightRequest="200"
+                IsVisible="{Binding ShowSuggestions}">
+            <CollectionView ItemsSource="{Binding Suggestions}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:TagDTO">
+                        <Grid Padding="10" BackgroundColor="Transparent">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TagFilterViewModel}}, Path=SelectCommand, x:DataType=vm:TagFilterViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="8">
+                                <BoxView Style="{StaticResource TagBox}" />
+                                <Label Text="{Binding Name}" TextColor="{DynamicResource TextPrimaryColor}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>
