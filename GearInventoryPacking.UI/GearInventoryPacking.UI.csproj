@@ -57,6 +57,8 @@
 		<AndroidSigningStorePass>518442</AndroidSigningStorePass>
 		<AndroidSigningKeyAlias>loadout</AndroidSigningKeyAlias>
 		<AndroidSigningKeyPass>518442</AndroidSigningKeyPass>
+		<RunAOTCompilation>true</RunAOTCompilation>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
 	</PropertyGroup>
 
 	<ItemGroup>
