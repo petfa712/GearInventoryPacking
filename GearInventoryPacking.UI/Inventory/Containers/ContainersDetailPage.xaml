@@ -115,7 +115,9 @@
                     </VerticalStackLayout>
                     
 
-                    <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
+                    <components:DeferredContentView IsShown="{Binding IsEditing}">
+                    <DataTemplate x:DataType="vm:ContainersDetailViewModel">
+                    <VerticalStackLayout Spacing="20">
 
                         <VerticalStackLayout Spacing="5">
                             <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
@@ -307,6 +309,8 @@
                         IsEditing="True" />
 
                     </VerticalStackLayout>
+                    </DataTemplate>
+                    </components:DeferredContentView>
 
 
                     <Border IsVisible="{Binding IsNotEditing}"

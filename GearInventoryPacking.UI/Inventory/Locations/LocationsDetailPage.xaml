@@ -135,7 +135,9 @@
                           IsVisible="{Binding IsListEmpty}"
                           HorizontalOptions="Center"/>
 
-                    <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
+                    <components:DeferredContentView IsShown="{Binding IsEditing}">
+                    <DataTemplate x:DataType="vm:LocationsDetailViewModel">
+                    <VerticalStackLayout Spacing="20">
                         <VerticalStackLayout Spacing="5">
                             <HorizontalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
                                 <Label Text="Name" Style="{StaticResource ListSubtitleStyle}" FontAttributes="Bold"/>
@@ -164,6 +166,8 @@
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
+                    </DataTemplate>
+                    </components:DeferredContentView>
                 </VerticalStackLayout>
             </CollectionView.Header>
 

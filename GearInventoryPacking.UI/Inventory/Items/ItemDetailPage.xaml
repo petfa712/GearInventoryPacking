@@ -104,7 +104,9 @@
                         </VerticalStackLayout>
                     </VerticalStackLayout>
 
-                    <VerticalStackLayout Spacing="20" IsVisible="{Binding IsEditing}">
+                    <components:DeferredContentView IsShown="{Binding IsEditing}">
+                    <DataTemplate x:DataType="vm:ItemDetailViewModel">
+                    <VerticalStackLayout Spacing="20">
 
                         <VerticalStackLayout Spacing="5">
                             <HorizontalStackLayout Spacing="2">
@@ -248,6 +250,8 @@
                         </VerticalStackLayout>
 
                     </VerticalStackLayout>
+                    </DataTemplate>
+                    </components:DeferredContentView>
                 </VerticalStackLayout>
                 <BoxView Style="{StaticResource ListFooterSpacerTemplate}"/>
             </VerticalStackLayout>
