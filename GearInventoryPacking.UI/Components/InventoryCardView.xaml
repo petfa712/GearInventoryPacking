@@ -65,20 +65,17 @@
                        VerticalOptions="Center" IsVisible="{Binding ShowNavigationArrow}"/>
             </Grid>
         </ControlTemplate>
-    </ContentView.Resources>
 
-    <Grid Style="{StaticResource ListItemWrapperStyle}">
-
-        <Grid IsVisible="{OnPlatform Android=True, iOS=True, Default=False}">
-            <Border Style="{StaticResource OuterCardStyle}">
-                    <SwipeView IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
-                       IsEnabled="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
-                       BackgroundColor="Transparent">
+        <!-- One of the three card templates below is applied per card (see ShowCardTemplate). -->
+        <ControlTemplate x:Key="SwipeCardTemplate">
+            <Grid Style="{StaticResource ListItemWrapperStyle}">
+                <Border Style="{StaticResource OuterCardStyle}">
+                    <SwipeView BackgroundColor="Transparent">
 
                         <SwipeView.LeftItems>
                             <SwipeItems Mode="Reveal">
-                                <SwipeItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                   BackgroundColor="{Binding LeftSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+                                <SwipeItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                   BackgroundColor="{Binding LeftSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                    Command="{Binding LeftSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                    CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
                             </SwipeItems>
@@ -87,53 +84,60 @@
                         <SwipeView.RightItems>
                             <SwipeItems Mode="Reveal">
                                 <SwipeItem Text="{Binding RightSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
-                                       BackgroundColor="{Binding RightSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+                                       BackgroundColor="{Binding RightSwipeColor, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                        Command="{Binding RightSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
-                                       CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"             
+                                       CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                        IsVisible="{Binding IsRightSwipeVisible, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"/>
                             </SwipeItems>
                         </SwipeView.RightItems>
 
                         <Border Style="{StaticResource InnerCardStyle}">
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+                                <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                               CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
                             </Border.GestureRecognizers>
                             <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
                         </Border>
                     </SwipeView>
-                    </Border>
+                </Border>
+            </Grid>
+        </ControlTemplate>
 
-                    <Border Style="{StaticResource CardStyle}"
-                    IsVisible="{Binding IsSwipeEnabled, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}, Converter={StaticResource InvertedBoolConverter}}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
+        <ControlTemplate x:Key="PlainCardTemplate">
+            <Grid Style="{StaticResource ListItemWrapperStyle}">
+                <Border Style="{StaticResource CardStyle}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                              CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
+                    </Border.GestureRecognizers>
+                    <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
+                </Border>
+            </Grid>
+        </ControlTemplate>
+
+        <ControlTemplate x:Key="DesktopCardTemplate">
+            <Grid Style="{StaticResource ListItemWrapperStyle}">
+                <Border Style="{StaticResource CardStyle}">
+
+                    <FlyoutBase.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                        Command="{Binding LeftSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                        CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
+
+                            <MenuFlyoutItem Text="Delete"
+                                        Command="{Binding RightSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
+                                        CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
+                        </MenuFlyout>
+                    </FlyoutBase.ContextFlyout>
+
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}"
                                           CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-                        </Border.GestureRecognizers>
-                        <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
-                    </Border>
-        </Grid>
-
-        <Border IsVisible="{OnPlatform WinUI=True, MacCatalyst=True, Default=False}" 
-            Style="{StaticResource CardStyle}">
-
-            <FlyoutBase.ContextFlyout>
-                <MenuFlyout>
-                    <MenuFlyoutItem Text="{Binding LeftSwipeText, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                Command="{Binding LeftSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-
-                    <MenuFlyoutItem Text="Delete" 
-                                Command="{Binding RightSwipeCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-                </MenuFlyout>
-            </FlyoutBase.ContextFlyout>
-
-            <Border.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding TapCommand, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" 
-                                  CommandParameter="{Binding BindingContext, Source={RelativeSource AncestorType={x:Type components:InventoryCardView}}}" />
-            </Border.GestureRecognizers>
-            <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
-        </Border>
-    </Grid>
+                    </Border.GestureRecognizers>
+                    <ContentView ControlTemplate="{StaticResource CardContentTemplate}" />
+                </Border>
+            </Grid>
+        </ControlTemplate>
+    </ContentView.Resources>
 </ContentView>

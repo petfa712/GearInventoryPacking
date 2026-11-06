@@ -14,7 +14,8 @@ public partial class InventoryCardView : ContentView
 
     // --- UI Toggles ---
     public static readonly BindableProperty ShowNavigationArrowProperty = BindableProperty.Create(nameof(ShowNavigationArrow), typeof(bool), typeof(InventoryCardView), true);
-    public static readonly BindableProperty IsSwipeEnabledProperty = BindableProperty.Create(nameof(IsSwipeEnabled), typeof(bool), typeof(InventoryCardView), true);
+    public static readonly BindableProperty IsSwipeEnabledProperty = BindableProperty.Create(nameof(IsSwipeEnabled), typeof(bool), typeof(InventoryCardView), true,
+        propertyChanged: (bindable, oldValue, newValue) => ((InventoryCardView)bindable).ShowCardTemplate());
     public static readonly BindableProperty IsRightSwipeVisibleProperty = BindableProperty.Create(nameof(IsRightSwipeVisible), typeof(bool), typeof(InventoryCardView), true);
     public static readonly BindableProperty ContentMarginProperty = BindableProperty.Create(nameof(ContentMargin), typeof(Thickness), typeof(InventoryCardView), new Thickness(15, 0, 0, 0));
 
@@ -61,4 +62,27 @@ public partial class InventoryCardView : ContentView
         InitializeComponent();
         this.SetDynamicResource(RightSwipeColorProperty, "DangerColor");
     }
+
+    protected override void OnParentSet()
+    {
+        base.OnParentSet();
+        ShowCardTemplate();
+    }
+
+    // Only the card variant in use is built. Hidden variants cost as much to build as a
+    // visible one, which made lists and container pages slow to open on Android.
+    private void ShowCardTemplate()
+    {
+        if (Parent == null) return;
+
+        var templateKey = IsDesktop ? "DesktopCardTemplate"
+            : IsSwipeEnabled ? "SwipeCardTemplate"
+            : "PlainCardTemplate";
+        var template = (ControlTemplate)Resources[templateKey];
+
+        if (ControlTemplate != template) ControlTemplate = template;
+    }
+
+    private static bool IsDesktop =>
+        DeviceInfo.Platform == DevicePlatform.WinUI || DeviceInfo.Platform == DevicePlatform.MacCatalyst;
 }
