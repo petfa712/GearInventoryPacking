@@ -82,40 +82,28 @@
                             <Border Grid.Column="{Binding IsMissingTabActive, Converter={StaticResource BoolToIntConverter}}"
                                     Style="{StaticResource TabPillStyle}"/>
 
-                            <Label Grid.Column="0" Text="Contents" Style="{StaticResource TabLabelStyle}">
-                                <Label.GestureRecognizers>
+                            <components:TabLabel Grid.Column="0" Text="Contents" Style="{StaticResource TabLabelStyle}"
+                                                 IsSelected="{Binding IsMissingTabActive, Converter={StaticResource InvertedBoolConverter}}">
+                                <components:TabLabel.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Contents"/>
-                                </Label.GestureRecognizers>
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                                </components:TabLabel.GestureRecognizers>
+                            </components:TabLabel>
 
                                 <HorizontalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="Center" VerticalOptions="Center">
-                                    <Label Text="Missing" Style="{StaticResource TabLabelStyle}">
-                                        <Label.GestureRecognizers>
+                                    <components:TabLabel Text="Missing" Style="{StaticResource TabLabelStyle}"
+                                                         IsSelected="{Binding IsMissingTabActive}">
+                                        <components:TabLabel.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding SwitchTabCommand}" CommandParameter="Missing"/>
-                                        </Label.GestureRecognizers>
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="True">
-                                                <Setter Property="TextColor" Value="{DynamicResource TextInverseColor}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding IsMissingTabActive}" Value="False">
-                                                <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="False">
+                                        </components:TabLabel.GestureRecognizers>
+                                        <components:TabLabel.Triggers>
+                                            <DataTrigger TargetType="components:TabLabel" Binding="{Binding HasMissingContent}" Value="False">
                                                 <Setter Property="Opacity" Value="0.5" />
                                             </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding HasMissingContent}" Value="True">
+                                            <DataTrigger TargetType="components:TabLabel" Binding="{Binding HasMissingContent}" Value="True">
                                                 <Setter Property="Opacity" Value="1" />
                                             </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
+                                        </components:TabLabel.Triggers>
+                                    </components:TabLabel>
 
                                     <Path Style="{StaticResource WarningPathStyle}"
                                           HeightRequest="14"

@@ -298,8 +298,9 @@
         <Setter Property="VerticalOptions" Value="Fill" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
         <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontAttributes" Value="Bold" />
-        <Setter Property="TextColor" Value="{DynamicResource TextSecondaryColor}" />
     </Style>
 
     <!-- CARD STYLE (Material Surface) -->
