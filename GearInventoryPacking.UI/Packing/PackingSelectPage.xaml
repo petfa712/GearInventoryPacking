@@ -33,15 +33,37 @@
                     Command="{Binding ClearFiltersCommand}" />
         </Grid>
 
-        <Label Grid.Row="2"
-               Text="{Binding SelectedCount, StringFormat='{0} selected'}"
-               Style="{StaticResource ListLocationTextStyle}"
-               Padding="15,4" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" Padding="15,0" ColumnSpacing="4">
+            <Label Grid.Column="0"
+                   Text="{Binding SelectedCount, StringFormat='{0} selected'}"
+                   Style="{StaticResource ListLocationTextStyle}"
+                   VerticalOptions="Center" />
+            <Label Grid.Column="1"
+                   Text="Selected only"
+                   Style="{StaticResource ListLocationTextStyle}"
+                   VerticalOptions="Center" />
+            <Switch Grid.Column="2"
+                    IsToggled="{Binding ShowSelectedOnly}"
+                    VerticalOptions="Center" />
+            <Button Grid.Column="3"
+                    Text="Clear selection"
+                    Style="{StaticResource CancelActionStyle}"
+                    IsEnabled="{Binding HasSelection}"
+                    Command="{Binding ClearSelectionCommand}" />
+        </Grid>
 
         <CollectionView Grid.Row="3"
                     ItemsSource="{Binding FilteredItemRows}"
                     SelectionMode="None"
                     Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
+
+            <!-- Removing the header, rather than hiding its content, is what lets Android
+                 give the space back so search results start at the top. -->
+            <CollectionView.Triggers>
+                <DataTrigger TargetType="CollectionView" Binding="{Binding IsPackingOnlySectionVisible}" Value="False">
+                    <Setter Property="Header" Value="{x:Null}" />
+                </DataTrigger>
+            </CollectionView.Triggers>
 
             <CollectionView.Header>
                 <VerticalStackLayout Padding="15,8" Spacing="8">

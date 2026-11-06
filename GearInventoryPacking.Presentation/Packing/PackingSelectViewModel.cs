@@ -55,7 +55,17 @@ namespace GearInventoryPacking.Presentation.Packing
         [ObservableProperty]
         private string newPackingOnlyName = string.Empty;
 
+        [ObservableProperty]
+        private bool showSelectedOnly;
+
         public int SelectedCount => allItemRows.Count(row => row.IsSelected) + PackingOnlyEntries.Count;
+        public bool HasSelection => SelectedCount > 0;
+
+        // Hidden while searching or filtering, so matching gear starts at the top.
+        public bool IsPackingOnlySectionVisible => !IsSearchingOrFiltering;
+
+        private bool IsSearchingOrFiltering =>
+            !string.IsNullOrWhiteSpace(SearchText) || TagFilter.SelectedTag != null || LocationFilter != null;
 
         public async Task LoadAsync(int packingListId)
         {
@@ -102,6 +112,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
         partial void OnSearchTextChanged(string value) => ApplyFilter();
         partial void OnLocationFilterChanged(StorageLocation? value) => ApplyFilter();
+        partial void OnShowSelectedOnlyChanged(bool value) => ApplyFilter();
 
         private void ApplyFilter()
         {
@@ -111,9 +122,17 @@ namespace GearInventoryPacking.Presentation.Packing
             var matches = allItemRows.Where(row =>
                 (string.IsNullOrEmpty(term) || row.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
                 && (tag == null || row.TagNames.Contains(tag.Name))
-                && (LocationFilter == null || row.LocationName == LocationFilter.Name));
+                && (LocationFilter == null || row.LocationName == LocationFilter.Name)
+                && (!ShowSelectedOnly || row.IsSelected));
 
             FilteredItemRows.ReplaceAll(matches);
+            OnPropertyChanged(nameof(IsPackingOnlySectionVisible));
+        }
+
+        private void NotifySelectionChanged()
+        {
+            OnPropertyChanged(nameof(SelectedCount));
+            OnPropertyChanged(nameof(HasSelection));
         }
 
         [RelayCommand]
@@ -121,7 +140,25 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             if (row == null) return;
             row.IsSelected = !row.IsSelected;
-            OnPropertyChanged(nameof(SelectedCount));
+            NotifySelectionChanged();
+
+            if (ShowSelectedOnly) ApplyFilter();
+        }
+
+        [RelayCommand]
+        private async Task ClearSelection()
+        {
+            if (!await DialogService.ConfirmAsync(UserMessages.Packing.ClearSelectionTitle, UserMessages.Packing.ClearSelectionMessage(SelectedCount))) return;
+
+            foreach (var row in allItemRows)
+            {
+                row.IsSelected = false;
+            }
+            PackingOnlyEntries.Clear();
+            ShowSelectedOnly = false;
+
+            NotifySelectionChanged();
+            ApplyFilter();
         }
 
         [RelayCommand]
@@ -139,7 +176,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
             PackingOnlyEntries.Add(new PackingOnlyRow(NewPackingOnlyName.Trim(), 1));
             NewPackingOnlyName = string.Empty;
-            OnPropertyChanged(nameof(SelectedCount));
+            NotifySelectionChanged();
         }
 
         [RelayCommand]
@@ -147,7 +184,7 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             if (row == null) return;
             PackingOnlyEntries.Remove(row);
-            OnPropertyChanged(nameof(SelectedCount));
+            NotifySelectionChanged();
         }
 
         [RelayCommand]

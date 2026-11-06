@@ -74,6 +74,9 @@
             public const string NewTemplatePlaceholder = "Camping gear";
             public static string NewTripFromTemplatePrompt(string templateName) => $"Name this trip (from \"{templateName}\")";
 
+            public const string ClearSelectionTitle = "Clear selection?";
+            public static string ClearSelectionMessage(int selectedCount) => $"Remove all {selectedCount} item(s) from this list? Nothing is saved until you tap Save.";
+
             public static string ToPackTab(int unpackedCount) => $"To pack ({unpackedCount})";
             public static string BagsTab(int bagCount) => $"Bags ({bagCount})";
             public static string ChooseBagTitle(string entryName) => $"Pack '{entryName}' into...";
