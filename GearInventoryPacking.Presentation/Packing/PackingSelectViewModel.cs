@@ -68,7 +68,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 isTemplate = list.Status == PackingListStatus.Template;
 
                 var items = await itemService.GetAllItemsAsync();
-                TagFilter.Initialize(await itemService.GetAllTagsAsync(), onSelectedTagChanged: ApplyFilter);
+                var tags = await itemService.GetAllTagsAsync();
                 var locations = await locationService.GetLocationListAsync();
                 AvailableLocations = [.. locations.OrderBy(location => location.Name, StringComparer.CurrentCultureIgnoreCase)];
 
@@ -82,12 +82,22 @@ namespace GearInventoryPacking.Presentation.Packing
                     .OrderBy(item => item.Name)
                     .Select(item => new SelectableItemRow(item) { IsSelected = selectedItemIds.Contains(item.Id) }));
 
+                TagFilter.Initialize(TagsOnAnyItem(tags), onSelectedTagChanged: ApplyFilter);
+
                 PackingOnlyEntries.ReplaceAll(list.Entries
                     .Where(entry => !entry.InventoryItemId.HasValue)
                     .Select(entry => new PackingOnlyRow(entry.DisplayName, entry.Quantity)));
 
                 ApplyFilter();
             }, UserMessages.Packing.FailedToLoadItemsToSelect);
+        }
+
+        // Only items are selectable here, so a tag used only on containers would always
+        // filter down to nothing.
+        private IEnumerable<TagDTO> TagsOnAnyItem(IEnumerable<TagDTO> tags)
+        {
+            var tagNamesOnItems = allItemRows.SelectMany(row => row.TagNames).ToHashSet();
+            return tags.Where(tag => tagNamesOnItems.Contains(tag.Name));
         }
 
         partial void OnSearchTextChanged(string value) => ApplyFilter();
