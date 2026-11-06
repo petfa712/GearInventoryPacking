@@ -2,6 +2,7 @@ using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Items;
 using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Presentation.Helpers;
 
 namespace GearInventoryPacking.Presentation.Packing
@@ -26,7 +27,7 @@ namespace GearInventoryPacking.Presentation.Packing
             var groups = inventoryEntries
                 .Where(entry => entry.Status != completedStatus)
                 .GroupBy(entry => LocationNameOf(entry.InventoryItem, locationOf, locationNamesById))
-                .OrderBy(group => group.Key)
+                .OrderBy(group => group.Key, new NaturalStringComparer())
                 .Select(group => new PackingGroup<PackingEntryRow>(group.Key, group.Select(entry => new PackingEntryRow(entry))))
                 .ToList();
 

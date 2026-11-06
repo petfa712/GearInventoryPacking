@@ -5,6 +5,7 @@ using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Exceptions;
 using GearInventoryPacking.Core.Extensions;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
@@ -42,7 +43,7 @@ namespace GearInventoryPacking.Presentation.Inventory.Locations
                 var locationList = await locationService.GetLocationListAsync();
                 EmptyStateMessage = UserMessages.GetEmptyStateMessage("locations", locationList.Count);
 
-                    SetData(locationList, x => x.Name);
+                    SetData(locationList, x => x.Name, new NaturalStringComparer());
                     Logger.LogInformation("Loaded {locationList.Count} locations.", locationList.Count);           
             }, 
             "Failed to load locations");

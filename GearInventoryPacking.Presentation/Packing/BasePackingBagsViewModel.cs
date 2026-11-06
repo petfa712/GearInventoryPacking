@@ -66,7 +66,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 PackingListName = list.Name;
 
                 var storageContainers = await containerService.GetContainerListAsync();
-                AvailableStorageContainers = [.. storageContainers.OrderBy(container => container.Name)];
+                AvailableStorageContainers = [.. storageContainers.OrderBy(container => container.Name, new NaturalStringComparer())];
 
                 BuildContainerRows(list.Containers, list.Entries);
                 BuildParentBagOptions(list.Containers);

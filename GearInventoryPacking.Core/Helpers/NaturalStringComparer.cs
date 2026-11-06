@@ -1,9 +1,16 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace GearInventoryPacking.Core.Helpers
 {
     public class NaturalStringComparer : IComparer<string>
     {
+        // Swedish alphabetical order whatever language the device is set to: å, ä and ö
+        // are letters of their own and come after z. Case only decides between otherwise
+        // equal names; asking to ignore case drops the Swedish rules on Android.
+        private static readonly StringComparer LetterComparer =
+            StringComparer.Create(CultureInfo.GetCultureInfo("sv-SE"), ignoreCase: false);
+
         public int Compare(string? x, string? y)
         {
             if (x == y) return 0;
@@ -27,7 +34,7 @@ namespace GearInventoryPacking.Core.Helpers
                 }
                 else
                 {
-                    int result = string.Compare(left, right, StringComparison.OrdinalIgnoreCase);
+                    int result = LetterComparer.Compare(left, right);
                     if (result != 0) return result;
                 }
             }

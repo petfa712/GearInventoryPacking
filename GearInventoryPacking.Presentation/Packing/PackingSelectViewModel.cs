@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.DataTransferObjects;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Storage;
+using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
@@ -80,7 +81,7 @@ namespace GearInventoryPacking.Presentation.Packing
                 var items = await itemService.GetAllItemsAsync();
                 var tags = await itemService.GetAllTagsAsync();
                 var locations = await locationService.GetLocationListAsync();
-                AvailableLocations = [.. locations.OrderBy(location => location.Name, StringComparer.CurrentCultureIgnoreCase)];
+                AvailableLocations = [.. locations.OrderBy(location => location.Name, new NaturalStringComparer())];
 
                 var selectedItemIds = list.Entries
                     .Where(entry => entry.InventoryItemId.HasValue)
@@ -89,7 +90,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
                 allItemRows.Clear();
                 allItemRows.AddRange(items
-                    .OrderBy(item => item.Name)
+                    .OrderBy(item => item.Name, new NaturalStringComparer())
                     .Select(item => new SelectableItemRow(item) { IsSelected = selectedItemIds.Contains(item.Id) }));
 
                 TagFilter.Initialize(TagsOnAnyItem(tags), onSelectedTagChanged: ApplyFilter);
