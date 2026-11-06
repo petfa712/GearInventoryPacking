@@ -14,6 +14,8 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     public bool IsAutoActive => AppThemeGridColum == 1;
     public bool IsDarkActive => AppThemeGridColum == 2;
 
+    private bool isContentCreated;
+
     public static readonly BindableProperty IsOpenProperty =
         BindableProperty.Create(nameof(IsOpen), typeof(bool), typeof(SettingsTrayView), false, BindingMode.TwoWay, propertyChanged: OnIsOpenChanged);
 
@@ -81,8 +83,16 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
     {
         if (bindable is SettingsTrayView view)
         {
+            view.CreateContentOnFirstUse();
             await view.AnimateSheet((bool)newValue);
         }
+    }
+
+    private void CreateContentOnFirstUse()
+    {
+        if (isContentCreated) return;
+        InitializeComponent();
+        isContentCreated = true;
     }
 
     private void OnViewLoaded(object sender, EventArgs e)
@@ -149,9 +159,11 @@ public partial class SettingsTrayView : ContentView, INotifyPropertyChanged
         if (NavigationService is not null) await NavigationService.GoToPackingListAsync();
     });
 
+    // Nearly every page has a tray but few ever open it, so its content is only built
+    // on first open; building it up front was a large share of each page's load time.
     public SettingsTrayView()
     {
-        InitializeComponent();
+        IsVisible = false;
     }
 
     [RelayCommand]
