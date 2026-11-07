@@ -107,7 +107,6 @@
         </CollectionView>
 
         <components:PackingStepFooterView Grid.Row="4"
-                                          StepLabel="Select"
                                           ActionText="Save"
                                           BackCommand="{Binding GoBackCommand}"
                                           ActionCommand="{Binding SaveCommand}" />

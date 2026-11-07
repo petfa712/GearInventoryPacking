@@ -15,12 +15,6 @@
             <Path Style="{StaticResource BackArrowPathStyle}" />
         </Border>
 
-        <Label Grid.Column="1"
-               Text="{Binding StepLabel, Source={x:Reference this}}"
-               Style="{StaticResource ListLocationTextStyle}"
-               HorizontalOptions="Center"
-               VerticalOptions="Center" />
-
         <Button Grid.Column="2"
                 Text="{Binding ActionText, Source={x:Reference this}}"
                 Command="{Binding ActionCommand, Source={x:Reference this}}"

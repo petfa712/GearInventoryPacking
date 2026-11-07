@@ -42,7 +42,6 @@
         </CollectionView>
 
         <components:PackingStepFooterView Grid.Row="2"
-                                          StepLabel="Return"
                                           ActionText="Complete trip"
                                           BackCommand="{Binding GoBackCommand}"
                                           ActionCommand="{Binding CompleteTripCommand}" />

@@ -52,7 +52,6 @@
         </CollectionView>
 
         <components:PackingStepFooterView Grid.Row="2"
-                                          StepLabel="Gather"
                                           ActionText="Start packing"
                                           IsActionEnabled="{Binding HasPackingSpot}"
                                           BackCommand="{Binding GoBackCommand}"
