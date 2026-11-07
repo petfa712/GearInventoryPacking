@@ -81,8 +81,7 @@
             public static string PackedSummary(int packedCount, int entryCount) => $"{packedCount} of {entryCount} packed";
             public static string BagCount(int packedCount, int entryCount) => $"{packedCount}/{entryCount}";
             public static string LinkedTo(string storageContainerName) => $"Linked to {storageContainerName}";
-            public const string PackHint = "Drag items onto a bag, or tap one to choose its bag. Tick items as they go in.";
-            public const string SelectHint = "Tap items to select them, or drag them all onto a bag at once.";
+            public const string PackHint = "Tap an item to choose its bag. Hold one to select it and tap more, then drag them onto a bag. Tick items as they go in.";
             public static string SelectedCount(int selectedCount) => $"{selectedCount} selected";
             public static string PlaceEntryTitle(string entryName) => $"Put '{entryName}' in...";
             public static string PlaceSelectedTitle(int selectedCount) => $"Put {selectedCount} item(s) in...";
@@ -91,7 +90,7 @@
             public const string AddBagInsideAction = "Add a bag inside";
             public const string RemoveBagAction = "Remove bag";
             public const string NoBagsYetTitle = "No bags yet";
-            public const string NoBagsYetMessage = "Add a bag with + Bag first.";
+            public const string NoBagsYetMessage = "Add a bag with the + button first.";
 
             public const string RemoveBagTitle = "Remove bag?";
             public static string RemoveBagMessage(string bagName) => $"Remove '{bagName}' and the bags inside it? The items in them go back to \"{NotInABag}\".";

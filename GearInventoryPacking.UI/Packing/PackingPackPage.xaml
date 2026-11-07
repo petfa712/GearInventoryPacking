@@ -5,6 +5,7 @@
              xmlns:storage="clr-namespace:GearInventoryPacking.Core.Domain.Storage;assembly=GearInventoryPacking.Core"
              xmlns:components="clr-namespace:GearInventoryPacking.UI.Components"
              xmlns:helpers="clr-namespace:GearInventoryPacking.UI.Helpers"
+             xmlns:messages="clr-namespace:GearInventoryPacking.Presentation.Helpers;assembly=GearInventoryPacking.Presentation"
              x:Class="GearInventoryPacking.UI.Packing.PackingPackPage"
              x:DataType="packing:PackingPackViewModel"
              Title="Pack"
@@ -117,16 +118,11 @@
                                      IsSearchVisible="False"
                                      SettingsCommand="{Binding ToggleSettingsCommand}" />
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Padding="15,0,5,0">
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="15,0,5,0" MinimumHeightRequest="44">
             <Label Grid.Column="0" Text="{Binding PackedSummary}" Style="{StaticResource InputLabelStyle}" />
-            <Button Grid.Column="1" Text="Select" Style="{StaticResource SaveActionStyle}"
-                    IsVisible="{Binding IsSelecting, Converter={StaticResource InvertedBoolConverter}}"
-                    Command="{Binding ToggleSelectingCommand}" />
-            <Button Grid.Column="1" Text="Done" Style="{StaticResource SaveActionStyle}"
+            <Button Grid.Column="1" Text="Cancel" Style="{StaticResource CancelActionStyle}"
                     IsVisible="{Binding IsSelecting}"
-                    Command="{Binding ToggleSelectingCommand}" />
-            <Button Grid.Column="2" Text="+ Bag" Style="{StaticResource SaveActionStyle}"
-                    Command="{Binding ShowAddBagCommand}" />
+                    Command="{Binding CancelSelectingCommand}" />
         </Grid>
 
         <components:DeferredContentView Grid.Row="2" IsShown="{Binding IsAddingBag}">
@@ -157,14 +153,16 @@
                         SelectionMode="None"
                         Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
             <CollectionView.Header>
-                <Label Text="{Binding HintText}" Style="{StaticResource ListLocationTextStyle}"
+                <Label Text="{x:Static messages:UserMessages+Packing.PackHint}" Style="{StaticResource ListLocationTextStyle}"
                        LineBreakMode="WordWrap" Padding="15,0,15,6" />
             </CollectionView.Header>
+            <CollectionView.Footer>
+                <BoxView Style="{StaticResource ListFooterSpacerTemplate}" />
+            </CollectionView.Footer>
         </CollectionView>
 
         <components:PackingStepFooterView Grid.Row="4"
                                           IsVisible="{Binding IsSelecting, Converter={StaticResource InvertedBoolConverter}}"
-                                          StepLabel="Pack"
                                           ActionText="Start returning"
                                           BackCommand="{Binding GoBackCommand}"
                                           ActionCommand="{Binding StartReturningCommand}" />
@@ -174,10 +172,16 @@
               IsVisible="{Binding IsSelecting}">
             <Label Grid.Column="0" Text="{Binding SelectedCountText}" Style="{StaticResource ListLocationTextStyle}" />
             <Button Grid.Column="1" Text="Put in bag" Style="{StaticResource SaveActionStyle}"
-                    IsEnabled="{Binding HasSelection}" Command="{Binding PlaceSelectedCommand}" />
+                    Command="{Binding PlaceSelectedCommand}" />
             <Button Grid.Column="2" Text="Tick packed" Style="{StaticResource SaveActionStyle}"
-                    IsEnabled="{Binding HasSelection}" Command="{Binding PackSelectedCommand}" />
+                    Command="{Binding PackSelectedCommand}" />
         </Grid>
+
+        <Button Grid.Row="0" Grid.RowSpan="5"
+                Text="+"
+                Style="{StaticResource FabButtonStyle}"
+                IsVisible="{Binding IsFabVisible}"
+                Command="{Binding ShowAddBagCommand}" />
 
         <ActivityIndicator Grid.Row="0" Grid.RowSpan="5"
                        IsRunning="{Binding IsBusy}"

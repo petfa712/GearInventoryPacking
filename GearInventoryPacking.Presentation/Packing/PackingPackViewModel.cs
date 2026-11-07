@@ -46,16 +46,14 @@ namespace GearInventoryPacking.Presentation.Packing
         private string packedSummary = string.Empty;
 
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(HintText))]
+        [NotifyPropertyChangedFor(nameof(IsFabVisible))]
         private bool isSelecting;
-
-        [ObservableProperty]
-        private bool hasSelection;
 
         [ObservableProperty]
         private string selectedCountText = string.Empty;
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsFabVisible))]
         private bool isAddingBag;
 
         [ObservableProperty]
@@ -73,7 +71,7 @@ namespace GearInventoryPacking.Presentation.Packing
         [ObservableProperty]
         private StorageContainer? newBagLinkedStorageContainer;
 
-        public string HintText => IsSelecting ? UserMessages.Packing.SelectHint : UserMessages.Packing.PackHint;
+        public bool IsFabVisible => !IsSelecting && !IsAddingBag;
 
         public async Task LoadAsync(int packingListId)
         {
@@ -100,7 +98,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
             var packedCount = packingList.Entries.Count(entry => entry.Status == PackingEntryStatus.Packed);
             PackedSummary = UserMessages.Packing.PackedSummary(packedCount, packingList.Entries.Count);
-            ShowSelectedCount();
+            ShowSelection();
         }
 
         // =================================================================
@@ -175,8 +173,18 @@ namespace GearInventoryPacking.Presentation.Packing
         // =================================================================
         // DRAG AND DROP
         // =================================================================
+        // A drag starts by holding a row. Holding an entry selects it, and dragging it on
+        // takes the whole selection along.
         [RelayCommand]
-        private void StartDrag(PackingTreeRow row) => draggedRow = row;
+        private void StartDrag(PackingTreeRow row)
+        {
+            draggedRow = row;
+
+            if (row is PackingTreeEntryRow { IsSelected: false } heldEntryRow)
+            {
+                ToggleSelected(heldEntryRow);
+            }
+        }
 
         [RelayCommand]
         private void EndDrag() => draggedRow = null;
@@ -187,8 +195,8 @@ namespace GearInventoryPacking.Presentation.Packing
         [RelayCommand]
         private void DragLeave(PackingTreeRow row) => row.IsDropTarget = false;
 
-        // Dropping onto an entry puts things in the bag that entry is in. Dragging a selected
-        // entry brings the rest of the selection along.
+        // Dropping onto an entry puts things in the bag that entry is in. Letting go over the
+        // held row itself only leaves it selected.
         [RelayCommand]
         private async Task Drop(PackingTreeRow target)
         {
@@ -196,14 +204,13 @@ namespace GearInventoryPacking.Presentation.Packing
             var droppedRow = draggedRow;
             draggedRow = null;
 
+            if (droppedRow == target) return;
+
             var targetBag = BagOf(target);
             switch (droppedRow)
             {
-                case PackingTreeEntryRow { IsSelected: true }:
+                case PackingTreeEntryRow:
                     await PlaceSelectionAsync(targetBag?.Id);
-                    break;
-                case PackingTreeEntryRow entryRow:
-                    await PlaceEntriesAsync([entryRow.Entry], targetBag?.Id);
                     break;
                 case PackingTreeBagRow { Container: not null } bagRow:
                     await MoveBagAsync(bagRow.Container, targetBag);
@@ -222,16 +229,22 @@ namespace GearInventoryPacking.Presentation.Packing
         // SELECT MODE
         // =================================================================
         [RelayCommand]
-        private void ToggleSelecting()
+        private void CancelSelecting()
         {
-            if (!IsSelecting)
+            EndSelecting();
+            ShowTree();
+        }
+
+        // Back leaves select mode before it leaves the page.
+        protected override async Task GoBack()
+        {
+            if (IsSelecting && !IsSettingsOpen)
             {
-                IsSelecting = true;
+                CancelSelecting();
                 return;
             }
 
-            EndSelecting();
-            ShowTree();
+            await base.GoBack();
         }
 
         private void ToggleSelected(PackingTreeEntryRow row)
@@ -247,19 +260,20 @@ namespace GearInventoryPacking.Presentation.Packing
                 selectedEntryIds.Remove(row.Entry.Id);
             }
 
-            ShowSelectedCount();
+            ShowSelection();
         }
 
-        private void ShowSelectedCount()
+        // Select mode lasts for as long as anything is selected.
+        private void ShowSelection()
         {
-            HasSelection = selectedEntryIds.Count > 0;
+            IsSelecting = selectedEntryIds.Count > 0;
             SelectedCountText = UserMessages.Packing.SelectedCount(selectedEntryIds.Count);
         }
 
         [RelayCommand]
         private async Task PlaceSelected()
         {
-            if (!HasSelection) return;
+            if (!IsSelecting) return;
 
             var bag = await ChooseBagForPlacingAsync(UserMessages.Packing.PlaceSelectedTitle(selectedEntryIds.Count));
             if (bag != null) await PlaceSelectionAsync(bag.Container?.Id);
@@ -268,7 +282,7 @@ namespace GearInventoryPacking.Presentation.Packing
         [RelayCommand]
         private async Task PackSelected()
         {
-            if (!HasSelection) return;
+            if (!IsSelecting) return;
 
             var entriesToPack = SelectedEntries().Where(entry => entry.Status != PackingEntryStatus.Packed).ToList();
             EndSelecting();
@@ -296,9 +310,8 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private void EndSelecting()
         {
-            IsSelecting = false;
             selectedEntryIds.Clear();
-            ShowSelectedCount();
+            ShowSelection();
         }
 
         // =================================================================
