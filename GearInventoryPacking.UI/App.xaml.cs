@@ -1,4 +1,5 @@
 ﻿using GearInventoryPacking.Infrastructure;
+using GearInventoryPacking.UI.Helpers;
 using GearInventoryPacking.UI.Resources.Styles;
 
 namespace GearInventoryPacking.UI
@@ -31,7 +32,10 @@ namespace GearInventoryPacking.UI
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(serviceProvider.GetRequiredService<AppShell>());
+            var shell = serviceProvider.GetRequiredService<AppShell>();
+            var window = new Window(shell);
+            OpenPageRestorer.ReopenSavedPage(shell, activationState?.State);
+            return window;
         }
 
         public void InternalUpdateThemeNotification(AppTheme theme)

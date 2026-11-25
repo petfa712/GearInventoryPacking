@@ -3,7 +3,7 @@ using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.Packing;
 
-public partial class PackingGatherPage : ContentPage, IQueryAttributable
+public partial class PackingGatherPage : ContentPage, IQueryAttributable, IReopenablePage
 {
     private readonly PackingGatherViewModel viewModel;
     private readonly NavigationWorkQueue navigationWork = new();
@@ -14,6 +14,8 @@ public partial class PackingGatherPage : ContentPage, IQueryAttributable
         BindingContext = viewModel;
         this.viewModel = viewModel;
     }
+
+    public int ReopenEntityId => viewModel.PackingListId;
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {

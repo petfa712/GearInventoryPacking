@@ -3,7 +3,7 @@ using GearInventoryPacking.UI.Helpers;
 
 namespace GearInventoryPacking.UI.Inventory.Locations;
 
-public partial class LocationsDetailPage : ContentPage, IQueryAttributable
+public partial class LocationsDetailPage : ContentPage, IQueryAttributable, IReopenablePage
 {
 	private readonly LocationsDetailViewModel viewModel;
 	private readonly NavigationWorkQueue navigationWork = new();
@@ -14,6 +14,8 @@ public partial class LocationsDetailPage : ContentPage, IQueryAttributable
 		BindingContext = viewModel;
 		this.viewModel = viewModel;
 	}
+
+    public int ReopenEntityId => viewModel.CurrentEntityId;
 
     // MAUI's navigation query dictionary never leaves the UI layer - this page parses it
     // and calls a typed method on the view model instead of the view model implementing
