@@ -9,6 +9,10 @@
 *.db-shm
 *.db-wal
 
+# Never commit a signing key; release signing is read from %USERPROFILE%\.loadout\Signing.props.
+*.keystore
+*.jks
+
 # User-specific files
 *.rsuser
 *.suo

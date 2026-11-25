@@ -51,12 +51,11 @@
 
 	</PropertyGroup>
 
+	<!-- The release signing key and its passwords live outside the repository. -->
+	<Import Project="$(USERPROFILE)\.loadout\Signing.props" Condition="Exists('$(USERPROFILE)\.loadout\Signing.props')" />
+
 	<PropertyGroup Condition="$(TargetFramework.Contains('-android')) and '$(Configuration)' == 'Release'">
 		<AndroidKeyStore>True</AndroidKeyStore>
-		<AndroidSigningKeyStore>my-release-key.keystore</AndroidSigningKeyStore>
-		<AndroidSigningStorePass>518442</AndroidSigningStorePass>
-		<AndroidSigningKeyAlias>loadout</AndroidSigningKeyAlias>
-		<AndroidSigningKeyPass>518442</AndroidSigningKeyPass>
 		<RunAOTCompilation>true</RunAOTCompilation>
 		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
 	</PropertyGroup>
