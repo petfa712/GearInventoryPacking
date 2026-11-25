@@ -178,8 +178,8 @@ namespace GearInventoryPacking.Application
         // =================================================================
 
         // Saving step 1 makes the list's entries match the selection exactly. Entries that
-        // stay selected are kept as they are, so re-opening Select mid-trip never resets
-        // their gathered/packed progress.
+        // stay selected keep their gathered/packed progress, so re-opening Select mid-trip
+        // only changes what is selected and how many.
         public async Task ReplaceEntriesAsync(int packingListId, IEnumerable<PackingEntrySelectionDTO> selectedEntries)
         {
             await using var unitOfWork = unitOfWorkFactory.Create();
@@ -192,6 +192,7 @@ namespace GearInventoryPacking.Application
                 var existingEntry = deselectedEntries.FirstOrDefault(entry => IsSameSelection(entry, selection));
                 if (existingEntry != null)
                 {
+                    existingEntry.Quantity = selection.Quantity;
                     deselectedEntries.Remove(existingEntry);
                     continue;
                 }
@@ -307,7 +308,8 @@ namespace GearInventoryPacking.Application
             }
         }
 
-        // Packed items inside the bag follow it to wherever it now resolves.
+        // A bag put inside another bag isn't packed in it until it is ticked, so moving a bag
+        // unticks it. Whatever was packed in it follows it to wherever it now resolves.
         public async Task MovePackingContainerAsync(int packingContainerId, int? newParentPackingContainerId)
         {
             var list = await GetListOfContainerAsync(packingContainerId).ConfigureAwait(false);
@@ -315,19 +317,27 @@ namespace GearInventoryPacking.Application
             var bag = bagsById[packingContainerId];
             var newParentPath = PathOfNewParent(bag, newParentPackingContainerId, bagsById);
 
-            var packedEntriesInside = EntriesInside(bag, list, bagsById)
-                .Where(entry => entry.Status == PackingEntryStatus.Packed)
-                .ToList();
-            var previousContainerIds = packedEntriesInside.ToDictionary(entry => entry.Id, entry => RealContainerOf(entry, bagsById));
-
-            bag.ParentPackingContainerId = newParentPackingContainerId;
-
-            foreach (var entry in packedEntriesInside)
+            await MoveInventoryToFollowAsync(list, () =>
             {
-                await MoveItemToFollowPackingAsync(entry, previousContainerIds[entry.Id], RealContainerOf(entry, bagsById), list.PackingSpotLocationId).ConfigureAwait(false);
-            }
+                bag.ParentPackingContainerId = newParentPackingContainerId;
+                bag.Status = PackingEntryStatus.Pending;
+            }).ConfigureAwait(false);
 
             await SaveContainerMoveAsync(packingContainerId, newParentPackingContainerId, newParentPath).ConfigureAwait(false);
+        }
+
+        // Ticking a bag inside another bag packs it there: its storage container, and whatever
+        // is packed in a packing-only bag, go in the outer bag's real container.
+        public async Task SetContainerPackedAsync(int packingContainerId, bool isPacked)
+        {
+            var list = await GetListOfContainerAsync(packingContainerId).ConfigureAwait(false);
+            var bag = list.Containers.Single(container => container.Id == packingContainerId);
+            if (bag.ParentPackingContainerId == null)
+                throw new InvalidOperationException($"'{bag.DisplayName}' isn't inside another bag, so there is nothing to pack it in.");
+
+            var newStatus = isPacked ? PackingEntryStatus.Packed : PackingEntryStatus.Pending;
+            await MoveInventoryToFollowAsync(list, () => bag.Status = newStatus).ConfigureAwait(false);
+            await SaveContainerStatusAsync(packingContainerId, newStatus).ConfigureAwait(false);
         }
 
         private static string? PathOfNewParent(PackingContainer bag, int? newParentPackingContainerId, Dictionary<int, PackingContainer> bagsById)
@@ -354,6 +364,7 @@ namespace GearInventoryPacking.Application
             }
 
             bag.ParentPackingContainerId = newParentPackingContainerId;
+            bag.Status = PackingEntryStatus.Pending;
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
@@ -365,12 +376,7 @@ namespace GearInventoryPacking.Application
             var bagsById = list.Containers.ToDictionary(container => container.Id);
             if (packingContainerId.HasValue) BagOfTheSameList(packingContainerId.Value, bagsById);
 
-            var previousContainerId = RealContainerOf(entry, bagsById);
-            entry.PackingContainerId = packingContainerId;
-
-            // The physical move runs before the entry is saved, as in the other steps, so a
-            // failure never leaves the entry claiming its item is somewhere it isn't.
-            await MoveItemToFollowPackingAsync(entry, previousContainerId, RealContainerOf(entry, bagsById), list.PackingSpotLocationId).ConfigureAwait(false);
+            await MoveInventoryToFollowAsync(list, () => entry.PackingContainerId = packingContainerId).ConfigureAwait(false);
 
             await using var unitOfWork = unitOfWorkFactory.Create();
             var savedEntry = await GetEntryWithTrackingAsync(unitOfWork, entryId).ConfigureAwait(false);
@@ -383,12 +389,8 @@ namespace GearInventoryPacking.Application
         public async Task SetEntryPackedAsync(int entryId, bool isPacked)
         {
             var (list, entry) = await GetEntryWithItsListAsync(entryId).ConfigureAwait(false);
-            var bagsById = list.Containers.ToDictionary(container => container.Id);
 
-            var previousContainerId = RealContainerOf(entry, bagsById);
-            entry.Status = isPacked ? PackingEntryStatus.Packed : PackingEntryStatus.Pending;
-
-            await MoveItemToFollowPackingAsync(entry, previousContainerId, RealContainerOf(entry, bagsById), list.PackingSpotLocationId).ConfigureAwait(false);
+            await MoveInventoryToFollowAsync(list, () => entry.Status = isPacked ? PackingEntryStatus.Packed : PackingEntryStatus.Pending).ConfigureAwait(false);
 
             await using var unitOfWork = unitOfWorkFactory.Create();
             var savedEntry = await GetEntryWithTrackingAsync(unitOfWork, entryId).ConfigureAwait(false);
@@ -399,39 +401,39 @@ namespace GearInventoryPacking.Application
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        // A bag linked to real inventory holds its packed items in that StorageContainer. A
-        // packing-only bag resolves up to the nearest inventory-linked bag above it; with
-        // none anywhere above it there is nothing real to move the item into.
-        private static int? RealContainerOf(PackingListEntry entry, Dictionary<int, PackingContainer> bagsById)
+        // Applies a change to the list in memory, then moves in inventory whatever the change
+        // moved (see PackingPlacement). The physical moves run before the caller saves the
+        // change, as in the other steps, so a failure never leaves the list claiming
+        // something is somewhere it isn't.
+        private async Task MoveInventoryToFollowAsync(PackingList list, Action applyChange)
         {
-            if (entry.Status != PackingEntryStatus.Packed || entry.PackingContainerId == null) return null;
+            var placementsBefore = PackingPlacement.Of(list);
+            applyChange();
+            var placementsAfter = PackingPlacement.Of(list);
 
-            var bag = bagsById[entry.PackingContainerId.Value];
-            while (bag.StorageContainerId == null && bag.ParentPackingContainerId.HasValue)
+            foreach (var (key, contentBefore) in placementsBefore)
             {
-                bag = bagsById[bag.ParentPackingContainerId.Value];
+                await MoveContentToFollowPackingAsync(contentBefore, placementsAfter[key].RealContainerId, list.PackingSpotLocationId).ConfigureAwait(false);
             }
-
-            return bag.StorageContainerId;
         }
 
-        // Into the real container the entry now belongs in, or, when it no longer belongs in
-        // one, out of the one packing put it in to the packing spot. An item someone has
-        // since moved elsewhere is left alone.
-        private async Task MoveItemToFollowPackingAsync(PackingListEntry entry, int? previousContainerId, int? newContainerId, int? packingSpotLocationId)
+        // Into the real container the content now belongs in, or, when it no longer belongs
+        // in one, out of the one packing put it in to the packing spot. Something someone
+        // has since moved elsewhere is left alone.
+        private async Task MoveContentToFollowPackingAsync(PackedContent content, int? newContainerId, int? packingSpotLocationId)
         {
-            if (entry.InventoryItemId is not int itemId || previousContainerId == newContainerId) return;
+            if (content.RealContainerId == newContainerId) return;
 
             if (newContainerId.HasValue)
             {
-                await movementService.MoveContentAsync(itemId, InventoryContentType.Item, newContainerId.Value, null).ConfigureAwait(false);
+                await movementService.MoveContentAsync(content.ContentId, content.ContentType, newContainerId.Value, null).ConfigureAwait(false);
                 return;
             }
 
-            var isStillWherePackingPutIt = entry.InventoryItem?.CurrentContainerId == previousContainerId;
+            var isStillWherePackingPutIt = content.CurrentContainerId == content.RealContainerId;
             if (isStillWherePackingPutIt && packingSpotLocationId.HasValue)
             {
-                await movementService.MoveContentAsync(itemId, InventoryContentType.Item, null, packingSpotLocationId.Value).ConfigureAwait(false);
+                await movementService.MoveContentAsync(content.ContentId, content.ContentType, null, packingSpotLocationId.Value).ConfigureAwait(false);
             }
         }
 
@@ -478,19 +480,26 @@ namespace GearInventoryPacking.Application
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        // Removing a bag puts everything packed in it back on the to-pack pile. Items that
-        // packing moved into a real container are taken back out to the packing spot.
+        // Removing a bag puts everything packed in it back on the to-pack pile. Items and bags
+        // that packing moved into a real container are taken back out to the packing spot.
         public async Task RemovePackingContainerAsync(int packingContainerId)
         {
             var list = await GetListOfContainerAsync(packingContainerId).ConfigureAwait(false);
             var bagsById = list.Containers.ToDictionary(container => container.Id);
+            var removedBag = bagsById[packingContainerId];
 
-            // The physical moves run first, as in the other steps, so a failure never leaves
-            // an entry claiming its item is back at the packing spot when it isn't.
-            foreach (var entry in EntriesInside(bagsById[packingContainerId], list, bagsById))
+            await MoveInventoryToFollowAsync(list, () =>
             {
-                await MoveItemToFollowPackingAsync(entry, RealContainerOf(entry, bagsById), null, list.PackingSpotLocationId).ConfigureAwait(false);
-            }
+                foreach (var entry in EntriesInside(removedBag, list, bagsById))
+                {
+                    entry.PackingContainerId = null;
+                }
+
+                foreach (var bag in list.Containers.Where(container => MaterializedPath.IsInside(container.Path, removedBag.Path)))
+                {
+                    bag.Status = PackingEntryStatus.Pending;
+                }
+            }).ConfigureAwait(false);
 
             await using var unitOfWork = unitOfWorkFactory.Create();
             var (bag, bagAndDescendants) = await LoadBagAndDescendantsAsync(unitOfWork, packingContainerId).ConfigureAwait(false);
@@ -589,6 +598,28 @@ namespace GearInventoryPacking.Application
                 await unitOfWork.PackingRepository.UpdateEntryAsync(entry).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
             }
+        }
+
+        // A bag ticked into another bag moved its storage container; returning it moves that
+        // container back home, along with whatever is still in it.
+        public async Task MarkContainerReturnedAsync(int packingContainerId)
+        {
+            var list = await GetListOfContainerAsync(packingContainerId).ConfigureAwait(false);
+            var bag = list.Containers.Single(container => container.Id == packingContainerId);
+            var storageContainer = bag.StorageContainer
+                ?? throw new InvalidOperationException($"'{bag.DisplayName}' isn't linked to a storage container, so there is nothing to return.");
+
+            await movementService.MoveContentAsync(storageContainer.Id, InventoryContentType.Container, storageContainer.DefaultParentContainerId, storageContainer.DefaultStorageLocationId).ConfigureAwait(false);
+            await SaveContainerStatusAsync(packingContainerId, PackingEntryStatus.Returned).ConfigureAwait(false);
+        }
+
+        private async Task SaveContainerStatusAsync(int packingContainerId, PackingEntryStatus status)
+        {
+            await using var unitOfWork = unitOfWorkFactory.Create();
+            var bag = await unitOfWork.PackingRepository.GetContainerWithTrackingByIdAsync(packingContainerId).ConfigureAwait(false)
+                ?? throw new PackingContainerNotFoundException($"Packing container with ID {packingContainerId} not found.");
+            bag.Status = status;
+            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
     }
 }

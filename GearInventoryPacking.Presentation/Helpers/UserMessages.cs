@@ -81,6 +81,7 @@
             public static string PackedSummary(int packedCount, int entryCount) => $"{packedCount} of {entryCount} packed";
             public static string BagCount(int packedCount, int entryCount) => $"{packedCount}/{entryCount}";
             public static string LinkedTo(string storageContainerName) => $"Linked to {storageContainerName}";
+            public static string NameWithQuantity(string name, int quantity) => quantity > 1 ? $"{name} ×{quantity}" : name;
             public const string PackHint = "Tap an item to choose its bag. Hold one to select it and tap more, then drag them onto a bag. Tick items as they go in.";
             public static string SelectedCount(int selectedCount) => $"{selectedCount} selected";
             public static string PlaceEntryTitle(string entryName) => $"Put '{entryName}' in...";
@@ -110,6 +111,7 @@
             public const string FailedToLoadBags = "Failed to load the bags.";
             public const string FailedToPlaceEntry = "Failed to put the item in the bag.";
             public const string FailedToMarkPacked = "Failed to tick the item.";
+            public const string FailedToTickBag = "Failed to tick the bag.";
             public const string FailedToAddBag = "Failed to add the bag.";
             public const string FailedToMoveBag = "Failed to move the bag.";
             public const string FailedToRemoveBag = "Failed to remove the bag.";

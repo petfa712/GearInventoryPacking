@@ -32,13 +32,13 @@
                     Opacity="{Binding IsBusy, Converter={StaticResource BoolToOpacityConverter}}">
 
             <CollectionView.GroupHeaderTemplate>
-                <DataTemplate x:DataType="packing:PackingGroup(packing:PackingEntryRow)">
+                <DataTemplate x:DataType="packing:PackingGroup(packing:PackingChecklistRow)">
                     <Label Text="{Binding Name}" Style="{StaticResource ListLocationTextStyle}" Padding="15,8,0,4" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
 
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="packing:PackingEntryRow">
+                <DataTemplate x:DataType="packing:PackingChecklistRow">
                     <Grid ColumnDefinitions="Auto,*" Padding="15,8">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingGatherViewModel}}, Path=GatherEntryCommand}"

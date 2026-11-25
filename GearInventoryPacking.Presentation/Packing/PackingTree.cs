@@ -10,11 +10,15 @@ namespace GearInventoryPacking.Presentation.Packing
 
     // Lays a packing list out as the Pack step's tree: each bag followed by the bags inside
     // it and then its entries, with the entries not in any bag last. A collapsed bag's
-    // contents are left out of the rows but still counted on the bag.
+    // contents are left out of the rows but still counted on the bag. What there is to
+    // pack is every entry and every bag that sits inside another bag.
     public class PackingTree(PackingList packingList)
     {
         private readonly ILookup<int?, PackingContainer> bagsByParentId = packingList.Containers.ToLookup(bag => bag.ParentPackingContainerId);
         private readonly ILookup<int?, PackingListEntry> entriesByBagId = packingList.Entries.ToLookup(entry => entry.PackingContainerId);
+
+        public int PackedCount => packingList.Entries.Count(IsPacked) + packingList.Containers.Count(PackingPlacement.IsPacked);
+        public int CountToPack => packingList.Entries.Count + packingList.Containers.Count(bag => bag.ParentPackingContainerId.HasValue);
 
         public List<PackingTreeRow> Rows(PackingTreeViewState viewState)
         {
@@ -33,7 +37,9 @@ namespace GearInventoryPacking.Presentation.Packing
         {
             var isExpanded = !viewState.CollapsedBagIds.Contains(bag.Id);
             var entriesInside = EntriesAnywhereInside(bag).ToList();
-            rows.Add(new PackingTreeBagRow(bag, depth, entriesInside.Count(IsPacked), entriesInside.Count, isExpanded));
+            var bagsInside = BagsAnywhereInside(bag).ToList();
+            var packedCount = entriesInside.Count(IsPacked) + bagsInside.Count(PackingPlacement.IsPacked);
+            rows.Add(new PackingTreeBagRow(bag, depth, packedCount, entriesInside.Count + bagsInside.Count, isExpanded));
 
             if (!isExpanded) return;
 
@@ -66,6 +72,9 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private IEnumerable<PackingListEntry> EntriesAnywhereInside(PackingContainer bag)
             => entriesByBagId[bag.Id].Concat(BagsInside(bag.Id).SelectMany(EntriesAnywhereInside));
+
+        private IEnumerable<PackingContainer> BagsAnywhereInside(PackingContainer bag)
+            => BagsInside(bag.Id).SelectMany(innerBag => BagsAnywhereInside(innerBag).Prepend(innerBag));
 
         private static bool IsPacked(PackingListEntry entry) => entry.Status == PackingEntryStatus.Packed;
     }

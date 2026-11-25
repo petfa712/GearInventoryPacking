@@ -1,53 +1,41 @@
-using GearInventoryPacking.Core.Domain.Enums;
-using GearInventoryPacking.Core.Domain.Items;
-using GearInventoryPacking.Core.Domain.Packing;
 using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Helpers;
 using GearInventoryPacking.Presentation.Helpers;
 
 namespace GearInventoryPacking.Presentation.Packing
 {
-    // Gather and Return both list a trip's inventory entries grouped by location, with the
-    // ones already done collected in a final group; they differ only in which of the item's
-    // locations they group by and which status counts as done. Packing-only entries never
-    // appear in either.
-    public static class PackingEntryGroups
+    // Gather and Return both list their checklist grouped by location, with the rows already
+    // done collected in a final group; they differ only in which location they group by.
+    public static class PackingChecklistGroups
     {
-        public static List<PackingGroup<PackingEntryRow>> ByLocation(
-            IEnumerable<PackingListEntry> entries,
+        public static List<PackingGroup<PackingChecklistRow>> ByLocation(
+            IEnumerable<PackingChecklistRow> rows,
             IEnumerable<StorageLocation> locations,
-            Func<Item, int?> locationOf,
-            PackingEntryStatus completedStatus,
+            Func<PackingChecklistRow, int?> locationIdOf,
             string completedGroupName)
         {
             var locationNamesById = locations.ToDictionary(location => location.Id, location => location.Name);
-            var inventoryEntries = entries.Where(entry => entry.InventoryItemId.HasValue).ToList();
-            var completedEntries = inventoryEntries.Where(entry => entry.Status == completedStatus).ToList();
+            var allRows = rows.ToList();
+            var completedRows = allRows.Where(row => row.IsComplete).ToList();
 
-            var groups = inventoryEntries
-                .Where(entry => entry.Status != completedStatus)
-                .GroupBy(entry => LocationNameOf(entry.InventoryItem, locationOf, locationNamesById))
+            var groups = allRows
+                .Where(row => !row.IsComplete)
+                .GroupBy(row => LocationNameOf(locationIdOf(row), locationNamesById))
                 .OrderBy(group => group.Key, new NaturalStringComparer())
-                .Select(group => new PackingGroup<PackingEntryRow>(group.Key, group.Select(entry => new PackingEntryRow(entry))))
+                .Select(group => new PackingGroup<PackingChecklistRow>(group.Key, group))
                 .ToList();
 
-            if (completedEntries.Count > 0)
+            if (completedRows.Count > 0)
             {
-                groups.Add(new PackingGroup<PackingEntryRow>(
-                    completedGroupName,
-                    completedEntries.Select(entry => new PackingEntryRow(entry) { IsComplete = true })));
+                groups.Add(new PackingGroup<PackingChecklistRow>(completedGroupName, completedRows));
             }
 
             return groups;
         }
 
-        private static string LocationNameOf(Item? item, Func<Item, int?> locationOf, Dictionary<int, string> locationNamesById)
-        {
-            var locationId = item == null ? null : locationOf(item);
-
-            return locationId.HasValue && locationNamesById.TryGetValue(locationId.Value, out var name)
+        private static string LocationNameOf(int? locationId, Dictionary<int, string> locationNamesById)
+            => locationId.HasValue && locationNamesById.TryGetValue(locationId.Value, out var name)
                 ? name
                 : UserMessages.Packing.UnplacedGroupName;
-        }
     }
 }

@@ -75,9 +75,17 @@
                     <VerticalStackLayout BindableLayout.ItemsSource="{Binding PackingOnlyEntries}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="packing:PackingOnlyRow">
-                                <Grid ColumnDefinitions="*,Auto" Padding="0,4">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Padding="0,4">
                                     <Label Grid.Column="0" Text="{Binding DisplayName}" Style="{StaticResource ListTitleStyle}" VerticalOptions="Center" />
-                                    <Button Grid.Column="1" Text="Remove" Style="{StaticResource CancelActionStyle}"
+                                    <Button Grid.Column="1" Text="−" Style="{StaticResource SaveActionStyle}" Padding="12,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingSelectViewModel}}, Path=DecreaseQuantityCommand, x:DataType=packing:PackingSelectViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    <Label Grid.Column="2" Text="{Binding Quantity}" Style="{StaticResource ListTitleStyle}"
+                                           MinimumWidthRequest="24" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Button Grid.Column="3" Text="+" Style="{StaticResource SaveActionStyle}" Padding="12,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingSelectViewModel}}, Path=IncreaseQuantityCommand, x:DataType=packing:PackingSelectViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Grid.Column="4" Text="Remove" Style="{StaticResource CancelActionStyle}"
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingSelectViewModel}}, Path=RemovePackingOnlyEntryCommand}"
                                             CommandParameter="{Binding .}" />
                                 </Grid>

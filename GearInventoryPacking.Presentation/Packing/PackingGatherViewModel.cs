@@ -41,7 +41,7 @@ namespace GearInventoryPacking.Presentation.Packing
         private List<StorageLocation> availableLocations = [];
 
         [ObservableProperty]
-        private BulkObservableCollection<PackingGroup<PackingEntryRow>> groupedEntries = [];
+        private BulkObservableCollection<PackingGroup<PackingChecklistRow>> groupedEntries = [];
 
         private List<PackingListEntry> entries = [];
 
@@ -64,9 +64,14 @@ namespace GearInventoryPacking.Presentation.Packing
         }
 
         private void RebuildGroups()
-            => GroupedEntries.ReplaceAll(PackingEntryGroups.ByLocation(
-                entries, AvailableLocations, item => item.CurrentStorageLocationId,
-                PackingEntryStatus.Gathered, UserMessages.Packing.GatheredGroupName));
+        {
+            var rows = entries
+                .Where(entry => entry.InventoryItemId.HasValue)
+                .Select(entry => new PackingEntryRow(entry, entry.Status == PackingEntryStatus.Gathered));
+
+            GroupedEntries.ReplaceAll(PackingChecklistGroups.ByLocation(
+                rows, AvailableLocations, row => row.CurrentLocationId, UserMessages.Packing.GatheredGroupName));
+        }
 
         [RelayCommand]
         private async Task BeginGathering()

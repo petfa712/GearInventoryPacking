@@ -100,6 +100,7 @@ namespace GearInventoryPacking.Presentation.Packing
                     .Select(entry => new PackingOnlyRow(entry.DisplayName, entry.Quantity)));
 
                 ApplyFilter();
+                NotifySelectionChanged();
             }, UserMessages.Packing.FailedToLoadItemsToSelect);
         }
 
@@ -178,6 +179,15 @@ namespace GearInventoryPacking.Presentation.Packing
             PackingOnlyEntries.Add(new PackingOnlyRow(NewPackingOnlyName.Trim(), 1));
             NewPackingOnlyName = string.Empty;
             NotifySelectionChanged();
+        }
+
+        [RelayCommand]
+        private void IncreaseQuantity(PackingOnlyRow row) => row.Quantity++;
+
+        [RelayCommand]
+        private void DecreaseQuantity(PackingOnlyRow row)
+        {
+            if (row.Quantity > 1) row.Quantity--;
         }
 
         [RelayCommand]

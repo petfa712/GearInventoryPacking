@@ -94,10 +94,10 @@ namespace GearInventoryPacking.Presentation.Packing
             if (packingList == null) return;
 
             var viewState = new PackingTreeViewState(collapsedBagIds, isLoosePileCollapsed, selectedEntryIds);
-            Rows.ReplaceAll(new PackingTree(packingList).Rows(viewState));
+            var tree = new PackingTree(packingList);
+            Rows.ReplaceAll(tree.Rows(viewState));
 
-            var packedCount = packingList.Entries.Count(entry => entry.Status == PackingEntryStatus.Packed);
-            PackedSummary = UserMessages.Packing.PackedSummary(packedCount, packingList.Entries.Count);
+            PackedSummary = UserMessages.Packing.PackedSummary(tree.PackedCount, tree.CountToPack);
             ShowSelection();
         }
 
@@ -129,6 +129,18 @@ namespace GearInventoryPacking.Presentation.Packing
             await SafeExecuteAsync(
                 () => packingListService.SetEntryPackedAsync(row.Entry.Id, !row.IsPacked),
                 UserMessages.Packing.FailedToMarkPacked);
+
+            await RefreshAsync();
+        }
+
+        [RelayCommand]
+        private async Task ToggleBagPacked(PackingTreeBagRow row)
+        {
+            if (row.Container == null || !row.CanBeTicked) return;
+
+            await SafeExecuteAsync(
+                () => packingListService.SetContainerPackedAsync(row.Container.Id, !row.IsPacked),
+                UserMessages.Packing.FailedToTickBag);
 
             await RefreshAsync();
         }

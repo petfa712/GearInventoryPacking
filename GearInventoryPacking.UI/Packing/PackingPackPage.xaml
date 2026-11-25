@@ -27,8 +27,16 @@
 
                 <Border Style="{StaticResource PackingBagCardStyle}"
                         Margin="{Binding IndentWidth, Converter={StaticResource LeftIndentMarginConverter}}">
-                    <Grid ColumnDefinitions="*,Auto,Auto">
-                        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="12,10">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Grid Grid.Column="0" Padding="8,0,0,0" IsVisible="{Binding CanBeTicked}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ToggleBagPackedCommand, x:DataType=packing:PackingPackViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+                            <CheckBox IsChecked="{Binding IsPacked, Mode=OneWay}" InputTransparent="True" />
+                        </Grid>
+
+                        <Grid Grid.Column="1" ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="12,10">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ToggleBagExpandedCommand, x:DataType=packing:PackingPackViewModel}"
                                                       CommandParameter="{Binding .}" />
@@ -44,9 +52,9 @@
                             </VerticalStackLayout>
                         </Grid>
 
-                        <Label Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource ListLocationTextStyle}" Padding="4,0" />
+                        <Label Grid.Column="2" Text="{Binding CountText}" Style="{StaticResource ListLocationTextStyle}" Padding="4,0" />
 
-                        <Label Grid.Column="2" Text="{Binding ActionsGlyph}" Style="{StaticResource ListTitleStyle}"
+                        <Label Grid.Column="3" Text="{Binding ActionsGlyph}" Style="{StaticResource ListTitleStyle}"
                                WidthRequest="44" Padding="0,10" HorizontalTextAlignment="Center" VerticalOptions="Center">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type packing:PackingPackViewModel}}, Path=ShowBagActionsCommand, x:DataType=packing:PackingPackViewModel}"

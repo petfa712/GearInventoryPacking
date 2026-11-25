@@ -34,6 +34,7 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         Task MovePackingContainerAsync(int packingContainerId, int? newParentPackingContainerId);
         Task PlaceEntryInContainerAsync(int entryId, int? packingContainerId);
         Task SetEntryPackedAsync(int entryId, bool isPacked);
+        Task SetContainerPackedAsync(int packingContainerId, bool isPacked);
         Task RemoveEntryAsync(int entryId);
         Task RemovePackingContainerAsync(int packingContainerId);
 
@@ -41,5 +42,6 @@ namespace GearInventoryPacking.Core.Interfaces.Services
         // STEP 4: RETURN
         // =================================================================
         Task MarkEntryReturnedAsync(int entryId);
+        Task MarkContainerReturnedAsync(int packingContainerId);
     }
 }
