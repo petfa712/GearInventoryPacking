@@ -12,12 +12,13 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Presentation.Packing
 {
-    // HANDOFF.md step 2 (Gather): grouped by current inventory location. The list has
-    // a packing spot location chosen when gathering starts; checking an entry off
-    // moves its item there. Packing-only entries never appear here.
+    // HANDOFF.md step 2 (Gather): grouped by where each item is now, down to its container.
+    // The list has a packing spot location chosen when gathering starts; checking an entry
+    // off moves its item there. Packing-only entries never appear here.
     public partial class PackingGatherViewModel(
         IPackingListService packingListService,
         IStorageLocationService locationService,
+        IMaterializedPathsService pathsService,
         ILogger<PackingGatherViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
@@ -44,6 +45,7 @@ namespace GearInventoryPacking.Presentation.Packing
         private BulkObservableCollection<PackingGroup<PackingChecklistRow>> groupedEntries = [];
 
         private List<PackingListEntry> entries = [];
+        private InventoryPlaceNames? placeNames;
 
         public async Task LoadAsync(int packingListId)
         {
@@ -57,6 +59,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
                 AvailableLocations = await locationService.GetLocationListAsync();
                 SelectedPackingSpot = AvailableLocations.FirstOrDefault(location => location.Id == list.PackingSpotLocationId);
+                placeNames = await InventoryPlaceNames.ForListAsync(pathsService, AvailableLocations, list);
 
                 entries = list.Entries.ToList();
                 RebuildGroups();
@@ -65,12 +68,13 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private void RebuildGroups()
         {
+            if (placeNames == null) return;
+
             var rows = entries
                 .Where(entry => entry.InventoryItemId.HasValue)
-                .Select(entry => new PackingEntryRow(entry, entry.Status == PackingEntryStatus.Gathered));
+                .Select(entry => new PackingEntryRow(entry, placeNames.CurrentPlaceOf(entry.InventoryItem), entry.Status == PackingEntryStatus.Gathered));
 
-            GroupedEntries.ReplaceAll(PackingChecklistGroups.ByLocation(
-                rows, AvailableLocations, row => row.CurrentLocationId, UserMessages.Packing.GatheredGroupName));
+            GroupedEntries.ReplaceAll(PackingChecklistGroups.ByPlace(rows, UserMessages.Packing.GatheredGroupName));
         }
 
         [RelayCommand]

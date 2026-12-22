@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GearInventoryPacking.Core.Domain.Enums;
 using GearInventoryPacking.Core.Domain.Packing;
-using GearInventoryPacking.Core.Domain.Storage;
 using GearInventoryPacking.Core.Interfaces.Services;
 using GearInventoryPacking.Presentation.BaseViewModels;
 using GearInventoryPacking.Presentation.Components;
@@ -12,12 +11,13 @@ using Microsoft.Extensions.Logging;
 
 namespace GearInventoryPacking.Presentation.Packing
 {
-    // HANDOFF.md step 4 (Return): grouped by default (home) location. Checking off
-    // runs "return to home" for that item, or for the storage container of a bag that was
-    // ticked into another bag. Packing-only entries never appear here.
+    // HANDOFF.md step 4 (Return): grouped by where each thing lives, down to its container.
+    // Checking off runs "return to home" for that item, or for the storage container of a
+    // bag that was ticked into another bag. Packing-only entries never appear here.
     public partial class PackingReturnViewModel(
         IPackingListService packingListService,
         IStorageLocationService locationService,
+        IMaterializedPathsService pathsService,
         ILogger<PackingReturnViewModel> logger,
         IDialogService dialogService,
         INavigationService navigationService,
@@ -36,7 +36,7 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private List<PackingListEntry> entries = [];
         private List<PackingContainer> bags = [];
-        private List<StorageLocation> locations = [];
+        private InventoryPlaceNames? placeNames;
 
         public async Task LoadAsync(int packingListId)
         {
@@ -47,7 +47,8 @@ namespace GearInventoryPacking.Presentation.Packing
                 var list = await packingListService.GetPackingListByIdAsync(packingListId);
                 PackingListName = list.Name;
 
-                locations = await locationService.GetLocationListAsync();
+                var locations = await locationService.GetLocationListAsync();
+                placeNames = await InventoryPlaceNames.ForListAsync(pathsService, locations, list);
                 entries = list.Entries.ToList();
                 bags = list.Containers.ToList();
                 RebuildGroups();
@@ -56,15 +57,17 @@ namespace GearInventoryPacking.Presentation.Packing
 
         private void RebuildGroups()
         {
+            if (placeNames == null) return;
+
             var entryRows = entries
                 .Where(entry => entry.InventoryItemId.HasValue)
-                .Select(entry => new PackingEntryRow(entry, entry.Status == PackingEntryStatus.Returned));
+                .Select(entry => new PackingEntryRow(entry, placeNames.HomePlaceOf(entry.InventoryItem), entry.Status == PackingEntryStatus.Returned));
             var bagRows = bags
                 .Where(HasMovedStorageContainer)
-                .Select(bag => new PackingChecklistBagRow(bag, bag.Status == PackingEntryStatus.Returned));
+                .Select(bag => new PackingChecklistBagRow(bag, placeNames.HomePlaceOf(bag.StorageContainer), bag.Status == PackingEntryStatus.Returned));
 
-            GroupedEntries.ReplaceAll(PackingChecklistGroups.ByLocation(
-                entryRows.Concat<PackingChecklistRow>(bagRows), locations, row => row.HomeLocationId, UserMessages.Packing.ReturnedGroupName));
+            GroupedEntries.ReplaceAll(PackingChecklistGroups.ByPlace(
+                entryRows.Concat<PackingChecklistRow>(bagRows), UserMessages.Packing.ReturnedGroupName));
         }
 
         private static bool HasMovedStorageContainer(PackingContainer bag)
